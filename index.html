@@ -3736,7 +3736,7 @@ function tvReconnectReport(){
  }catch(e){}
  // ---- surum kontrolu ----
  try{
-  const APP_VER="15.22";window.APPV=APP_VER;
+  const APP_VER="15.23";window.APPV=APP_VER;
   const UPD={last:0,remote:'',err:''};
   const base=()=>location.href.split('#')[0].split('?')[0];
   const bar=document.getElementById('updbar');
@@ -4468,7 +4468,7 @@ const IC={
  kat7:{ic:'🪜',c:'#FF8A3D',t:'Katmanlı EMA',s:'Göstergenin sinyalleri · canlı durum',sec:[
   ['NEDİR?','Fatih\'in TradingView göstergesi <b>KATMANLI EMA v7</b>\'nin iki sürümü, mantığı değiştirilmeden ana sunucuda çalışır: <b>1 dk dip sonrası</b> (yalnız BIST 30) ve <b>5 dk + EMA50/200 kesişimi</b> (BIST Tüm). Algı ve diğer sinyallerden tamamen ayrıdır.'],
   ['NASIL OKUNUR?',['<b>Girişten bu yana</b>: sinyal fiyatına göre şimdiki fark.','<b>Hedefe kalan</b>: sıradaki üst zaman dilimi EMA200\'üne yüzde kaç var.','<b>Hedef alındı, devam ediyor</b>: hedef alınınca işlem kapanmaz, bir üst EMA200 yeni hedef olur.','<b>Stopa uzaklık</b>: 1 dk EMA200 takip stopuna mesafe; stop girişin üstüne çıktıysa kâr kilitli.']],
-  ['TELEGRAM','Giriş, hedef alındı ve çıkış ayrı mesaj olarak gelir (kaynak başına günde en çok 25 giriş). Karneye de yazılır.'],
+  ['NEREDE?','Sinyaller yalnız burada, Pusula\'da görünür; Telegram\'a gitmez. Karneye de yazılır.'],
   ['DİKKAT','Göstergenin kendi sinyalidir, geçmiş testi yapılmadı. Yatırım tavsiyesi değildir.',1]]},
  katman:{ic:'🪜',c:'#34d399',t:'EMA Katman',s:'4 zaman dilimi · EMA dizilimi',sec:[
   ['NEDİR?','Her hissede dört zaman dilimine ayrı ayrı bakar ve hızlı EMA\'ların sırasını ölçer: <b>1 dk</b> 3/5/8 · <b>5 dk</b> 5/8/13 · <b>15 dk</b> 8/13/21 · <b>30 dk</b> 8/13/21. Kısa ortalama ortadakinin, ortadaki uzunun üstündeyse o katman <b>yukarı ↑</b>, tersi <b>aşağı ↓</b>, karışıksa <b>·</b>.'],
@@ -8476,7 +8476,7 @@ setInterval(()=>{try{const s=nowSess();if(s.wk&&s.m>=598&&s.m<1092&&(BOTMODE||S.
    kt1 = 'dip sonrası 1 dk giriş' → yalnız BIST 30. kt5 = '5 dk giriş + 5 dk EMA50/200 kesişimi' → BIST Tüm (önce 5 dk EMA50/200 ön süzgeci, son 1 saatte kesişenler + açık işlemler).
    Hesap YALNIZ ANA SUNUCUDA (motor): Pine'daki gibi her 15 sn mumu sırayla işlenir; üst zaman dilimlerinin değeri o 15 sn mumu bittiğinde KAPANMIŞ son mumdan (lookahead_off),
    EMA20/EMA200 ve kapanışlar Pine'daki paketleme gibi 2 haneye yuvarlanır. Algı ve diğer sinyallerle hiçbir ortak durum yok. */
-var K7_TG=true;   // Telegram'a ayrı sinyal (false = yalnız ekran + karne)
+var K7_TG=false;   // v15.23 (30.11, Fatih: 'Telegram'a sinyal gelmesin, Pusula'ya gelsin sadece') — true = Telegram'a ayrı sinyal
 const K7_P={aiMin:14,dipBars:12,maxStop:1.5,gapTarget:2.0,tpMin:0.3,gapEntry:0.5,cross50Bars:12};
 const K7_TFN=['1 dk','5 dk','15 dk','20 dk','30 dk','1 sa','2 sa','4 sa'];
 const K7_SRC={kt1:'Katmanlı EMA · 1 dk dip sonrası',kt5:'Katmanlı EMA · 5 dk + 50/200'};
