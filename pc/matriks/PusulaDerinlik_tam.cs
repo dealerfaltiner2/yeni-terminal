@@ -18,7 +18,9 @@ using Matriks.Enumeration;
 using Matriks.IntermediaryInstitutionAnalysis.Enums;
 using Newtonsoft.Json;
 
-// Pusula Derinlik — seçilen hisselerin ilk 10 kademesini dakikada bir Pusula sunucusuna yollar. Emir GÖNDERMEZ.
+// Pusula Derinlik v2 (30.11) — o an önemli hisselerin ilk 10 kademesini dakikada bir Pusula sunucusuna yollar. Emir GÖNDERMEZ.
+// Hangi hisseler: sunucu /derin-list (Algı radarı + bugünün Algı sinyalleri + BIST 30). 5 dakikada bir yenilenir; yeni gelen hisseye derinlik aboneliği açılır.
+// Sunucu listesi alınamazsa 'Semboller' parametresindeki ilk 'Adet' hisse kullanılır. Abonelik sayısı en çok 'EnCok'.
 namespace Matriks.Lean.Algotrader
 {
     public class PusulaDerinlik : MatriksAlgo
@@ -27,8 +29,14 @@ namespace Matriks.Lean.Algotrader
         [SymbolParameter("GARAN")]
         public string Symbol;
 
-        [Parameter("AEFES,AKBNK,ASELS,ASTOR,BIMAS,EKGYO,ENKAI,EREGL,FROTO,GARAN,GUBRF,ISCTR,KCHOL,KRDMD,MGROS,PETKM,PGSUS,SAHOL,SASA,SISE,TAVHL,TCELL,THYAO,TOASO,TRALT,TRMET,TTKOM,TUPRS,VAKBN,YKBNK")]
+        [Parameter("AKBNK,ASELS,BIMAS,GARAN,ISCTR,KCHOL,THYAO,TUPRS,YKBNK,SAHOL")]
         public string Semboller;
+
+        [Parameter(10)]
+        public int Adet;
+
+        [Parameter(30)]
+        public int EnCok;
 
         [Parameter(10)]
         public int Kademe;
@@ -36,36 +44,60 @@ namespace Matriks.Lean.Algotrader
         [Parameter(60)]
         public int Saniye;
 
-        System.Collections.Generic.List<string> syms = new System.Collections.Generic.List<string>();
-        string url = null;
-        int hata = 0, gonderilen = 0;
+        System.Collections.Generic.List<string> syms = new System.Collections.Generic.List<string>();     // gönderilecekler (sunucunun son listesi)
+        System.Collections.Generic.HashSet<string> abone = new System.Collections.Generic.HashSet<string>(); // derinlik aboneliği açılmış olanlar
+        string url = null, listUrl = null;
+        volatile string bekleyen = null;   // arka planda gelen liste, bir sonraki OnTimer'da uygulanır
+        System.DateTime sonListe = System.DateTime.MinValue;
+        int hata = 0, gonderilen = 0, listeHata = 0;
 
         public override void OnInit()
         {
             AddSymbol(Symbol, SymbolPeriod.Min);
-            foreach (var x in Semboller.Split(new[] { ',', ';', ' ' }, System.StringSplitOptions.RemoveEmptyEntries))
+            AdresOku();
+            var ilk = ListeAl(8000);
+            if (ilk == null)
             {
-                var s = x.Trim().ToUpperInvariant();
-                if (s.Length > 0 && !syms.Contains(s)) syms.Add(s);
-            }
-            foreach (var s in syms)
-            {
-                try
+                ilk = new System.Collections.Generic.List<string>();
+                foreach (var x in Semboller.Split(new[] { ',', ';', ' ' }, System.StringSplitOptions.RemoveEmptyEntries))
                 {
-                    if (s != Symbol) AddSymbol(s, SymbolPeriod.Min);
-                    AddSymbolMarketDepth(s);
+                    var s = x.Trim().ToUpperInvariant();
+                    if (s.Length > 0 && !ilk.Contains(s) && ilk.Count < Adet) ilk.Add(s);
                 }
-                catch (System.Exception e) { Debug("Sembol eklenemedi: " + s + " (" + e.Message + ")"); }
+                Debug("Sunucu listesi alınamadı, parametredeki hisseler kullanılıyor.");
             }
+            Uygula(ilk);
+            sonListe = System.DateTime.UtcNow;
             SetTimerInterval(Saniye);
-            url = AdresOku();
-            Debug("Pusula Derinlik: " + syms.Count + " hisse, " + Kademe + " kademe, " + Saniye + " sn. Sunucu: " + (url == null ? "BULUNAMADI" : "hazır"));
+            Debug("Pusula Derinlik v2: " + abone.Count + " hisse, " + Kademe + " kademe, " + Saniye + " sn. Sunucu: " + (url == null ? "BULUNAMADI" : "hazır"));
         }
 
         public override void OnDataUpdate(BarDataEventArgs barData) { }
 
+        // Yeni hisselere abonelik açar; gönderim listesini sunucunun listesine eşitler (aboneliği olanlar).
+        void Uygula(System.Collections.Generic.List<string> liste)
+        {
+            int yeni = 0;
+            foreach (var s in liste)
+            {
+                if (abone.Contains(s)) continue;
+                if (abone.Count >= EnCok) break;
+                try
+                {
+                    if (s != Symbol) AddSymbol(s, SymbolPeriod.Min);
+                    AddSymbolMarketDepth(s);
+                    abone.Add(s); yeni++;
+                }
+                catch (System.Exception e) { Debug("Abonelik açılamadı: " + s + " (" + e.Message + ")"); }
+            }
+            var g = new System.Collections.Generic.List<string>();
+            foreach (var s in liste) if (abone.Contains(s)) g.Add(s);
+            if (g.Count > 0) syms = g;
+            if (yeni > 0) Debug("Yeni derinlik aboneliği: " + yeni + " (toplam " + abone.Count + ")");
+        }
+
         // BistMotor\ayar.json → "tvproxy": "wss://alan/ANAHTAR", "ownTok": "KOD"
-        string AdresOku()
+        void AdresOku()
         {
             try
             {
@@ -73,11 +105,37 @@ namespace Matriks.Lean.Algotrader
                 var t = System.IO.File.ReadAllText(yol).Replace("\\\"", "\"");
                 var p = System.Text.RegularExpressions.Regex.Match(t, "\"tvproxy\"\\s*:\\s*\"+(wss?://[^\"]+)\"");
                 var o = System.Text.RegularExpressions.Regex.Match(t, "\"ownTok\"\\s*:\\s*\"+([A-Za-z0-9_\\-]+)\"");
-                if (!p.Success || !o.Success) { Debug("ayar.json okunamadı (tvproxy/ownTok yok)"); return null; }
+                if (!p.Success || !o.Success) { Debug("ayar.json okunamadı (tvproxy/ownTok yok)"); return; }
                 var b = p.Groups[1].Value.Replace("wss://", "https://").Replace("ws://", "http://").TrimEnd('/');
-                return b + "/derin?own=" + System.Uri.EscapeDataString(o.Groups[1].Value);
+                var own = System.Uri.EscapeDataString(o.Groups[1].Value);
+                url = b + "/derin?own=" + own;
+                listUrl = b + "/derin-list?own=" + own;
             }
-            catch (System.Exception e) { Debug("ayar.json hatası: " + e.Message); return null; }
+            catch (System.Exception e) { Debug("ayar.json hatası: " + e.Message); }
+        }
+
+        // Sunucudan izlenecek hisseler (düz metin: "SASA,JANTS,..."). Hata → null.
+        System.Collections.Generic.List<string> ListeAl(int ms)
+        {
+            if (listUrl == null) return null;
+            try
+            {
+                var req = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(listUrl);
+                req.Timeout = ms; req.ReadWriteTimeout = ms;
+                using (var res = req.GetResponse())
+                using (var rd = new System.IO.StreamReader(res.GetResponseStream(), System.Text.Encoding.UTF8))
+                {
+                    var t = rd.ReadToEnd().Trim();
+                    var l = new System.Collections.Generic.List<string>();
+                    foreach (var x in t.Split(','))
+                    {
+                        var s = x.Trim().ToUpperInvariant();
+                        if (System.Text.RegularExpressions.Regex.IsMatch(s, "^[A-Z0-9]{2,12}$") && !l.Contains(s)) l.Add(s);
+                    }
+                    return l.Count > 0 ? l : null;
+                }
+            }
+            catch (System.Exception e) { listeHata++; if (listeHata <= 3 || listeHata % 20 == 0) Debug("Liste alınamadı: " + e.Message); return null; }
         }
 
         static string N(object v)
@@ -90,13 +148,30 @@ namespace Matriks.Lean.Algotrader
         {
             try
             {
+                if (url == null) AdresOku();
+                var b = bekleyen;
+                if (b != null)
+                {
+                    bekleyen = null;
+                    var l = new System.Collections.Generic.List<string>(b.Split(','));
+                    Uygula(l);
+                }
+
                 var tr = System.DateTime.UtcNow.AddHours(3);
                 int m = tr.Hour * 60 + tr.Minute;
-                if (tr.DayOfWeek == System.DayOfWeek.Saturday || tr.DayOfWeek == System.DayOfWeek.Sunday || m < 600 || m > 1090) return;
-                if (url == null) { url = AdresOku(); if (url == null) return; }
+                bool hafta = tr.DayOfWeek != System.DayOfWeek.Saturday && tr.DayOfWeek != System.DayOfWeek.Sunday;
+
+                // 5 dakikada bir listeyi arka planda yenile (09:45–18:05)
+                if (hafta && m >= 585 && m <= 1085 && (System.DateTime.UtcNow - sonListe).TotalMinutes >= 5)
+                {
+                    sonListe = System.DateTime.UtcNow;
+                    System.Threading.Tasks.Task.Run(() => { var l = ListeAl(10000); if (l != null) bekleyen = string.Join(",", l); });
+                }
+
+                if (!hafta || m < 600 || m > 1090 || url == null) return;
 
                 var sb = new System.Text.StringBuilder();
-                sb.Append("{\"v\":1,\"src\":\"matriks\",\"t\":").Append(System.DateTimeOffset.UtcNow.ToUnixTimeSeconds()).Append(",\"s\":{");
+                sb.Append("{\"v\":2,\"src\":\"matriks\",\"t\":").Append(System.DateTimeOffset.UtcNow.ToUnixTimeSeconds()).Append(",\"s\":{");
                 int n = 0;
                 foreach (var s in syms)
                 {
@@ -136,6 +211,6 @@ namespace Matriks.Lean.Algotrader
             catch (System.Exception e) { Debug("Derinlik okuma hatası: " + e.Message); }
         }
 
-        public override void OnStopped() { Debug("Pusula Derinlik durdu. Gönderilen: " + gonderilen + ", hata: " + hata); }
+        public override void OnStopped() { Debug("Pusula Derinlik durdu. Gönderilen: " + gonderilen + ", hata: " + hata + ", abonelik: " + abone.Count); }
     }
 }

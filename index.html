@@ -3735,7 +3735,7 @@ function tvReconnectReport(){
  }catch(e){}
  // ---- surum kontrolu ----
  try{
-  const APP_VER="15.20";window.APPV=APP_VER;
+  const APP_VER="15.21";window.APPV=APP_VER;
   const UPD={last:0,remote:'',err:''};
   const base=()=>location.href.split('#')[0].split('?')[0];
   const bar=document.getElementById('updbar');
@@ -4018,7 +4018,7 @@ function tvReconnectReport(){
   if(e.star)w1.unshift('⭐ Gösterge GİRİŞİ (15 sn) '+(e.epx?P(e.epx):'')+' · '+e.en+'/21 · Algı fiyatının ±%'+nf(ERKEN_BAND,1)+' içinde'+(e.est?' · gösterge stopu '+P(e.est):'')+' · hedef yok, çıkış göstergeye göre');
   return tgCard({ic:e.star?'⭐':'⚡',dir:'AL',sym:e.s,src:(e.star?'⭐ YILDIZLI · ':'')+'Algı'+(f.fc>=.8?' · 💪 güçlü':''),px:e.star&&e.epx?e.epx:e.p0,ch:f.ch||0,tp:e.star?null:e.p0*1.03,sl:e.star?(e.est||null):e.p0*0.99,   // v9.0: hedef +%3, stop −%1 · v14.48 (Fatih: '+%3/−%1 olmasın, göstergenin var'): yıldızlıda giriş = gösterge GİRİŞİ, stop = gösterge stopu, hedef yok
    why:[w1.join(' · '),fl.join(' · '),'Para girişi '+P(f.fa,1)+' kat hızlandı · skor '+e.sc+'/100'],
-   note:(e.f.sh?'\n⚠️ Az işlem gören hisse — fiyatı kolay oynatılabilir':'')+sigNoteTxt(e.s)+(function(){const hn=typeof haberNote==='function'?haberNote(e.s):'';return hn?'\n'+htmlEsc(hn):''})()});   // v14.19: haber notu (Algı kuralı değişmez)
+   note:(e.f.sh?'\n⚠️ Az işlem gören hisse — fiyatı kolay oynatılabilir':'')+sigNoteTxt(e.s)+(function(){const hn=typeof haberNote==='function'?haberNote(e.s):'';return hn?'\n'+htmlEsc(hn):''})()+(function(){const dn=typeof derinNote==='function'?derinNote(e.s):'';return dn?'\n'+dn:''})()});   // v14.19 · v15.21 derinlik notu: haber notu (Algı kuralı değişmez)
  }
 
  /* ---------- ana dongu (5 sn) ---------- */
@@ -4125,7 +4125,7 @@ function tvReconnectReport(){
       const st1=e.star&&!e.mute&&SD.n<ERKEN_MAX;if(st1)SD.n++;
       if(gate||st1){e.tg=1;tg(msgFire(e,f,o),tgKb(sym))}
      if(e.star&&e.epx>0)sigPost({src:'yildiz',sym:sym,t:now,px:e.epx,sc:e.en,dir:'AL',meta:{algi:p0,at:now,en:e.en,tg:e.tg?1:0,gst:e.est||null,gv:2,anda:1}});   // v14.48: ateşleme anındaki yıldız da gösterge stopuyla ölçülür
-     sigPost({src:'algi',sym:sym,t:now,px:p0,sc:sc,dir:'AL',meta:{tg:e.tg?1:0,fa:f.fa!=null?+(+f.fa).toFixed(1):null,rv:f.rv!=null?+(+f.rv).toFixed(1):null,fc:f.fc!=null?+(+f.fc).toFixed(2):null,ch:f.ch!=null?+(+f.ch).toFixed(2):null,brk:!!f.brk,abv:!!f.abv,bid:!!f.fd,tema:!!gOk,endeks:!!hOk,sig:!(o.voltl>=1e7),sessiz:!!e.mute,star:e.star,en:e.en,gv:2}});
+     sigPost({src:'algi',sym:sym,t:now,px:p0,sc:sc,dir:'AL',meta:{tg:e.tg?1:0,fa:f.fa!=null?+(+f.fa).toFixed(1):null,rv:f.rv!=null?+(+f.rv).toFixed(1):null,fc:f.fc!=null?+(+f.fc).toFixed(2):null,ch:f.ch!=null?+(+f.ch).toFixed(2):null,brk:!!f.brk,abv:!!f.abv,bid:!!f.fd,tema:!!gOk,endeks:!!hOk,sig:!(o.voltl>=1e7),sessiz:!!e.mute,star:e.star,en:e.en,gv:2,dp:typeof derinMeta==='function'?derinMeta(sym):null}});   // v15.21 dp = derinlik özeti (yalnız ölçüm)
       if(S.tab==='algi')try{renderAlgi()}catch(x){}
      })();
      try{notify('⚡ Algı: '+sym,'Skor '+sc+' · '+nf(f.p))}catch(x){}
@@ -8437,5 +8437,19 @@ function renderDuyuru(){const el=document.getElementById('duybody');if(!el)retur
 .kpduy .tx span{font-size:13.5px;color:#fff;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpduy em{font-style:normal;color:#FF7A1A;font-size:22px;line-height:1}
 </style>
+<script>
+/* v15.21 (30.11, Fatih: 'Algı sinyalleri derinlikle çalışsın') DERİNLİK NOTU — yalnız bilgi + ölçüm, Algı kuralı/Telegram kapısı DEĞİŞMEDİ.
+   MatriksIQ robotu dakikada bir derinliği sunucuya yollar → GET /derin-now özet (o5 = ilk 5 kademe alıcı/satıcı dengesi −1…+1, wa/wb = satış/alış duvarı).
+   Algı ateşleyince Telegram kartına tek satır yorum (RAKAM YOK — bireysel lisans), karneye meta.dp. 2–3 hafta sonra karnede kıyaslanır (Fatih onayıyla kapı olabilir). */
+var DRN={at:0,busy:0,v:null};
+function derinLoad(force){try{if(DRN.busy||(!force&&Date.now()-DRN.at<30e3))return;if(typeof isUye==='function'&&isUye())return;const b=srvBase(S.tvproxy);if(!/^https:\/\//.test(b))return;
+ DRN.busy=1;DRN.at=Date.now();fetch(dq(b+'/derin-now')).then(r=>r.json()).then(j=>{if(j&&j.ok)DRN.v={t:+j.t||0,s:j.s||{}}}).catch(()=>{}).finally(()=>{DRN.busy=0})}catch(e){DRN.busy=0}}
+function derinOf(sym){const v=DRN.v;if(!v||!v.t||Date.now()-v.t>180e3)return null;return(v.s||{})[sym]||null}
+function derinTxt(d){if(!d)return'';const o=+d.o5||0;let t=o>=.25?'alıcılar ağır basıyor':o<=-.25?'satıcılar ağır basıyor':'alıcı ve satıcı dengede';
+ const x=[];if(d.wa)x.push('satışta büyük emir duvarı var');if(d.wb)x.push('alışta büyük emir desteği var');return t+(x.length?' · '+x.join(' · '):'')}
+function derinNote(sym){const d=derinOf(sym);return d?'📊 Derinlik: '+derinTxt(d):''}
+function derinMeta(sym){const d=derinOf(sym);if(!d)return null;return{o5:d.o5,wa:d.wa?1:0,wb:d.wb?1:0,sp:d.sp,age:Math.round((Date.now()-DRN.v.t)/1000)}}
+setInterval(()=>{try{const s=nowSess();if(s.wk&&s.m>=598&&s.m<1092&&(BOTMODE||S.tab==='algi'))derinLoad()}catch(e){}},10e3);
+</script>
 </body>
 </html>
