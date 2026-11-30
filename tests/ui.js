@@ -95,7 +95,7 @@ async function page(b, opt) {
           for (const t of ['lab', 'gece', 'live', 'crypto']) { showTab(t); if (S.tab !== 'now') r['kalkti_' + t] = false; }
           document.querySelector('#tabs [data-g="sinyal"]').click(); await W(200);
           r.sinyal = S.tab === 'algi' && document.querySelector('#tabs [data-g="sinyal"]').classList.contains('on') && /Sinyaller/.test(document.querySelector('#t-algi .sechd h1').textContent);
-          r.cip = [...document.querySelectorAll('#t-algi .grpbar button')].map(b => b.textContent).join('|') === 'Algı|Fırsat|AI Seçtikleri|EMA Katman|Özet';
+          r.cip = [...document.querySelectorAll('#t-algi .grpbar button')].map(b => b.textContent).join('|') === 'Algı|Fırsat|Katmanlı EMA|AI Seçtikleri|EMA Katman|Özet';
           document.querySelector('#t-algi .grpbar [data-gt="op"]').click(); await W(200); r.firsat = S.tab === 'op' && !!document.querySelector('#t-op .grpbar button.on[data-gt="op"]');
           document.querySelector('#tabs [data-g="piyasa"]').click(); await W(200); r.piyasa = S.tab === 'kesif' && !!document.querySelector('#t-kesif .grpbar [data-gt="heat"]');
           document.querySelector('#tabs [data-g="haber"]').click(); await W(200); r.haber = S.tab === 'haber' && !!document.querySelector('#t-haber .grpbar [data-gt="cal"]');
@@ -365,6 +365,9 @@ async function page(b, opt) {
       ok('Kokpit dokun-aç (v15.13): kayan haberler, Dolar kutusu canlı detay penceresi, geri kapatır, göstergeye dokununca yön puanı', Object.values(k13).every(Boolean), JSON.stringify(k13));
       const tk = await p.evaluate(() => { showTab('kesif'); const vis = getComputedStyle(document.getElementById('tick')).display !== 'none'; document.getElementById('tick').click(); const b = document.querySelector('#tksheet .tkl'); const r = { vis, sheet: !!b && /Dolar\/TL/.test(b.textContent) && /S&P 500 vadeli/.test(b.textContent) }; psClose('tksheet'); return r; });
       ok('Üst şerit başka sekmelerde görünüyor, dokununca etiketli tüm piyasa listesi açılıyor', tk.vis && tk.sheet, JSON.stringify(tk));
+      { const k7 = await p.evaluate(async () => { const W = ms => new Promise(r => setTimeout(r, ms)); showTab('kat7'); await W(700); renderKat7(); const el = document.getElementById('k7body'), t = el.textContent;   // v15.22 Katmanlı EMA
+          return { chip: !!document.querySelector('#t-kat7 .grpbar [data-gt="kat7"]'), card: el.querySelectorAll('.sgc').length === 2, since: /Girişten bu yana/.test(t), tgt: /hedefe %/.test(t), hit: /hedef alındı · sinyal bozulmadı, devam ediyor/.test(t), stop: /stopa uzaklık/.test(t) && /kâr kilitli/.test(t), done: /BUGÜN KAPANANLAR/.test(t) && /Stop · /.test(t) }; });
+        ok('Katmanlı EMA: Sinyaller grubunda, açık işlem canlı durum satırları (girişten beri, hedefe kalan, hedef alındı devam, stopa uzaklık), kapananlar', Object.values(k7).every(Boolean), JSON.stringify(k7)); }
       { const dy = await p.evaluate(async () => { const W = ms => new Promise(r => setTimeout(r, ms)); const r = {};   // v15.20 Duyurular
           LS.set('duySeen', 0); DUY.at = 0; DUY.neu = null; duyLoad(true); await W(600); showTab('now'); await W(50); duyBadge();
           r.dot = document.getElementById('dot-menu').classList.contains('on') && document.getElementById('dot-duy').classList.contains('on');

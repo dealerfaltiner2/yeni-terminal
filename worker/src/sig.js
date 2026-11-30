@@ -516,7 +516,7 @@ export async function sigToday(env, src, day) {
   if (!env.BT) return { ok: false, error: 'D1 yok' };
   // v14.11 (24.10, Fatih: 'dünkü sinyaller nerede'): src=algi&d=YYYY-MM-DD → o günün Algı ateşlemeleri (sig_d indeksi, son 60 gün, 5 dk önbellek)
   // v14.31 (03.10, Fatih'in arkadaşı: 'EMA Katman'da da Algı gibi gelenlerin saati ve listesi kalsın'): src=katman da aynı yoldan (bugün + geçmiş gün)
-  const ONE = src === 'algi' || src === 'katman' || src === 'yildiz' || src === 'firsat-A' || src === 'firsat-B';   // v14.41 yıldızlılar da · v15.1 Fırsat A/B (Sinyaller ekranı gün seçici)
+  const ONE = src === 'algi' || src === 'kt1' || src === 'kt5' || src === 'katman' || src === 'yildiz' || src === 'firsat-A' || src === 'firsat-B';   // v14.41 yıldızlılar da · v15.1 Fırsat A/B (Sinyaller ekranı gün seçici)
   if (ONE && day && /^\d{4}-\d{2}-\d{2}$/.test(day) && day !== trDay(Date.now())) {
     const lo = trDay(Date.now() - 60 * 86400e3);
     if (day < lo || day > trDay(Date.now())) return { ok: true, at: Date.now(), d: day, list: [] };
@@ -702,9 +702,13 @@ export async function sigExitSet(request, env, json) {
   const sym = String(b && b.sym || ''), d = String(b && b.d || ''), og = +b.og;
   if (!/^[A-Z0-9.]{2,12}$/.test(sym) || !/^\d{4}-\d{2}-\d{2}$/.test(d) || !isFinite(og) || Math.abs(og) > 30) return json({ ok: false, error: 'eksik' }, 400);
   await sigEnsure(env);
-  const r = await env.BT.prepare("SELECT id FROM sig INDEXED BY sig_d WHERE d = ? AND src = 'yildiz' AND sym = ? ORDER BY t LIMIT 1").bind(d, sym).first();
+  // v15.22: Katmanlı EMA v7 (kt1/kt5) çıkışları da buradan; aynı gün aynı hissede birden çok giriş olabileceği için t (giriş anı, ms) ile eşlenir
+  const src = ['kt1', 'kt5'].includes(b && b.src) ? b.src : 'yildiz', te = +b.t || 0;
+  const r = src === 'yildiz' || !te
+    ? await env.BT.prepare("SELECT id FROM sig INDEXED BY sig_d WHERE d = ? AND src = ? AND sym = ? ORDER BY t LIMIT 1").bind(d, src, sym).first()
+    : await env.BT.prepare("SELECT id FROM sig INDEXED BY sig_d WHERE d = ? AND src = ? AND sym = ? AND t = ? LIMIT 1").bind(d, src, sym, te).first();
   if (!r) return json({ ok: false, error: 'satır yok' }, 404);
-  const gx = { xt: +b.xt || null, xpx: +b.xpx || null, st: Math.max(0, Math.min(6, +b.st || 0)), why: b.why === 'gun' ? 'gun' : 'cikis' };
+  const gx = { xt: +b.xt || null, xpx: +b.xpx || null, st: Math.max(0, Math.min(8, +b.st || 0)), why: ['gun', 'stop', 'hedef'].includes(b.why) ? b.why : 'cikis' };
   await env.BT.prepare("UPDATE sig SET og = ?, meta = json_set(coalesce(meta, '{}'), '$.gx', json(?)) WHERE id = ?").bind(Math.round(og * 100) / 100, JSON.stringify(gx), r.id).run();
   return json({ ok: true, id: r.id });
 }
