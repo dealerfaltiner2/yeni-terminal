@@ -175,7 +175,7 @@ namespace Matriks.Lean.Algotrader
                 if (!hafta || m < 600 || m > 1090 || url == null) return;
 
                 var sb = new System.Text.StringBuilder();
-                sb.Append("{\"v\":2,\"src\":\"matriks\",\"t\":").Append(System.DateTimeOffset.UtcNow.ToUnixTimeSeconds()).Append(",\"s\":{");
+                sb.Append("{\"v\":3,\"src\":\"matriks\",\"t\":").Append(System.DateTimeOffset.UtcNow.ToUnixTimeSeconds()).Append(",\"s\":{");
                 int n = 0;
                 foreach (var s in syms)
                 {
