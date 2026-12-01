@@ -3736,7 +3736,7 @@ function tvReconnectReport(){
  }catch(e){}
  // ---- surum kontrolu ----
  try{
-  const APP_VER="15.23";window.APPV=APP_VER;
+  const APP_VER="15.24";window.APPV=APP_VER;
   const UPD={last:0,remote:'',err:''};
   const base=()=>location.href.split('#')[0].split('?')[0];
   const bar=document.getElementById('updbar');
@@ -4228,6 +4228,7 @@ function tvReconnectReport(){
    h+='<div class="sglbl">RADAR · ŞU AN HAZIRLANANLAR'+(SR?' <span>Ana sunucudan, herkeste aynı</span>':'')+'</div>';
    if(!r.length)h+='<div class="sgnote">'+(sess().open?'Veri birikiyor, ilk ölçümler 1 dakika içinde gelir.':'Radar seansta (10:00–18:00) çalışır.')+'</div>';
    else h+='<div class="sgrad">'+r.slice(0,10).map(x=>'<button onclick="algiGo(\''+x.s+'\')">'+htmlEsc(x.s)+'<i>'+(x.sc!=null?x.sc:'')+'</i></button>').join('')+'</div>'}
+  if(!uy&&typeof dkHtml==='function')h+='<details class="sgfold" data-k="aldk"><summary>📊 Derinlik karnesi</summary><div class="sgfb" id="dkbox">'+dkHtml()+'</div></details>';   // v15.24
   h+='<details class="sgfold" data-k="alset"><summary>Yıldız ayarım ve Algı nasıl çalışır?</summary><div class="sgfb">'+(uy?'':starPanel())+
    '<p><b>Algı</b> hisseye para girişini canlı izler: anlık hacim, alıcıların oranı ve fiyat tepkisi. Puan '+AL.cfg.minSc+' ve üstüne çıkıp şartlar tutunca sinyal verir. Radar çiplerindeki sayı o anki puandır.</p>'+
    '<p><b>★ Yıldızlı</b> = göstergenin GİRİŞ sinyali Algı fiyatına yakın geldi; çıkış göstergeye göre. Diğerlerinde hedef +%3, stop −%1.</p>'+
@@ -8694,5 +8695,26 @@ function renderKat7(){const el=document.getElementById('k7body');if(!el)return;i
  el.innerHTML=h+'</div>'}
 setInterval(()=>{try{if(!BOTMODE&&!document.hidden&&S.tab==='kat7'){k7SrvLoad();renderKat7()}}catch(e){}},5e3);
 </script>
+
+<script>
+/* v15.24 (01.12, Fatih: 'derinliğin sinyal başarısı nerede → ekle görelim') DERİNLİK KARNESİ — Algı sekmesinde kapalı satır. Yalnız ölçüm, Algı kuralı DEĞİŞMEDİ.
+   Sunucu /derin-karne (worker/src/derin.js derinKarne): 01.12'den beri Algı sinyalleri, sinyal anındaki derinliğe göre grup. */
+var DK={at:0,busy:0,v:null};
+function dkLoad(force){try{if(DK.busy||(!force&&Date.now()-DK.at<5*60e3))return;if(typeof isUye==='function'&&isUye())return;const b=srvBase(S.tvproxy);if(!/^https:\/\//.test(b))return;
+ DK.busy=1;DK.at=Date.now();fetch(dq(b+'/derin-karne')).then(r=>r.json()).then(j=>{if(j&&j.ok){DK.v=j;const el=document.getElementById('dkbox');if(el)el.innerHTML=dkHtml()}}).catch(()=>{}).finally(()=>{DK.busy=0})}catch(e){DK.busy=0}}
+function dkRow(ad,x){if(!x||!x.n)return'<tr><td>'+ad+'</td><td colspan="4" style="color:#8E8E93">sinyal yok</td></tr>';
+ const ort=x.ort==null?'–':'<span class="'+cls(x.ort)+'">'+(x.ort>0?'+':'')+nf(x.ort,2)+'</span>';
+ return'<tr><td>'+ad+'</td><td>'+x.n+(x.b?' <small style="color:#8E8E93">('+x.b+' bekliyor)</small>':'')+'</td><td style="color:#22c55e">'+x.h+'</td><td style="color:#ef4444">'+x.s+'</td><td>'+(x.isa==null?'–':'%'+x.isa)+' · '+ort+'</td></tr>'}
+function dkHtml(){dkLoad();const v=DK.v;if(!v)return'<div class="sgnote">Yükleniyor…</div>';
+ const G=v.gr||{},W=v.duvar||{};
+ let h='<p style="margin:0 0 8px">Algı sinyali geldiği anda alış–satış kademelerinde kim ağır basıyordu, sonra ne oldu? '+(v.bas?v.bas.split('-').reverse().join('.'):'')+'’den beri.</p>';
+ h+='<div style="overflow-x:auto"><table class="dkt"><tr><th></th><th>Sinyal</th><th>Hedef</th><th>Stop</th><th>Başarı · işlem başı</th></tr>'+
+  dkRow('Alıcılar ağır',G.alici)+dkRow('Dengede',G.denge)+dkRow('Satıcılar ağır',G.satici)+dkRow('Derinlik yok',G.yok)+'</table></div>';
+ h+='<div class="sglbl" style="margin-top:10px">SATIŞTA BÜYÜK EMİR DUVARI</div><div style="overflow-x:auto"><table class="dkt"><tr><th></th><th>Sinyal</th><th>Hedef</th><th>Stop</th><th>Başarı · işlem başı</th></tr>'+dkRow('Duvar vardı',W.duvar)+dkRow('Duvar yoktu',W.duvarsiz)+'</table></div>';
+ h+='<p class="sgnote" style="margin-top:8px">Toplam '+v.n+' Algı sinyalinin <b>'+v.dp+'</b> tanesinde derinlik verisi vardı. Derinlik şimdilik yalnız robotun izlediği 20 hissede geliyor; diğer sinyaller "Derinlik yok" satırında.</p>';
+ h+='<p class="sgnote">Hedef = +%3, Stop = −%1. İşlem başı = ortalama % (hedef +3, stop −1, ikisi de olmazsa gün sonu). Bugünün sonuçları akşam ölçülür. Az sinyalle çıkan sonuç yanıltıcıdır; en az 2–3 hafta bekle.</p>';
+ return h}
+</script>
+<style>.dkt{width:100%;border-collapse:collapse;font-size:13px}.dkt th{color:#8E8E93;font-weight:500;text-align:left;padding:4px 6px;white-space:nowrap}.dkt td{padding:6px;border-top:1px solid #2C2C2E;white-space:nowrap}</style>
 </body>
 </html>

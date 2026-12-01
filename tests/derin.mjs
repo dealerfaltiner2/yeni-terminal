@@ -1,5 +1,5 @@
 // v15.21 Derinlik → Algı notu: özet, liste seçimi, robot yazma/okuma (D1 taklidi)
-import { derinSum, derinSumAll, derinPick, derinPost, derinNow, derinList, DERIN_N } from '../worker/src/derin.js';
+import { derinSum, derinSumAll, derinPick, derinPost, derinNow, derinList, DERIN_N, derinKarneCalc, derinGrp } from '../worker/src/derin.js';
 let bad = 0; const ok = (n, c, x) => { console.log((c ? '✓ ' : '✗ ') + n + (c ? '' : ' — ' + JSON.stringify(x))); if (!c) bad++; };
 const lv = (p0, st, q) => Array.from({ length: 10 }, (_, i) => [+(p0 + st * i).toFixed(2), q[i] ?? 1000]);
 // alıcı ağır: alış kademeleri büyük
@@ -35,4 +35,12 @@ M.algi_rows = JSON.stringify({ rows: [{ s: 'SASA', stage: 'ates' }] }); M.idx_li
 const l = await (await derinList(env)).text();
 ok('liste: varsayılan ' + DERIN_N + ' hisse, radar + bugünkü sinyal önde', l.split(',').length === DERIN_N && l.startsWith('SASA,KONTR'), l);
 M.derin_n = '3'; ok('meta derin_n ile sayı değişir', (await (await derinList(env)).text()).split(',').length === 3);
+// v15.24 derinlik karnesi
+const kc = derinKarneCalc([
+  { dp: { o5: 0.4, wa: 0 }, done: 1, o31: 1 }, { dp: { o5: 0.3, wa: 1 }, done: 1, o31: 2 }, { dp: { o5: 0.1, wa: 0 }, done: 1, o31: 0, rc: 0.5 },
+  { dp: { o5: -0.5, wa: 1 }, done: 1, o31: 2 }, { dp: null, done: 0 }, { dp: null, done: 1, o31: 1, tg: 1 }]);
+ok('karne: gruplar', kc.gr.alici.n === 2 && kc.gr.alici.h === 1 && kc.gr.alici.s === 1 && kc.gr.alici.isa === 50 && kc.gr.alici.ort === 1, kc.gr.alici);
+ok('karne: dengede gün sonu, satıcı stop, yok + bekleyen', kc.gr.denge.ort === 0.5 && kc.gr.satici.s === 1 && kc.gr.yok.n === 2 && kc.gr.yok.b === 1 && kc.gr.yok.h === 1, kc.gr);
+ok('karne: duvar ayrımı ve sayı', kc.duvar.duvar.n === 2 && kc.duvar.duvarsiz.n === 2 && kc.n === 6 && kc.dp === 4, kc);
+ok('grup eşikleri', derinGrp(0.25) === 'alici' && derinGrp(-0.25) === 'satici' && derinGrp(0) === 'denge' && derinGrp(null) === 'yok');
 if (bad) { console.log('DERİNLİK: ' + bad + ' HATA'); process.exit(1); } else console.log('DERİNLİK: hepsi geçti');

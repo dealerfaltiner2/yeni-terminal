@@ -36,7 +36,7 @@ import { haberPoll, haberFromKap, haberRoute } from './haber.js';
 import { geceStep, geceRoute } from './gece.js';
 import { gunlukStep } from './gunluk.js';
 import { rsi2Step, rsi2Route } from './rsi2.js';
-import { derinPost, derinNow, derinList } from './derin.js';
+import { derinPost, derinNow, derinList, derinKarne } from './derin.js';
 import { kat7Set, kat7Get } from './kat7.js';
 import { tgBotUpdate, tgHookEnsure } from './tgbot.js';
 import { kanalAm, kanalPm, kanalOnce, kanalKap, kanalWeek, kanalLinks } from './kanal.js';
@@ -751,7 +751,7 @@ const OWN_ROUTES = new Set(['lab-karar', 'sigexit', 'yildiz-set', 'aisec-set', '
 // Özellik eklendiğinde kayıtlı tüm cihazlar onaylı sayıldı. Ana cihaz kodu (own) gelen cihaz kendiliğinden onaylanır.
 // Eski sürümler veri yollarında cihaz kimliği göndermiyor → DEV_GRACE tarihine kadar kimliksiz isteğe izin (güncelleme süresi).
 const DEV_GRACE = Date.UTC(2026, 9, 6); // 6 Ekim 2026
-const DATA_ROUTES = new Set(['duyuru', 'lab', 'yildiz', 'algirows', 'bars', 'scan', 'tv-scan', 'news', 'status', 'test', 'sigstats', 'errlog', 'kap', 'midas', 'ecal', 'sigtoday', 'push-key', 'paper', 'sigsym', 'yorum', 'tedbir', 'kesif', 'endeks', 'aiyorum', 'aisec', 'haber', 'gece', 'rsi2', 'derin-now', 'kat7']);
+const DATA_ROUTES = new Set(['duyuru', 'lab', 'yildiz', 'algirows', 'bars', 'scan', 'tv-scan', 'news', 'status', 'test', 'sigstats', 'errlog', 'kap', 'midas', 'ecal', 'sigtoday', 'push-key', 'paper', 'sigsym', 'yorum', 'tedbir', 'kesif', 'endeks', 'aiyorum', 'aisec', 'haber', 'gece', 'rsi2', 'derin-now', 'kat7', 'derin-karne']);
 const devCache = new Map();
 let ownerCache = { v: undefined, at: 0 }, devReady = false;
 async function ownerTok(env) {
@@ -1027,6 +1027,7 @@ export default {
       case 'derin': return derinPost(request, env, url, json);   // 09.11 MatriksIQ derinlik robotu · v15.21 + özet meta 'derin_now'
       case 'derin-list': return derinList(env);   // v15.21 robotun izleyeceği hisseler (düz metin, virgüllü)
       case 'derin-now': return derinNow(env, json, anon);
+      case 'derin-karne': return derinKarne(env, json, anon);   // v15.24 derinlik karnesi (Algı, 01.12'den beri)
       case 'kat7-set': if (request.method === 'POST') return kat7Set(request, env, json); break;   // v15.22 Katmanlı EMA v7 açık işlemler
       case 'kat7': return kat7Get(env, json, anon);   // v15.21 son derinlik özeti (Algı notu)
       case 'sig-eval': return json(url.searchParams.get('sum') === '1' ? await sigSummary(env, tgSend, kvGet, esc, nf, true) : await sigEval(env, fetchBarsTV, tgSend, kvGet, esc, nf));

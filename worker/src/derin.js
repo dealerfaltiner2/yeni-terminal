@@ -92,3 +92,61 @@ export async function derinList(env) {
   } catch (e) {}
   return txt(derinPick(rows, sigs, pin, x30, n).join(','));
 }
+
+// v15.24 (01.12, Fatih: 'derinliğin sinyal başarısı nerede görünüyor → ekle görelim') DERİNLİK KARNESİ (yalnız ölçüm; Algı kuralı DEĞİŞMEDİ).
+// 01.12'den beri her Algı sinyali: derinlik özeti = sinyal meta.dp (motorun o anki bilgisi) ya da yoksa D1 'derin' ham satırı (aynı gün, sinyal dakikası ya da 1–2 dk önce; PK (d,m)).
+// Gruplar: alıcı ağır (o5 ≥ 0,25), dengede, satıcı ağır (o5 ≤ −0,25), derinlik yok. Sonuç o31: 1 = +%3 hedef, 2 = −%1 stop, 0 = gün sonu (rc). Ortak önbellek meta 'derin_k' 20 dk.
+export const DK_START = '2026-12-01';
+export function derinGrp(o5) { return o5 == null || !isFinite(o5) ? 'yok' : o5 >= 0.25 ? 'alici' : o5 <= -0.25 ? 'satici' : 'denge'; }
+// Saf: sig satırları (dp eklenmiş) → özet
+export function derinKarneCalc(rows) {
+  const G = {}, mk = () => ({ n: 0, h: 0, s: 0, g: 0, r0: 0, b: 0, tg: 0, tgh: 0, tgs: 0 });
+  const W = { duvar: mk(), duvarsiz: mk() };
+  const add = (x, r) => {
+    x.n++; if (r.tg) x.tg++;
+    if (!r.done) { x.b++; return; }
+    if (r.o31 === 1) { x.h++; if (r.tg) x.tgh++; } else if (r.o31 === 2) { x.s++; if (r.tg) x.tgs++; } else { x.g++; x.r0 += +r.rc || 0; }
+  };
+  for (const r of rows) {
+    const k = derinGrp(r.dp ? r.dp.o5 : null);
+    add(G[k] = G[k] || mk(), r);
+    if (r.dp) add(r.dp.wa ? W.duvar : W.duvarsiz, r);
+  }
+  const fin = x => { const k = x.h + x.s + x.g; x.k = k; x.isa = k ? Math.round(x.h / k * 100) : null; x.ort = k ? Math.round((3 * x.h - x.s + x.r0) / k * 100) / 100 : null; x.r0 = Math.round(x.r0 * 100) / 100; return x; };
+  Object.values(G).forEach(fin); Object.values(W).forEach(fin);
+  return { gr: G, duvar: W, n: rows.length, dp: rows.filter(r => r.dp).length };
+}
+let dkC = { at: 0, v: null };
+export async function derinKarne(env, json, anon) {
+  if (anon) return json({ ok: true, uye: 1, gr: {}, duvar: {}, n: 0, dp: 0, gun: [] });
+  if (!env.BT) return json({ ok: false, error: 'D1 yok' }, 500);
+  if (dkC.v && Date.now() - dkC.at < 5 * 60e3) return json(dkC.v);
+  try { const p = await env.BT.prepare("SELECT v FROM meta WHERE k = 'derin_k'").first(); const pv = p ? JSON.parse(p.v) : null;
+    if (pv && pv.ok && Date.now() - pv.at < 20 * 60e3) { dkC = { at: Date.now(), v: pv }; return json(pv); } } catch (e) {}
+  const TR = 3 * 3600e3, day = ms => new Date(ms + TR).toISOString().slice(0, 10), mn = ms => { const d = new Date(ms + TR); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
+  const days = []; for (let t = Date.now(); days.length < 40; t -= 86400e3) { const d = day(t); if (d < DK_START) break; days.push(d); }
+  const rows = [], raw = new Map(), per = {};
+  for (const d of days) {
+    const rs = (await env.BT.prepare("SELECT t, sym, meta, done, o31, rc FROM sig INDEXED BY sig_d WHERE d = ? AND src = 'algi' LIMIT 400").bind(d).all()).results || [];
+    if (rs.length) per[d] = { n: rs.length, dp: 0 };
+    for (const r of rs) {
+      let m = {}; try { m = r.meta ? JSON.parse(r.meta) : {}; } catch (e) {}
+      let dp = m.dp && m.dp.o5 != null ? { o5: +m.dp.o5, wa: m.dp.wa ? 1 : 0 } : null;
+      if (!dp) {
+        for (const back of [0, 1, 2]) {
+          const mm = mn(r.t) - back; if (mm < 600) break;
+          const key = d + '|' + mm;
+          if (!raw.has(key)) { let o = null; try { const x = await env.BT.prepare('SELECT data FROM derin WHERE d = ? AND m = ?').bind(d, mm).first(); o = x ? JSON.parse(x.data).s || {} : null; } catch (e) {} raw.set(key, o); }
+          const s = raw.get(key); if (s && s[r.sym]) { const z = derinSum(s[r.sym].b, s[r.sym].a); if (z) { dp = { o5: z.o5, wa: z.wa }; break; } }
+        }
+      }
+      if (dp) per[d].dp++;
+      rows.push({ dp, done: r.done, o31: r.o31, rc: r.rc, tg: m.tg ? 1 : 0 });
+    }
+    if (raw.size > 300) raw.clear();
+  }
+  const v = { ok: true, at: Date.now(), bas: DK_START, ...derinKarneCalc(rows), gun: Object.entries(per).map(([d, x]) => ({ d, ...x })) };
+  try { await env.BT.prepare("INSERT OR REPLACE INTO meta (k, v) VALUES ('derin_k', ?)").bind(JSON.stringify(v)).run(); } catch (e) {}
+  dkC = { at: Date.now(), v };
+  return json(v);
+}
