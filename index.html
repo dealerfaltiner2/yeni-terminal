@@ -3107,9 +3107,9 @@ function tvLiveSubs(){
   want['XU100']=1;
   try{tvKeep().forEach(s=>want[s]=1);tvMovers().forEach(s=>want[s]=1)}catch(e){}   // v14.12: BIST 30, bugünkü sinyaller, radardakiler + o an hareketlenenler önce
   // radar ve Canli sekmesi icin: gunun en likit hisseleri (anlik akis)
-  {(S.uni||[]).filter(o=>o&&o.name&&/^[A-Z0-9]{3,7}$/.test(o.name)&&o.voltl>0).sort((a,b)=>b.voltl-a.voltl).slice(0,BOTMODE?200:TV_TOPN).forEach(o=>want[o.name]=1)}  // v9.4: motor 200 hisse (Momentum'un ciro şartını geçenlerin hepsi)
+  {(S.uni||[]).filter(o=>o&&o.name&&/^[A-Z0-9]{3,7}$/.test(o.name)&&o.voltl>0).sort((a,b)=>b.voltl-a.voltl).slice(0,BOTMODE?130:TV_TOPN).forEach(o=>want[o.name]=1)}  // v9.4: motor 200 hisse (Momentum'un ciro şartını geçenlerin hepsi)
   // v5.5: yalnizca gecerli BIST kodlari (bos/bozuk izleme listesi girdisi TV oturumunu dusuruyordu), bayraksiz, 20'lik paketler
-  const add=Object.keys(want).map(x=>String(x||'').trim().toUpperCase()).filter(x=>/^[A-Z][A-Z0-9]{1,9}$/.test(x)&&!TVL.syms[x]&&!TVL.bad[x]).slice(0,Math.max(0,(BOTMODE?260:TV_TOPN+60)-Object.keys(TVL.syms).length));
+  const add=Object.keys(want).map(x=>String(x||'').trim().toUpperCase()).filter(x=>/^[A-Z][A-Z0-9]{1,9}$/.test(x)&&!TVL.syms[x]&&!TVL.bad[x]).slice(0,Math.max(0,(BOTMODE?170:TV_TOPN+60)-Object.keys(TVL.syms).length));
   add.forEach(s=>TVL.syms[s]=1);
   for(let i=0;i<add.length;i+=20)TVL.q.push(add.slice(i,i+20));
   tvPump();
@@ -3157,7 +3157,7 @@ function tvRotate(){
   if(!nowSess().open||Date.now()-ROT.at<5*60e3)return;
   const U=(S.uni||[]).filter(o=>o&&o.name&&tvSymOk(o.name)&&o.voltl>0);if(U.length<100)return;
   ROT.at=Date.now();
-  const cap=BOTMODE?260:TV_TOPN+60,top=U.slice().sort((a,b)=>b.voltl-a.voltl).slice(0,BOTMODE?200:TV_TOPN).map(o=>o.name);
+  const cap=BOTMODE?170:TV_TOPN+60,top=U.slice().sort((a,b)=>b.voltl-a.voltl).slice(0,BOTMODE?130:TV_TOPN).map(o=>o.name);
   const cur=Object.keys(TVL.syms).filter(x=>!TVL.bad[x]);
   const P=tvRotatePick(cur,tvKeep(),tvMovers(),top,cap,x=>{const o=S.umap&&S.umap[x];return o?o.voltl:0});
   ROT.n=cur.length;
@@ -3736,7 +3736,7 @@ function tvReconnectReport(){
  }catch(e){}
  // ---- surum kontrolu ----
  try{
-  const APP_VER="15.25";window.APPV=APP_VER;
+  const APP_VER="15.26";window.APPV=APP_VER;
   const UPD={last:0,remote:'',err:''};
   const base=()=>location.href.split('#')[0].split('?')[0];
   const bar=document.getElementById('updbar');
@@ -7388,7 +7388,7 @@ function renderKatman(){const el=document.getElementById('ktmbody');if(!el)retur
 setInterval(()=>{try{if(BOTMODE||S.tab!=='katman'||document.hidden||KTM.busy)return;if(Date.now()-KTM.at>=(mktSt()==='open'?60e3:30*60e3))ktmRun()}catch(e){}},5000);
 /* v14.32 (04.11, gruptan @zarifmelodi: 'bütün sinyallerde hissenin altında sinyalin geldiği saat ve sinyal fiyatı yazsın'): sigStampOf/sigStampHtml —
    bugünün sunucu karnesinden (SIGT genel liste + ALS Algı + KTMS Katman) o hissenin İLK sinyali: kaynak, saat, fiyat, şimdiki fark. Fırsat kartı, Algı radar kartı, EMA Katman kartı, röntgen başlığı. Yalnız görünüm. */
-const SST_N={kt1:'Katmanlı EMA 1 dk',kt5:'Katmanlı EMA 5 dk',algi:'Algı','firsat-A':'Fırsat A','firsat-B':'Fırsat B',momentum:'Momentum',katman:'EMA Katman',radar:'Radar',tavan6:'Tavan',aisec:'AI Seçtikleri','kap-geri':'Geri alım',gece:'Gece Kuşu',derinlik:'Derinlik'};
+const SST_N={kt1:'Katmanlı EMA 1 dk',kt5:'Katmanlı EMA 5 dk',algi:'Algı','firsat-A':'Fırsat A','firsat-B':'Fırsat B',momentum:'Momentum',katman:'EMA Katman',radar:'Radar',tavan6:'Tavan',aisec:'AI Seçtikleri','kap-geri':'Geri alım',gece:'Gece Kuşu',derinlik:'Derinlik',mikro:'Derinlik (saniyelik)'};
 function sigStampOf(sym,pref){if(!sym)return null;const t0=Date.parse(new Date(Date.now()+3*3600e3).toISOString().slice(0,10)+'T00:00:00Z')-3*3600e3,A=[];
  try{[(typeof SIGT!=='undefined'&&SIGT.list)||[],(window.ALS&&ALS.list)||[],(window.KTMS&&KTMS.list)||[]].forEach((L,i)=>L.forEach(e=>{if(e&&e.sym===sym&&e.t>=t0&&e.px>0&&(!e.dir||e.dir==='AL'))A.push(Object.assign({src:i===1?'algi':i===2?'katman':e.src},e))}))}catch(e){}
  if(!A.length)return null;const P=pref?A.filter(e=>pref.indexOf(e.src)>=0):[];return (P.length?P:A).sort((a,b)=>a.t-b.t)[0]}
@@ -8640,7 +8640,7 @@ function k7Push(){const b=srvBase(S.tvproxy);if(!/^https:\/\//.test(b)||!LS.get(
 async function k7Cycle(){if(K7.busy)return;const s=nowSess();if(!s.wk||s.m<590||s.m>1106)return;K7.busy=1;K7.cyc++;
  try{await k7Restore();if(!K7.loaded)return;
   const x30=((window.ENDX&&ENDX.x30)||[]).slice(0,30);
-  if(s.m>=600&&s.m<1092&&Date.now()-K7.c5at>60e3)k7Prefilter();
+  if(s.m>=600&&s.m<1092&&Date.now()-K7.c5at>150e3)k7Prefilter();   // v15.26 motor hafifletme: 60 sn → 150 sn
   const pos5=Object.keys(K7.st).filter(k=>k.startsWith('kt5|')&&K7.st[k].inPos).map(k=>k.slice(4));
   const S5=[...new Set(K7.c5.concat(pos5))];
   // aday olmaktan çıkan (ve işlemde olmayan) kt5 hisselerinin durumu silinir (yeniden aday olursa günün mumlarından baştan kurulur)
@@ -8719,19 +8719,26 @@ function dkHtml(){dkLoad();const v=DK.v;if(!v)return'<div class="sgnote">Yüklen
 <style>.dkt{width:100%;border-collapse:collapse;font-size:13px}.dkt th{color:#8E8E93;font-weight:500;text-align:left;padding:4px 6px;white-space:nowrap}.dkt td{padding:6px;border-top:1px solid #2C2C2E;white-space:nowrap}</style>
 
 <script>
-/* v15.25 (01.12, Fatih: 'en basit yolu bul, hallet') DERİNLİK SİNYALLERİ — Algı sekmesinde radarın üstünde. Sunucu robotun dakikalık derinlik fotoğrafından üretir (worker/src/derin.js derinSigStep). Telegram YOK, deneme. */
-var DS={at:{},busy:0,v:{}};
+/* v15.25 (01.12, Fatih: 'en basit yolu bul, hallet') DERİNLİK SİNYALLERİ — Algı sekmesinde radarın üstünde. Sunucu robotun dakikalık derinlik fotoğrafından üretir (worker/src/derin.js derinSigStep). Telegram YOK, deneme.
+   v15.26 (02.12): saniyelik mikro motorun sinyalleri (src 'mikro', ev bilgisayarı) aynı listede + motor durumu satırı (/mikro). */
+var DS={at:{},busy:0,v:{},mk:null,mkAt:0};
 function dsLoad(day){try{const k=day||'b';if(DS.busy||Date.now()-(DS.at[k]||0)<30e3)return;if(typeof isUye==='function'&&isUye())return;const b=srvBase(S.tvproxy);if(!/^https:\/\//.test(b))return;
- DS.busy=1;DS.at[k]=Date.now();fetch(dq(b+'/sigtoday?src=derinlik'+(day?'&d='+day:''))).then(r=>r.json()).then(j=>{if(j&&j.ok){DS.v[k]=j.list||[];if(S.tab==='algi'&&typeof renderAlgi==='function')renderAlgi(true)}}).catch(()=>{}).finally(()=>{DS.busy=0})}catch(e){DS.busy=0}}
+ DS.busy=1;DS.at[k]=Date.now();const q=src=>fetch(dq(b+'/sigtoday?src='+src+(day?'&d='+day:''))).then(r=>r.json()).catch(()=>null);
+ const jobs=[q('derinlik'),q('mikro')];if(!day&&Date.now()-DS.mkAt>60e3){DS.mkAt=Date.now();jobs.push(fetch(dq(b+'/mikro')).then(r=>r.json()).catch(()=>null))}
+ Promise.all(jobs).then(R=>{const L=[];if(R[0]&&R[0].ok)(R[0].list||[]).forEach(x=>L.push(Object.assign({src:'derinlik'},x)));if(R[1]&&R[1].ok)(R[1].list||[]).forEach(x=>L.push(Object.assign({src:'mikro'},x)));
+  if(R[0]&&R[0].ok||R[1]&&R[1].ok)DS.v[k]=L;if(R[2]&&R[2].ok)DS.mk=R[2].st||null;if(S.tab==='algi'&&typeof renderAlgi==='function')renderAlgi(true)}).finally(()=>{DS.busy=0})}catch(e){DS.busy=0}}
+function dsMk(){const m=DS.mk;if(!m||!m.rx)return'';const age=(Date.now()-m.rx)/60e3,s=nowSess();
+ if(age>6)return s.open?'<div class="sgnote">⚠️ Saniyelik derinlik motoru '+Math.round(age)+' dk\'dır haber vermiyor (Matriks robotu ya da ana sunucu kapalı olabilir).</div>':'';
+ return'<div class="sgnote">🟢 Saniyelik motor çalışıyor: '+(m.n||0)+' hisse izleniyor · bugün '+(m.cand||0)+' aday, '+(m.conf||0)+' sinyal · kayıt '+String(m.kayit&&m.kayit.mb||0).replace('.',',')+' MB</div>'}
 function dsHtml(day){dsLoad(day);const k=day||'b',L=DS.v[k];
- let h='<div class="sglbl">📊 DERİNLİK SİNYALLERİ <span>deneme · Telegram\'a gitmez</span></div>';
+ let h='<div class="sglbl">📊 DERİNLİK SİNYALLERİ <span>deneme · Telegram\'a gitmez</span></div>'+(day?'':dsMk());
  if(!L){return h+'<div class="sgnote">Yükleniyor…</div>'}
- if(!L.length)return h+'<div class="sgnote">'+(day?'O gün derinlik sinyali yok.':'Bugün henüz derinlik sinyali yok. Robotun izlediği hisselerde alıcılar 2 dakika üst üste ağır basıp fiyat yukarı adım atınca gelir.')+'</div>';
- const X=L.slice().sort((a,b)=>b.t-a.t).map(x=>{const m=x.meta||{};x.st=sgState('derinlik',x.sym,x.px,x.o31,x.done,x.rc,!!day);return x});
+ if(!L.length)return h+'<div class="sgnote">'+(day?'O gün derinlik sinyali yok.':'Bugün henüz derinlik sinyali yok. İzlenen 20 hissede alıcılar kademeye yüklenip satış emirleri gerçek alımlarla eriyince gelir.')+'</div>';
+ const X=L.slice().sort((a,b)=>b.t-a.t).map(x=>{x.st=sgState(x.src,x.sym,x.px,x.o31,x.done,x.rc,!!day);return x});
  h+=sgSum(X,'');
- h+=X.map(x=>{const m=x.meta||{},nw=sgNow(x.sym);
-  const why='Alıcılar kademede ağır basıyordu'+(m.o5!=null?' (denge '+nf(m.o5*100,0)+'/100)':'')+', satışta duvar yoktu, fiyat yukarı adım attı.';
-  return sgCard({sym:x.sym,tag:'Derinlik',st:x.st,l:'Sinyal '+sgHm(x.t)+' · '+nf(x.px),r:day?(x.rc!=null?'Gün sonu '+pct(x.rc):''):(nw?'Şimdi '+nf(nw):''),why,go:"algiGo('"+x.sym+"')"})}).join('');
+ h+=X.map(x=>{const m=x.meta||{},nw=sgNow(x.sym),mk=x.src==='mikro';
+  const why=mk?('Satış kademesi gerçek alımlarla eridi, alıcılar ağır basıyor'+(m.sc!=null?' · güven '+m.sc+'/100':'')+'.'):('Alıcılar kademede ağır basıyordu'+(m.o5!=null?' (denge '+nf(m.o5*100,0)+'/100)':'')+', satışta duvar yoktu, fiyat yukarı adım attı.');
+  return sgCard({sym:x.sym,tag:mk?'Derinlik · saniyelik':'Derinlik · dakikalık',st:x.st,l:'Sinyal '+sgHm(x.t)+' · '+nf(x.px),r:day?(x.rc!=null?'Gün sonu '+pct(x.rc):''):(nw?'Şimdi '+nf(nw):''),why,go:"algiGo('"+x.sym+"')"})}).join('');
  return h}
 </script>
 </body>

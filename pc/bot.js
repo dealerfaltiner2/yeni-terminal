@@ -104,6 +104,23 @@ if (!process.argv.includes('--isci')) {
       c.on('exit', code => { if (child !== c) return; log('motor kapandı (kod ' + code + ') → 10 sn sonra yeniden başlatılıyor'); child = null; setTimeout(start, 10e3); });
     };
     start();
+    // v15.26 (02.12): MİKRO MOTOR (derinlik kaydı + saniyelik sinyal) — BistMotor\mikro\server.mjs varsa ayrı süreç; kapanırsa 10 sn, 3 dk yanıt vermezse yeniden
+    const MK = path.join(DIR, 'mikro', 'server.mjs');
+    let mk = null, mkStart = 0, mkFail = 0;
+    const mkRun = () => {
+      if (!fs.existsSync(MK)) { setTimeout(mkRun, 5 * 60e3); return; }
+      mkStart = Date.now();
+      const c = spawn(process.execPath, [MK], { cwd: path.dirname(MK), stdio: 'ignore', windowsHide: true });
+      mk = c; log('mikro motor başlatıldı');
+      c.on('exit', code => { if (mk !== c) return; mk = null; log('mikro motor kapandı (kod ' + code + ') → 10 sn sonra yeniden'); setTimeout(mkRun, 10e3); });
+    };
+    mkRun();
+    setInterval(() => {
+      if (!mk || Date.now() - mkStart < 2 * 60e3) return;
+      const q = http.get('http://127.0.0.1:47130/durum', r => { r.resume(); mkFail = r.statusCode === 200 ? 0 : mkFail + 1; });
+      q.setTimeout(8000, () => { q.destroy(); }); q.on('error', () => { mkFail++; });
+      if (mkFail >= 3) { mkFail = 0; log('mikro motor 3 dk yanıt vermedi → yeniden'); try { mk.kill(); } catch (e) {} }
+    }, 60e3);
     // 11.11: motorun yalnız 'açık' olması yetmez — iç döngüsü (STATE.loop) 5 dk ilerlemediyse de takılmış sayılır
     const ping = () => new Promise(res => {
       const q = http.get('http://127.0.0.1:47123/h', r => { let d = ''; r.on('data', c => d += c); r.on('end', () => { try { res(JSON.parse(d)); } catch (e) { res(r.statusCode === 200 ? {} : null); } }); });

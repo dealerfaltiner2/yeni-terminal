@@ -10,7 +10,9 @@ MatriksIQ robotu (yalnız veri taşır) → 127.0.0.1 → adapters/<sağlayıcı
 |---|---|
 | `schema.mjs` | İç veri şeması ve doğrulama. **Sağlayıcıdan bağımsız.** |
 | `adapters/replay.mjs` | Kayıtlı günü geri oynatma (test, eşik ayarı) |
-| `adapters/matriks.mjs` | *(1 Aralık)* Matriks ham verisi → şema. Veri biçimi değişirse **yalnız bu dosya** değişir |
+| `adapters/matriks.mjs` | Matriks robotu v4'ün saniyelik gövdesi → şema (günlük lot farkı = işlem). Veri biçimi değişirse **yalnız bu dosya** değişir |
+| `server.mjs` | 127.0.0.1:47130 yerel sunucu: /tick, günlük kayıt (`BistMotor\\derin\\GG.jsonl.gz`), sinyal → /siglog, durum → /mikro-set |
+| `context.mjs` | 15 dk / 4 sa bağlam + BIST 100 son 5 dk (sunucunun /bars yolundan) |
 | `book.mjs` | Emir defteri: fiyata göre kademe, emir yaşı, erime / iptal ayrımı, spoofing izi |
 | `tape.mjs` | İşlem akışı: agresör tarafı, günlük VWAP, normal alım hızı, 1 dk oynaklık |
 | `metrics.mjs` | OBI 3/5/10, delta, hız, spread, boşluk, erime süresi (saf fonksiyonlar) |

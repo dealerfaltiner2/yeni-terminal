@@ -186,3 +186,24 @@ export async function derinKarne(env, json, anon) {
   dkC = { at: Date.now(), v };
   return json(v);
 }
+
+// v15.26 (02.12) SANİYELİK MİKRO MOTOR DURUMU: ev bilgisayarındaki pc/mikro/server.mjs 2 dk'da bir POST /mikro-set (sahip) → meta 'mikro_st' (≤6000 karakter).
+// GET /mikro (DATA, üyeye boş, 30 sn bellek) → Algı sekmesindeki derinlik bölümünde motor durumu.
+let mkC = { at: 0, v: null };
+export async function mikroSet(request, env, json) {
+  if (!env.BT) return json({ ok: false, error: 'D1 yok' }, 500);
+  const raw = await request.text();
+  if (!raw || raw.length > 6000 || raw[0] !== '{') return json({ ok: false, error: 'boş ya da çok büyük' }, 413);
+  let o; try { o = JSON.parse(raw); } catch (e) { return json({ ok: false, error: 'geçersiz' }, 400); }
+  o.rx = Date.now();
+  await env.BT.prepare("INSERT OR REPLACE INTO meta (k, v) VALUES ('mikro_st', ?)").bind(JSON.stringify(o)).run();
+  mkC = { at: Date.now(), v: o };
+  return json({ ok: true });
+}
+export async function mikroGet(env, json, anon) {
+  if (anon) return json({ ok: true, uye: 1 });
+  if (mkC.v && Date.now() - mkC.at < 30e3) return json({ ok: true, st: mkC.v });
+  let v = null; try { const r = await env.BT.prepare("SELECT v FROM meta WHERE k = 'mikro_st'").first(); v = r ? JSON.parse(r.v) : null; } catch (e) {}
+  mkC = { at: Date.now(), v };
+  return json({ ok: true, st: v });
+}

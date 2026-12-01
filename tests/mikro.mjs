@@ -198,5 +198,33 @@ function setup(e, sym, t, follow = true) {
   replay(lines, e);
   ok(out.some(x => x.st === 'conf'), 'kayıtlı günü geri oynatınca aynı sinyal çıkar (' + lines.length + ' satır)'); }
 
+// ---- v15.26 Matriks adaptörü + kayıt + yerel sunucu
+{ const { makeState, toEvents } = await import('../pc/mikro/adapters/matriks.mjs');
+  const st = makeState(), b = (v, l, aq) => ({ t: T11, s: { THYAO: { b: [[39.98, 1000], [39.96, 800]], a: [[40, aq], [40.02, 900]], l, v } } });
+  const e1 = toEvents(b(1000, 40, 500), st, T11);
+  ok(e1.map(x => x.type).join() === 'hb,quote,book' && e1.every(x => validateEvent(x) === ''), 'Matriks: ilk gövde → kalp atışı + fiyat + defter (şema geçerli)');
+  const e2 = toEvents(b(1000, 40, 500), st, T11 + 1000);
+  ok(e2.some(x => x.type === 'book') && !e2.some(x => x.type === 'trade'), 'Matriks: defter her saniye gider (canlılık), lot artmadıysa işlem yok');
+  const e3 = toEvents(b(1300, 40, 200), st, T11 + 2000), tr = e3.find(x => x.type === 'trade');
+  ok(tr && tr.trade.qty === 300 && tr.trade.px === 40 && tr.trade.side === 'U' && e3.indexOf(tr) < e3.findIndex(x => x.type === 'book'), 'Matriks: günlük lot farkı → tek işlem (300 lot, son fiyattan), defterden önce');
+  ok(toEvents({ t: 1, s: { 'bo zuk': { b: [], a: [] } } }, st).length === 1 && toEvents(null, st).length === 0, 'Matriks: bozuk sembol/gövde atlanır'); }
+{ const fs = await import('node:fs'), os = await import('node:os'), path = await import('node:path'), zlib = await import('node:zlib');
+  const { startServer, Recorder } = await import('../pc/mikro/server.mjs');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mk-'));
+  const R = new Recorder(dir); R.write({ t: 1, s: { A: { b: [[1, 1]] }, B: { b: [[2, 2]] } } }, T11); R.write({ t: 2, s: { A: { b: [[1, 1]] }, B: { b: [[2, 3]] } } }, T11 + 1000); R.close();
+  await new Promise(r => setTimeout(r, 300));
+  const lines = zlib.gunzipSync(fs.readFileSync(path.join(dir, '2026-11-23.jsonl.gz'))).toString().trim().split('\n').map(x => JSON.parse(x));
+  ok(lines.length === 2 && Object.keys(lines[1].s).join() === 'B', 'kayıt: günlük sıkıştırılmış dosya, yalnız değişen hisse yazılır');
+  const sent = [], S = startServer({ port: 47139, dir, post: async (r, o) => sent.push([r, o]) });
+  await new Promise(r => setTimeout(r, 200));
+  const body = JSON.stringify({ t: Date.now(), s: { GARAN: { b: [[119.9, 5000]], a: [[120, 4000]], l: 120, v: 10 } } });
+  const r1 = await fetch('http://127.0.0.1:47139/tick', { method: 'POST', body }).then(r => r.text());
+  const d = await fetch('http://127.0.0.1:47139/durum').then(r => r.json());
+  const r2b = await fetch('http://127.0.0.1:47139/tick', { method: 'POST', body: 'bozuk' }).then(r => r.status);
+  ok(r1 === 'ok' && d.tick === 1 && d.n === 1 && d.kayit.satir === 1 && r2b === 400, 'yerel sunucu: /tick kabul, /durum sayar, bozuk gövde 400');
+  S.engine.emit({ st: 'conf', sym: 'GARAN', t0: T11, tc: T11, px0: 120, pxe: 120, score: 80, lv: { stop: 119.5, t1: 120.6, t2: 121.2 }, c: { erime: 0.7 }, m: { obi3: 0.5 }, ctx: { dVw: 0.4 } });
+  ok(sent.length === 1 && sent[0][0] === 'siglog' && sent[0][1].src === 'mikro' && sent[0][1].px === 120 && sent[0][1].meta.stop === 119.5, 'yerel sunucu: teyit edilen sinyal sunucuya /siglog (src mikro)');
+  S.close(); }
+
 if (fail) { console.log(fail + ' kontrol BAŞARISIZ'); process.exit(1); }
 console.log('mikro: hepsi geçti');

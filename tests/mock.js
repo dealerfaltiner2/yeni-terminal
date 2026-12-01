@@ -90,6 +90,8 @@ function install(page, opt = {}) {
     if (u.includes('/algirows')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, at: Date.now() - 5000, rows: [
       { s: 'SRVAL', sc: 88, stage: 'ates', g: 1, f: { fa: 3.2, rv: 2.4, fc: 0.84, mv5: 0.6, ch: 1.2, fd: true }, o: { voltl: 9e7 } },
       { s: 'SRVHZ', sc: 72, stage: 'hazir', g: 0, f: { fa: 2.6, rv: 1.8, fc: 0.7, ch: 0.5 }, o: { voltl: 5e7 } }] }) });
+    if (u.includes('/sigtoday') && /[?&]src=mikro/.test(u)) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, at: Date.now(), list: [{ t: Date.now() - 5 * 60e3, sym: 'GARAN', dir: 'AL', px: 120, meta: { sc: 78 }, done: 0, o31: null }] }) });   // v15.26
+    if (/\/mikro(\?|$)/.test(u.split('#')[0])) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, st: { rx: Date.now() - 30e3, n: 20, cand: 5, conf: 1, kayit: { mb: 12.5 } } }) });   // v15.26
     if (u.includes('/sigtoday') && /[?&]src=derinlik/.test(u)) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, at: Date.now(), list: [{ t: Date.now() - 20 * 60e3, sym: 'THYAO', dir: 'AL', px: 300, meta: { o5: 0.42 }, done: 0, o31: null }] }) });   // v15.25
     if (u.includes('/sigtoday') && /[?&]src=katman/.test(u)) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, at: Date.now(), list: /[?&]d=\d{4}-/.test(u) ? [
       { t: Date.now() - 864e5, sym: 'KTDUN', px: 50, sc: 4, meta: { tg: 0 }, done: 1, o31: 2, rc: -1.2 }] : [

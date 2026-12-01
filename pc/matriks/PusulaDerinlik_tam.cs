@@ -18,6 +18,9 @@ using Matriks.Enumeration;
 using Matriks.IntermediaryInstitutionAnalysis.Enums;
 using Newtonsoft.Json;
 
+// Pusula Derinlik v4 (02.12) — v3'e ek: SANİYEDE BİR ilk 25 kademe + son fiyat + günlük lot aynı bilgisayardaki Pusula mikro motoruna (127.0.0.1:47130) gider.
+//   Mikro motor kaydeder ve hesaplar; internete çıkmaz. Dakikalık sunucu gönderimi (v3) aynen sürer. Motor kapalıysa robot etkilenmez.
+//   Son fiyat ve günlük lot Matriks'in GetMarketData yönteminden okunur (bulunamazsa Debug'a alan adları yazılır, derinlik yine gider).
 // Pusula Derinlik v3 (01.12) — o an önemli hisselerin ilk 10 kademesini dakikada bir Pusula sunucusuna yollar. Emir GÖNDERMEZ.
 // v3: MatriksIQ robot ÇALIŞIRKEN eklenen hisseye derinlik vermiyor (01.12 sabah görüldü) → başta geniş listeye abone olunur ve
 //     abone olunan HER hisse (derinliği gelen) gönderilir; sunucu listesindekiler önce. Liste değişince eski hisseler düşmez.
@@ -46,12 +49,18 @@ namespace Matriks.Lean.Algotrader
         [Parameter(60)]
         public int Saniye;
 
+        [Parameter(25)]
+        public int YerelKademe;
+
         System.Collections.Generic.List<string> syms = new System.Collections.Generic.List<string>();     // gönderilecekler (sunucunun son listesi)
         System.Collections.Generic.HashSet<string> abone = new System.Collections.Generic.HashSet<string>(); // derinlik aboneliği açılmış olanlar
         string url = null, listUrl = null;
         volatile string bekleyen = null;   // arka planda gelen liste, bir sonraki OnTimer'da uygulanır
         System.DateTime sonListe = System.DateTime.MinValue;
         int hata = 0, gonderilen = 0, listeHata = 0;
+        int sonDakika = -1, yerelHata = 0, yerelGiden = 0;
+        volatile bool yerelMesgul = false;
+        System.Reflection.MethodInfo gmd = null; object fSon = null, fLot = null; bool gmdDenendi = false;
 
         public override void OnInit()
         {
@@ -70,8 +79,9 @@ namespace Matriks.Lean.Algotrader
             }
             Uygula(ilk);
             sonListe = System.DateTime.UtcNow;
-            SetTimerInterval(Saniye);
-            Debug("Pusula Derinlik v3: " + abone.Count + " hisse, " + Kademe + " kademe, " + Saniye + " sn. Sunucu: " + (url == null ? "BULUNAMADI" : "hazır"));
+            SetTimerInterval(1);
+            GmdHazirla();
+            Debug("Pusula Derinlik v4: " + abone.Count + " hisse. Sunucuya dakikada bir " + Kademe + " kademe, mikro motora saniyede bir " + YerelKademe + " kademe. Sunucu: " + (url == null ? "BULUNAMADI" : "hazır"));
         }
 
         public override void OnDataUpdate(BarDataEventArgs barData) { }
@@ -148,6 +158,91 @@ namespace Matriks.Lean.Algotrader
             return System.Convert.ToDouble(v, ci).ToString("0.####", ci);
         }
 
+        // Son fiyat ve günlük lot: GetMarketData(sembol, alan) yansımayla bulunur (derleme hatası riski olmasın diye)
+        void GmdHazirla()
+        {
+            gmdDenendi = true;
+            try
+            {
+                foreach (var mi in this.GetType().GetMethods())
+                {
+                    if (mi.Name != "GetMarketData") continue;
+                    var ps = mi.GetParameters();
+                    if (ps.Length != 2 || ps[0].ParameterType != typeof(string) || !ps[1].ParameterType.IsEnum) continue;
+                    var et = ps[1].ParameterType;
+                    var adlar = System.Enum.GetNames(et);
+                    fSon = EnumBul(et, adlar, new[] { "Last", "LastPrice", "Close", "Price" });
+                    fLot = EnumBul(et, adlar, new[] { "Volume", "TotalVolume", "DailyVolume", "Lot", "TotalLot", "Quantity" });
+                    gmd = mi;
+                    Debug("GetMarketData alanları: son fiyat=" + (fSon ?? "YOK") + ", lot=" + (fLot ?? "YOK") + " | tüm alanlar: " + string.Join(",", adlar));
+                    return;
+                }
+                Debug("GetMarketData bulunamadı — mikro motora yalnız derinlik gidecek.");
+            }
+            catch (System.Exception e) { Debug("GetMarketData hazırlanamadı: " + e.Message); }
+        }
+        static object EnumBul(System.Type et, string[] adlar, string[] aday)
+        {
+            foreach (var a in aday) foreach (var n in adlar) if (string.Equals(n, a, System.StringComparison.OrdinalIgnoreCase)) return System.Enum.Parse(et, n);
+            return null;
+        }
+        string Deger(string s, object alan)
+        {
+            if (gmd == null || alan == null) return "null";
+            try
+            {
+                var v = gmd.Invoke(this, new object[] { s, alan });
+                if (v == null) return "null";
+                var d = System.Convert.ToDouble(v, System.Globalization.CultureInfo.InvariantCulture);
+                if (double.IsNaN(d) || double.IsInfinity(d) || d <= 0) return "null";
+                return d.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture);
+            }
+            catch { return "null"; }
+        }
+
+        // Saniyede bir: yerel mikro motora 25 kademe (arka planda, öncekisi bitmeden yenisi gitmez)
+        void YerelGonder()
+        {
+            if (yerelMesgul) return;
+            var sb = new System.Text.StringBuilder(16384);
+            sb.Append("{\"t\":").Append(System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()).Append(",\"s\":{");
+            int n = 0;
+            foreach (var s in syms)
+            {
+                var d = GetMarketDepth(s);
+                if (d == null || d.BidRows == null || d.AskRows == null) continue;
+                if (n > 0) sb.Append(',');
+                sb.Append('"').Append(s).Append("\":{\"b\":[");
+                int k = 0;
+                foreach (var r in d.BidRows) { if (k >= YerelKademe) break; if (k > 0) sb.Append(','); sb.Append('[').Append(N(r.Price)).Append(',').Append(N(r.Size)).Append(']'); k++; }
+                sb.Append("],\"a\":[");
+                k = 0;
+                foreach (var r in d.AskRows) { if (k >= YerelKademe) break; if (k > 0) sb.Append(','); sb.Append('[').Append(N(r.Price)).Append(',').Append(N(r.Size)).Append(']'); k++; }
+                sb.Append("],\"l\":").Append(Deger(s, fSon)).Append(",\"v\":").Append(Deger(s, fLot)).Append('}');
+                n++;
+            }
+            sb.Append("}}");
+            if (n == 0) return;
+            var govde = sb.ToString();
+            yerelMesgul = true;
+            System.Threading.Tasks.Task.Run(() =>
+            {
+                try
+                {
+                    var req = (System.Net.HttpWebRequest)System.Net.WebRequest.Create("http://127.0.0.1:47130/tick");
+                    req.Method = "POST"; req.ContentType = "application/json"; req.Timeout = 2000; req.ReadWriteTimeout = 2000; req.Proxy = null;
+                    var by = System.Text.Encoding.UTF8.GetBytes(govde);
+                    req.ContentLength = by.Length;
+                    using (var st = req.GetRequestStream()) st.Write(by, 0, by.Length);
+                    using (var res = req.GetResponse()) { }
+                    yerelGiden++;
+                    if (yerelGiden == 1 || yerelGiden % 1800 == 0) Debug("Mikro motora gönderildi (" + yerelGiden + ". kez)");
+                }
+                catch (System.Exception e) { yerelHata++; if (yerelHata == 1 || yerelHata % 300 == 0) Debug("Mikro motor yanıt vermiyor (" + yerelHata + "): " + e.Message); }
+                finally { yerelMesgul = false; }
+            });
+        }
+
         public override void OnTimer()
         {
             try
@@ -172,10 +267,14 @@ namespace Matriks.Lean.Algotrader
                     System.Threading.Tasks.Task.Run(() => { var l = ListeAl(10000); if (l != null) bekleyen = string.Join(",", l); });
                 }
 
+                if (hafta && m >= 580 && m <= 1092) { try { YerelGonder(); } catch (System.Exception e) { yerelHata++; if (yerelHata == 1) Debug("Yerel gönderim hatası: " + e.Message); } }
+
+                if (m == sonDakika) return;   // sunucuya dakikada bir
+                sonDakika = m;
                 if (!hafta || m < 600 || m > 1090 || url == null) return;
 
                 var sb = new System.Text.StringBuilder();
-                sb.Append("{\"v\":3,\"src\":\"matriks\",\"t\":").Append(System.DateTimeOffset.UtcNow.ToUnixTimeSeconds()).Append(",\"s\":{");
+                sb.Append("{\"v\":4,\"src\":\"matriks\",\"t\":").Append(System.DateTimeOffset.UtcNow.ToUnixTimeSeconds()).Append(",\"s\":{");
                 int n = 0;
                 foreach (var s in syms)
                 {
@@ -215,6 +314,6 @@ namespace Matriks.Lean.Algotrader
             catch (System.Exception e) { Debug("Derinlik okuma hatası: " + e.Message); }
         }
 
-        public override void OnStopped() { Debug("Pusula Derinlik durdu. Gönderilen: " + gonderilen + ", hata: " + hata + ", abonelik: " + abone.Count); }
+        public override void OnStopped() { Debug("Pusula Derinlik durdu. Sunucuya: " + gonderilen + ", mikro motora: " + yerelGiden + ", hata: " + hata + "/" + yerelHata + ", abonelik: " + abone.Count); }
     }
 }
