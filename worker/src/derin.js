@@ -1,3 +1,4 @@
+import { sigAdd } from './sig.js';
 // v15.21 (30.11, Fatih: 'Algı sinyalleri derinlikle çalışsın — yarın sabaha hazır olsun') DERİNLİK → ALGI NOTU (yalnız bilgi + ölçüm; Algı kuralı DEĞİŞMEDİ).
 // MatriksIQ robotu (pc/matriks/PusulaDerinlik.cs) dakikada bir POST /derin (sahip) → ham satır D1 'derin' tablosuna (flow.js ile aynı) + burada
 // her hisse için küçük özet → D1 meta 'derin_now' {t, m, s:{SYM:{o5, bt, at, sp, wa, wb}}}. Telefon/motor GET /derin-now (DATA) ile okur.
@@ -24,7 +25,7 @@ export function derinSum(b, a) {
   const wall = side => side.slice(0, 5).some(r => { const tl = r[0] * r[1]; return tl >= 5e5 && tl >= med * 3; }) ? 1 : 0;
   const mid = (b[0][0] + a[0][0]) / 2;
   return { o5: waS + wbS > 0 ? r3((wbS - waS) / (wbS + waS)) : 0, bt: Math.round(bt), at: Math.round(at),
-    sp: mid > 0 ? r3((a[0][0] - b[0][0]) / mid * 100) : null, wa: wall(a), wb: wall(b) };
+    sp: mid > 0 ? r3((a[0][0] - b[0][0]) / mid * 100) : null, wa: wall(a), wb: wall(b), bb: b[0][0], ba: a[0][0] };
 }
 export function derinSumAll(obj) {
   const s = (obj && obj.s) || {}, out = {};
@@ -50,10 +51,45 @@ export async function derinPost(request, env, url, json) {
   }
   let s = {};
   try { s = derinSumAll(JSON.parse(raw)); } catch (e) {}
+  let prev = null;
+  try { const p = await env.BT.prepare("SELECT v FROM meta WHERE k = 'derin_now'").first(); prev = p ? JSON.parse(p.v) : null; } catch (e) {}
+  try { await derinSigStep(env, d, m, prev, s); } catch (e) {}
   const v = { t: Date.now(), d, m, s };
   await env.BT.prepare("INSERT OR REPLACE INTO meta (k, v) VALUES ('derin_now', ?)").bind(JSON.stringify(v)).run();
   nowC = { at: Date.now(), v };
   return json({ ok: true, n: Object.keys(s).length });
+}
+
+// v15.25 (01.12, Fatih: 'en basit yolu bul, hallet') DERİNLİK SİNYALİ — SESSİZ KAYIT (Telegram YOK, Algı DEĞİŞMEDİ).
+// Robotun dakikalık fotoğrafından, robot/bilgisayar değişikliği olmadan: aynı hisse art arda 2 dakika alıcılar ağır (o5 ≥ 0,30),
+// satışta duvar yok, en iyi alış fiyatı bir önceki dakikadan yüksek (fiyat yukarı adım attı), fark ≤ %0,30 → src 'derinlik' (px = en iyi satış).
+// 10:05–17:30, hisseye günde bir, günde en çok 20. Durum meta 'derin_sig' {d, s:[…]}. Karne +%3/−%1 (o31) ile ölçer.
+export const DSIG = { o5: 0.30, sp: 0.30, max: 20, m0: 605, m1: 1050 };
+export function derinSigPick(prev, cur, done, prevRaw, curRaw) {
+  const out = [];
+  if (!prev || !cur) return out;
+  for (const k of Object.keys(cur)) {
+    const a = prev[k], b = cur[k];
+    if (!a || !b || done.includes(k) || out.length + done.length >= DSIG.max) continue;
+    if (!(a.o5 >= DSIG.o5 && b.o5 >= DSIG.o5) || b.wa || b.sp == null || b.sp > DSIG.sp) continue;
+    const pb = prevRaw && prevRaw[k], cb = curRaw && curRaw[k];
+    if (!pb || !cb || !(cb.bid > pb.bid)) continue;
+    out.push({ sym: k, px: cb.ask, o5: b.o5, o5p: a.o5, sp: b.sp });
+  }
+  return out;
+}
+async function derinSigStep(env, d, m, prev, s) {
+  if (!prev || prev.d !== d || m - prev.m !== 1 || m < DSIG.m0 || m > DSIG.m1) return;
+  let st = { d, s: [] };
+  try { const r = await env.BT.prepare("SELECT v FROM meta WHERE k = 'derin_sig'").first(); const x = r ? JSON.parse(r.v) : null; if (x && x.d === d) st = x; } catch (e) {}
+  const px = o => { const r = {}; for (const k of Object.keys(o || {})) if (o[k].bb && o[k].ba) r[k] = { bid: o[k].bb, ask: o[k].ba }; return r; };
+  const pick = derinSigPick(prev.s, s, st.s, px(prev.s), px(s));
+  if (!pick.length) return;
+  for (const x of pick) {
+    await sigAdd(env, { src: 'derinlik', sym: x.sym, px: x.px, dir: 'AL', meta: { o5: x.o5, o5p: x.o5p, sp: x.sp } });
+    st.s.push(x.sym);
+  }
+  await env.BT.prepare("INSERT OR REPLACE INTO meta (k, v) VALUES ('derin_sig', ?)").bind(JSON.stringify(st)).run();
 }
 
 export async function derinNow(env, json, anon) {

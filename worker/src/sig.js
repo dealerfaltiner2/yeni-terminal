@@ -363,7 +363,7 @@ export async function sigNextDay(env, fetchBarsTV, now = Date.now()) {
   }
   return { ertesi: n, bekleyen: bekle, hisse: syms, kalan: rows.length - batch.length };
 }
-const SRC_AD = { radar: '📡 Sunucu radarı (mesajı kapalı)', algi: '⚡ Algı', 'firsat-A': '🅰️ Fırsat A', 'firsat-B': '🅱️ Fırsat B', momentum: '🧪 Momentum (deneme)', katman: '🪜 EMA Katman (deneme)', yildiz: '⭐ Yıldızlı · gösterge GİRİŞİ' };
+const SRC_AD = { radar: '📡 Sunucu radarı (mesajı kapalı)', algi: '⚡ Algı', 'firsat-A': '🅰️ Fırsat A', 'firsat-B': '🅱️ Fırsat B', momentum: '🧪 Momentum (deneme)', katman: '🪜 EMA Katman (deneme)', yildiz: '⭐ Yıldızlı · gösterge GİRİŞİ', derinlik: '📊 Derinlik (deneme)' };
 const KAP_TR = { is: 'Yeni iş/sözleşme', ihale: 'İhale', geri: 'Geri alım', bedelsiz: 'Bedelsiz', bedelli: 'Bedelli', tahsisli: 'Sermaye artırımı', teklif: 'Pay alım teklifi', birlesme: 'Birleşme/devir', tesvik: 'Teşvik', temettu: 'Temettü', bilanco: 'Bilanço', not: 'Kredi notu', icerden: 'İçeriden alım-satım', yatirim: 'Yatırım', varlik: 'Varlık alım/satım', ozel: 'Özel durum', risk: 'Risk (konkordato vb.)', kisit: 'İşlem kısıtı', ceza: 'Ceza/dava' };
 // v6.6 FİLTRE KONTROLÜ — araştırmada bulunan iki filtre kendi sinyallerimizde de tutuyor mu? (tüm günler, yalnız AL, KAP hariç)
 // Endeks: sinyal anında XU100 önceki kapanışa göre artıda mı (idx ≥ 0). Oynaklık: son 20 gün ortalama günlük aralık %5 ve üstü mü (adr).
@@ -516,7 +516,7 @@ export async function sigToday(env, src, day) {
   if (!env.BT) return { ok: false, error: 'D1 yok' };
   // v14.11 (24.10, Fatih: 'dünkü sinyaller nerede'): src=algi&d=YYYY-MM-DD → o günün Algı ateşlemeleri (sig_d indeksi, son 60 gün, 5 dk önbellek)
   // v14.31 (03.10, Fatih'in arkadaşı: 'EMA Katman'da da Algı gibi gelenlerin saati ve listesi kalsın'): src=katman da aynı yoldan (bugün + geçmiş gün)
-  const ONE = src === 'algi' || src === 'kt1' || src === 'kt5' || src === 'katman' || src === 'yildiz' || src === 'firsat-A' || src === 'firsat-B';   // v14.41 yıldızlılar da · v15.1 Fırsat A/B (Sinyaller ekranı gün seçici)
+  const ONE = src === 'algi' || src === 'kt1' || src === 'kt5' || src === 'katman' || src === 'yildiz' || src === 'firsat-A' || src === 'firsat-B' || src === 'derinlik';   // v14.41 yıldızlılar da · v15.1 Fırsat A/B (Sinyaller ekranı gün seçici)
   if (ONE && day && /^\d{4}-\d{2}-\d{2}$/.test(day) && day !== trDay(Date.now())) {
     const lo = trDay(Date.now() - 60 * 86400e3);
     if (day < lo || day > trDay(Date.now())) return { ok: true, at: Date.now(), d: day, list: [] };

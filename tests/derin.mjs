@@ -1,5 +1,5 @@
 // v15.21 Derinlik → Algı notu: özet, liste seçimi, robot yazma/okuma (D1 taklidi)
-import { derinSum, derinSumAll, derinPick, derinPost, derinNow, derinList, DERIN_N, derinKarneCalc, derinGrp } from '../worker/src/derin.js';
+import { derinSum, derinSumAll, derinPick, derinPost, derinNow, derinList, DERIN_N, derinKarneCalc, derinGrp, derinSigPick } from '../worker/src/derin.js';
 let bad = 0; const ok = (n, c, x) => { console.log((c ? '✓ ' : '✗ ') + n + (c ? '' : ' — ' + JSON.stringify(x))); if (!c) bad++; };
 const lv = (p0, st, q) => Array.from({ length: 10 }, (_, i) => [+(p0 + st * i).toFixed(2), q[i] ?? 1000]);
 // alıcı ağır: alış kademeleri büyük
@@ -43,4 +43,12 @@ ok('karne: gruplar', kc.gr.alici.n === 2 && kc.gr.alici.h === 1 && kc.gr.alici.s
 ok('karne: dengede gün sonu, satıcı stop, yok + bekleyen', kc.gr.denge.ort === 0.5 && kc.gr.satici.s === 1 && kc.gr.yok.n === 2 && kc.gr.yok.b === 1 && kc.gr.yok.h === 1, kc.gr);
 ok('karne: duvar ayrımı ve sayı', kc.duvar.duvar.n === 2 && kc.duvar.duvarsiz.n === 2 && kc.n === 6 && kc.dp === 4, kc);
 ok('grup eşikleri', derinGrp(0.25) === 'alici' && derinGrp(-0.25) === 'satici' && derinGrp(0) === 'denge' && derinGrp(null) === 'yok');
+// v15.25 derinlik sinyali
+const P = { A: { o5: 0.4, wa: 0, sp: 0.1 }, B: { o5: 0.4, wa: 0, sp: 0.1 }, C: { o5: 0.1, wa: 0, sp: 0.1 }, D: { o5: 0.5, wa: 0, sp: 0.1 } };
+const C = { A: { o5: 0.35, wa: 0, sp: 0.1 }, B: { o5: 0.5, wa: 1, sp: 0.1 }, C: { o5: 0.6, wa: 0, sp: 0.1 }, D: { o5: 0.5, wa: 0, sp: 0.1 } };
+const PR = { A: { bid: 10, ask: 10.01 }, B: { bid: 10, ask: 10.01 }, C: { bid: 10, ask: 10.01 }, D: { bid: 10, ask: 10.01 } };
+const CR = { A: { bid: 10.01, ask: 10.02 }, B: { bid: 10.01, ask: 10.02 }, C: { bid: 10.01, ask: 10.02 }, D: { bid: 10, ask: 10.01 } };
+const sp = derinSigPick(P, C, [], PR, CR);
+ok('derinlik sinyali: 2 dk alıcı ağır + duvarsız + fiyat adımı (A); duvarlı (B), tek dakika (C), fiyat yerinde (D) yok', sp.map(x => x.sym).join() === 'A' && sp[0].px === 10.02, sp);
+ok('derinlik sinyali: hisseye günde bir', derinSigPick(P, C, ['A'], PR, CR).length === 0);
 if (bad) { console.log('DERİNLİK: ' + bad + ' HATA'); process.exit(1); } else console.log('DERİNLİK: hepsi geçti');
