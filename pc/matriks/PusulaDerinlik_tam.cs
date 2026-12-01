@@ -18,7 +18,9 @@ using Matriks.Enumeration;
 using Matriks.IntermediaryInstitutionAnalysis.Enums;
 using Newtonsoft.Json;
 
-// Pusula Derinlik v2 (30.11) — o an önemli hisselerin ilk 10 kademesini dakikada bir Pusula sunucusuna yollar. Emir GÖNDERMEZ.
+// Pusula Derinlik v3 (01.12) — o an önemli hisselerin ilk 10 kademesini dakikada bir Pusula sunucusuna yollar. Emir GÖNDERMEZ.
+// v3: MatriksIQ robot ÇALIŞIRKEN eklenen hisseye derinlik vermiyor (01.12 sabah görüldü) → başta geniş listeye abone olunur ve
+//     abone olunan HER hisse (derinliği gelen) gönderilir; sunucu listesindekiler önce. Liste değişince eski hisseler düşmez.
 // Hangi hisseler: sunucu /derin-list (Algı radarı + bugünün Algı sinyalleri + BIST 30). 5 dakikada bir yenilenir; yeni gelen hisseye derinlik aboneliği açılır.
 // Sunucu listesi alınamazsa 'Semboller' parametresindeki ilk 'Adet' hisse kullanılır. Abonelik sayısı en çok 'EnCok'.
 namespace Matriks.Lean.Algotrader
@@ -35,7 +37,7 @@ namespace Matriks.Lean.Algotrader
         [Parameter(10)]
         public int Adet;
 
-        [Parameter(30)]
+        [Parameter(40)]
         public int EnCok;
 
         [Parameter(10)]
@@ -69,7 +71,7 @@ namespace Matriks.Lean.Algotrader
             Uygula(ilk);
             sonListe = System.DateTime.UtcNow;
             SetTimerInterval(Saniye);
-            Debug("Pusula Derinlik v2: " + abone.Count + " hisse, " + Kademe + " kademe, " + Saniye + " sn. Sunucu: " + (url == null ? "BULUNAMADI" : "hazır"));
+            Debug("Pusula Derinlik v3: " + abone.Count + " hisse, " + Kademe + " kademe, " + Saniye + " sn. Sunucu: " + (url == null ? "BULUNAMADI" : "hazır"));
         }
 
         public override void OnDataUpdate(BarDataEventArgs barData) { }
@@ -90,8 +92,10 @@ namespace Matriks.Lean.Algotrader
                 }
                 catch (System.Exception e) { Debug("Abonelik açılamadı: " + s + " (" + e.Message + ")"); }
             }
+            // gönderim sırası: sunucu listesindekiler önce, sonra abone olunan diğerleri (hiçbiri düşmez)
             var g = new System.Collections.Generic.List<string>();
-            foreach (var s in liste) if (abone.Contains(s)) g.Add(s);
+            foreach (var s in liste) if (abone.Contains(s) && !g.Contains(s)) g.Add(s);
+            foreach (var s in abone) if (!g.Contains(s)) g.Add(s);
             if (g.Count > 0) syms = g;
             if (yeni > 0) Debug("Yeni derinlik aboneliği: " + yeni + " (toplam " + abone.Count + ")");
         }

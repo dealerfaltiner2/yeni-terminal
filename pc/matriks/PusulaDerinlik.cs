@@ -1,7 +1,4 @@
-// Pusula Derinlik — MatriksIQ robotu (09.11). Şablonun ÜSTTEKİ using satırları kalır; bu dosya 'namespace' satırından itibaren yapıştırılır.
-// Ne yapar: Seçilen hisselerin derinlik (kademe) verisini dakikada bir okur, Pusula sunucusuna (/derin) yollar. Emir GÖNDERMEZ.
-// Sunucu adresi ve sahip kodu bilgisayardaki BistMotor\ayar.json'dan okunur (kodda sır yok). Sistem türleri tam adla yazıldı (ek using gerekmez).
-namespace Matriks.Lean.Algotrader
+// Pusula Derinlik — MatriksIQ robotu (09.11). Şablonun ÜSTTEKİ using satırları kalır; bu dosya 'namespace Matriks.Lean.Algotrader
 {
     public class PusulaDerinlik : MatriksAlgo
     {
@@ -15,7 +12,7 @@ namespace Matriks.Lean.Algotrader
         [Parameter(10)]
         public int Adet;
 
-        [Parameter(30)]
+        [Parameter(40)]
         public int EnCok;
 
         [Parameter(10)]
@@ -49,7 +46,7 @@ namespace Matriks.Lean.Algotrader
             Uygula(ilk);
             sonListe = System.DateTime.UtcNow;
             SetTimerInterval(Saniye);
-            Debug("Pusula Derinlik v2: " + abone.Count + " hisse, " + Kademe + " kademe, " + Saniye + " sn. Sunucu: " + (url == null ? "BULUNAMADI" : "hazır"));
+            Debug("Pusula Derinlik v3: " + abone.Count + " hisse, " + Kademe + " kademe, " + Saniye + " sn. Sunucu: " + (url == null ? "BULUNAMADI" : "hazır"));
         }
 
         public override void OnDataUpdate(BarDataEventArgs barData) { }
@@ -70,8 +67,10 @@ namespace Matriks.Lean.Algotrader
                 }
                 catch (System.Exception e) { Debug("Abonelik açılamadı: " + s + " (" + e.Message + ")"); }
             }
+            // gönderim sırası: sunucu listesindekiler önce, sonra abone olunan diğerleri (hiçbiri düşmez)
             var g = new System.Collections.Generic.List<string>();
-            foreach (var s in liste) if (abone.Contains(s)) g.Add(s);
+            foreach (var s in liste) if (abone.Contains(s) && !g.Contains(s)) g.Add(s);
+            foreach (var s in abone) if (!g.Contains(s)) g.Add(s);
             if (g.Count > 0) syms = g;
             if (yeni > 0) Debug("Yeni derinlik aboneliği: " + yeni + " (toplam " + abone.Count + ")");
         }
