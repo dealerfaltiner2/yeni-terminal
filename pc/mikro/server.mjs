@@ -1,4 +1,4 @@
-// MİKRO MOTOR SUNUCUSU (v15.26, 02.12) — ev bilgisayarında, 127.0.0.1:47130. Gözetmen (bot.js) başlatır, kapanırsa yeniden açar.
+// MİKRO MOTOR SUNUCUSU (v15.26, 02.12; bağlam anahtarı düzeltmesi 10:25) — ev bilgisayarında, 127.0.0.1:47130. Gözetmen (bot.js) başlatır, kapanırsa yeniden açar.
 // MatriksIQ robotu (PusulaDerinlik v4) saniyede bir POST /tick → adapters/matriks.mjs → engine.mjs (aday → teyit).
 //  • KAYIT: değişen her defter görüntüsü günlük dosyaya (BistMotor\derin\YYYY-MM-DD.jsonl.gz) — 2 hafta sonra araştırma bu kayıttan yapılır.
 //  • SİNYAL: teyit edilen aday → Pusula sunucusu /siglog (src 'mikro', karne ölçer). Telegram YOK (deneme).
@@ -97,7 +97,7 @@ export function startServer({ port = PORT, dir = DIR, cfgIn = {}, post = null } 
   }, 1000);
   const durum = () => ({ ok: true, v: 1, at: Date.now(), start: ST.start, tick: ST.tick, lastTick: ST.lastTick, n: ST.syms.length,
     d: ST.d, cand: ST.cand, conf: ST.conf, exp: ST.exp, blok: ST.blok, sig: ST.sig.slice(-20), why: ST.why, err: ST.err,
-    kayit: { satir: rec.n, mb: Math.round(rec.bytes / 1e5) / 10 }, baglam: ctx.c.size, idx5m: ctx.ix.v,
+    kayit: { satir: rec.n, mb: Math.round(rec.bytes / 1e5) / 10 }, baglam: ctx.c.size, baglamHata: ctx.err || '', baglamOk: ctx.okAt, idx5m: ctx.ix.v,
     hazir: engine.status().syms.filter(x => x.durum === 'HAZIR').length, mem: Math.round(process.memoryUsage().rss / 1e6) });
   const stTimer = setInterval(() => { if (Date.now() - ST.lastTick < 300000) send('mikro-set', durum()); }, 120000);
 

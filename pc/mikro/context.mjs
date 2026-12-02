@@ -12,24 +12,31 @@ export function ctxCalc(b15, b240) {
 export function idx5m(b1) { const c = (b1 || []).map(b => b[4]).filter(x => x > 0); if (c.length < 6) return null; return (c[c.length - 1] / c[c.length - 6] - 1) * 100; }
 
 export class Context {
-  constructor(base, own, log = () => {}) { this.base = base; this.own = own; this.log = log; this.c = new Map(); this.at = new Map(); this.ix = { v: null, at: 0 }; this.busy = false; }
+  constructor(base, own, log = () => {}) { this.base = base; this.own = own; this.log = log; this.c = new Map(); this.at = new Map(); this.ix = { v: null, at: 0 }; this.busy = false; this.err = ''; this.okAt = 0; }
   async _bars(syms, tf, n) {
     const u = this.base + '/bars?own=' + encodeURIComponent(this.own) + '&tf=' + tf + '&n=' + n + '&s=' + syms.join(',');
-    const r = await fetch(u, { signal: AbortSignal.timeout(20000) }); const j = await r.json();
-    return (j && j.data) || {};
+    const r = await fetch(u, { signal: AbortSignal.timeout(20000) }); const t = await r.text();
+    let j = null; try { j = JSON.parse(t); } catch (e) {}
+    if (!j || !j.ok) { this.err = 'HTTP ' + r.status + ' ' + t.slice(0, 120); this.log('bağlam: ' + this.err); return {}; }
+    const raw = j.data || {}, d = {};
+    for (const k of Object.keys(raw)) d[k.replace(/^BIST:/, '')] = raw[k];   // sunucu anahtarları 'BIST:THYAO' biçiminde
+    const bad = syms.filter(s => !(d[s] && d[s].bars && d[s].bars.length));
+    if (bad.length) { this.err = tf + ' dk mum boş: ' + bad.join(',') + ' ' + ((d[bad[0]] && d[bad[0]].err) || ''); this.log('bağlam: ' + this.err); }
+    else { this.err = ''; this.okAt = Date.now(); }
+    return d;
   }
   // Saniyede bir çağrılabilir; kendi aralığını kendisi tutar
   async refresh(syms, now = Date.now()) {
     if (this.busy || !this.base) return; this.busy = true;
     try {
-      if (now - this.ix.at > 60000) { this.ix.at = now; try { const d = await this._bars(['XU100'], '1', 12); this.ix.v = idx5m(d.XU100 && d.XU100.bars); } catch (e) { this.log('bağlam: BIST 100 alınamadı ' + (e.message || e)); } }
-      const need = syms.filter(s => now - (this.at.get(s) || 0) > 300000).slice(0, 8);
+      if (now - this.ix.at > 60000) { this.ix.at = now; try { const d = await this._bars(['XU100'], '1', 12); this.ix.v = idx5m(d.XU100 && d.XU100.bars); } catch (e) { this.err = String(e.message || e); this.log('bağlam: BIST 100 alınamadı ' + this.err); } }
+      const need = syms.filter(s => now - (this.at.get(s) || 0) > 300000).slice(0, 4);
       if (need.length) {
         need.forEach(s => this.at.set(s, now));
         try {
           const [a, b] = await Promise.all([this._bars(need, '15', 80), this._bars(need, '240', 40)]);
           for (const s of need) { const x = ctxCalc(a[s] && a[s].bars, b[s] && b[s].bars); if (x) this.c.set(s, x); }
-        } catch (e) { this.log('bağlam: mum alınamadı ' + (e.message || e)); }
+        } catch (e) { this.err = String(e.message || e); this.log('bağlam: mum alınamadı ' + this.err); }
       }
     } finally { this.busy = false; }
   }

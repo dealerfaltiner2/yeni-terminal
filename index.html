@@ -519,6 +519,8 @@ td.fl-up,td.fl-dn{border-radius:4px}
   <div class="tab" id="t-aisec"><div id="aisecbody"></div></div>
   <div class="tab" id="t-gece"><div id="gecebody"></div></div>
   <div class="tab" id="t-katman"><div id="ktmbody"></div></div>
+  <div class="tab" id="t-bugun"><div id="bgbody"></div></div>
+  <div class="tab" id="t-derin"><div id="dsbody"></div></div>
   <div class="tab" id="t-kat7"><div id="k7body"></div></div>
   <div class="tab" id="t-arge"><div id="argebody"></div></div>
   <div class="tab" id="t-duyuru"><div id="duybody"></div></div>
@@ -3651,7 +3653,7 @@ $('#palin').onkeydown=e=>{if(e.key==='Enter'&&pit[0])selectSym(pit[0].s,pit[0].m
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openPal()}else if(e.key==='Escape')closePal()});
 function showTab(t){
  if(t==='set'&&typeof guestHideSet==='function'&&guestHideSet())t='now';
- if(/^(op|algi|brief|aisec|gece|katman|kat7|arge)$/.test(t)&&typeof isUye==='function'&&isUye())t='now';
+ if(/^(op|algi|brief|aisec|gece|katman|kat7|arge|bugun|derin)$/.test(t)&&typeof isUye==='function'&&isUye())t='now';
  if(/^(lab|crypto|live|gece)$/.test(t))t='now';   // v15.0: Karne, Kripto, Canlı, Gece Kuşu kaldırıldı
  S.tab=t;
  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+t));
@@ -3736,7 +3738,7 @@ function tvReconnectReport(){
  }catch(e){}
  // ---- surum kontrolu ----
  try{
-  const APP_VER="15.26";window.APPV=APP_VER;
+  const APP_VER="15.27";window.APPV=APP_VER;
   const UPD={last:0,remote:'',err:''};
   const base=()=>location.href.split('#')[0].split('?')[0];
   const bar=document.getElementById('updbar');
@@ -4224,12 +4226,10 @@ function tvReconnectReport(){
       return sgCard({sym:x.sym,dot:x.e&&typeof alDot==='function'?alDot(x.e):'',tag:(star?'★ Yıldızlı ':'')+(tg?'· Gruba gitti':''),st:x.st,l:'Sinyal '+sgHm(x.t)+' · '+nf(x.px),r:past?(x.rc!=null?'Gün sonu '+pct(x.rc):''):(nw?'Şimdi '+nf(nw):''),why,go:"algiGo('"+x.sym+"')"})}).join('');
     if(L.length>3)h+='<button class="sgmore" onclick="SGX.all.algi=!SGX.all.algi;renderAlgi(true)">'+(all?'Daha az göster':(L.length-3)+' sinyal daha göster')+' ›</button>'}
   }
-  if(!uy&&typeof dsHtml==='function')h+=dsHtml(past?dsel:'');   // v15.25 derinlik sinyalleri
   if(!past){const SR=alRowsSrv(),r=(SR?SR.rows:AL.rows)||[];
    h+='<div class="sglbl">RADAR · ŞU AN HAZIRLANANLAR'+(SR?' <span>Ana sunucudan, herkeste aynı</span>':'')+'</div>';
    if(!r.length)h+='<div class="sgnote">'+(sess().open?'Veri birikiyor, ilk ölçümler 1 dakika içinde gelir.':'Radar seansta (10:00–18:00) çalışır.')+'</div>';
    else h+='<div class="sgrad">'+r.slice(0,10).map(x=>'<button onclick="algiGo(\''+x.s+'\')">'+htmlEsc(x.s)+'<i>'+(x.sc!=null?x.sc:'')+'</i></button>').join('')+'</div>'}
-  if(!uy&&typeof dkHtml==='function')h+='<details class="sgfold" data-k="aldk"><summary>📊 Derinlik karnesi</summary><div class="sgfb" id="dkbox">'+dkHtml()+'</div></details>';   // v15.24
   h+='<details class="sgfold" data-k="alset"><summary>Yıldız ayarım ve Algı nasıl çalışır?</summary><div class="sgfb">'+(uy?'':starPanel())+
    '<p><b>Algı</b> hisseye para girişini canlı izler: anlık hacim, alıcıların oranı ve fiyat tepkisi. Puan '+AL.cfg.minSc+' ve üstüne çıkıp şartlar tutunca sinyal verir. Radar çiplerindeki sayı o anki puandır.</p>'+
    '<p><b>★ Yıldızlı</b> = göstergenin GİRİŞ sinyali Algı fiyatına yakın geldi; çıkış göstergeye göre. Diğerlerinde hedef +%3, stop −%1.</p>'+
@@ -4467,6 +4467,14 @@ const IC={
   ['SAĞLAMLIK TABLOSU','Her sinyal kaynağının son 5 haftada ve borsa artı/eksi günlerinde işlem başı ortalama sonucu: +%3 hedef, −%1 stop; ikisi de olmazsa gün sonu. Komisyon ve kayma hariç (gerçekte yaklaşık %0,1–0,2 daha düşük). 10\'dan az sinyal olan kutu <b>az</b> yazar.'],
   ['HAFTALIK RAPOR','Her Cumartesi 10:00 civarı hazırlanır: haftanın özeti ve <b>en fazla bir</b> öneri. Öneri kendiliğinden uygulanmaz; <b>Onayla</b> dersen sonraki Cumartesi test edilip yayınlanır. Sürüm defteri her değişikliğin önce/sonra sonucunu tutar.'],
   ['DİKKAT','Geçmişte tutan kural gelecekte tutmayabilir; çok sayıda deneme yapınca bazıları şans eseri iyi çıkar. Bu yüzden her öneri dokunulmamış haftalarda ayrıca doğrulanır. Yatırım tavsiyesi değildir.',1]]},
+ bugun:{ic:'⚡',c:'#FF8A3D',t:'Bugün',s:'Bütün sinyaller tek listede',sec:[
+  ['NEDİR?','Bugün gelen bütün sinyaller (Algı, ⭐ yıldızlı, Derinlik, Fırsat A, Katmanlı EMA, AI Seçtikleri, EMA Katman) en yenisi üstte, aynı kart görünümünde.'],
+  ['NASIL OKUNUR?',['Renkli nokta ve etiket sinyalin <b>kaynağını</b> gösterir.','<b>Sinyal</b>: geldiği saat ve fiyat. <b>Şimdi</b>: güncel fiyat.','Sağdaki hap: <b>Sürüyor</b> (girişten beri %), <b>Hedef</b> (+%3), <b>Stop</b> (−%1) ya da gösterge çıkışı.','Üstteki çiplerle kaynağa göre süzebilirsin; 📨 = Telegram grubuna gidenler.']],
+  ['NOT','Sinyal kuralları değişmedi; bu ekran yalnız hepsini bir arada gösterir. Yatırım tavsiyesi değildir.']]},
+ derin:{ic:'📊',c:'#2EC4B6',t:'Derinlik',s:'Kademe verisinden gelen sinyaller',sec:[
+  ['NEDİR?','Matriks robotunun izlediği 20 likit hissede alış–satış kademelerinden çıkan sinyaller. <b>Saniyelik</b>: satış kademesi gerçek alımlarla eridi ve alıcılar ağır basıyor (ev bilgisayarındaki motor). <b>Dakikalık</b>: alıcılar 2 dakika üst üste ağır bastı ve fiyat yukarı adım attı.'],
+  ['NASIL OKUNUR?',['Üstteki satır motorun durumunu gösterir (kaç hisse, kaç aday, kaç sinyal).','Kartlar diğer sinyallerle aynı: saat, fiyat, sonuç.','<b>Derinlik karnesi</b>: Algı sinyali geldiği anda kademede kim ağır basıyordu, sonra ne oldu.']],
+  ['NOT','Deneme aşamasında: Telegram\'a gitmez, karnede ölçülür. Yatırım tavsiyesi değildir.']]},
  kat7:{ic:'🪜',c:'#FF8A3D',t:'Katmanlı EMA',s:'Göstergenin sinyalleri · canlı durum',sec:[
   ['NEDİR?','Fatih\'in TradingView göstergesi <b>KATMANLI EMA v7</b>\'nin iki sürümü, mantığı değiştirilmeden ana sunucuda çalışır: <b>1 dk dip sonrası</b> (yalnız BIST 30) ve <b>5 dk + EMA50/200 kesişimi</b> (BIST Tüm). Algı ve diğer sinyallerden tamamen ayrıdır.'],
   ['NASIL OKUNUR?',['<b>Girişten bu yana</b>: sinyal fiyatına göre şimdiki fark.','<b>Hedefe kalan</b>: sıradaki üst zaman dilimi EMA200\'üne yüzde kaç var.','<b>Hedef alındı, devam ediyor</b>: hedef alınınca işlem kapanmaz, bir üst EMA200 yeni hedef olur.','<b>Stopa uzaklık</b>: 1 dk EMA200 takip stopuna mesafe; stop girişin üstüne çıktıysa kâr kilitli.']],
@@ -7475,11 +7483,11 @@ html:not(.cam) .grpbar button.on{background:#fbbf24;border-color:#fbbf24}
 <script>
 /* v15.0 SADE DÜZEN — sekme grupları, rozetler, başlıkta arama */
 var GRP={
- sinyal:{ad:'Sinyaller',t:['algi','op','kat7','aisec','katman','brief'],n:['Algı','Fırsat','Katmanlı EMA','AI Seçtikleri','EMA Katman','Özet']},
+ sinyal:{ad:'Sinyaller',t:['bugun','algi','derin','op','kat7','aisec','katman','brief'],n:['Bugün','Algı','Derinlik','Fırsat','Katmanlı EMA','AI Seçtikleri','EMA Katman','Özet'],ana:5},
  piyasa:{ad:'Piyasa',t:['kesif','mov','heat','reg'],n:['Keşfet','Hareketliler','Isı haritası','Piyasa havası']},
  haber:{ad:'Haberler',t:['haber','kap','cal'],n:['Haber Merkezi','KAP','Takvim']},
  islem:{ad:'İşlemlerim',t:['jr','port','perf','risk'],n:['Günlük','Portföy','Performans','Risk']}};
-const GRP_UYE=/^(op|algi|brief|aisec|katman|kat7)$/;
+const GRP_UYE=/^(op|algi|brief|aisec|katman|kat7|bugun|derin)$/;
 function grpOf(t){for(const g in GRP)if(GRP[g].t.indexOf(t)>=0)return g;return ''}
 function grpTabs(g){const G=GRP[g];if(!G)return [];const uy=typeof isUye==='function'&&isUye();return G.t.filter(t=>!(uy&&GRP_UYE.test(t))&&document.getElementById('t-'+t))}
 function grpOpen(g){const L=grpTabs(g);if(L.length)showTab(L[0])}
@@ -8726,7 +8734,7 @@ function dsLoad(day){try{const k=day||'b';if(DS.busy||Date.now()-(DS.at[k]||0)<3
  DS.busy=1;DS.at[k]=Date.now();const q=src=>fetch(dq(b+'/sigtoday?src='+src+(day?'&d='+day:''))).then(r=>r.json()).catch(()=>null);
  const jobs=[q('derinlik'),q('mikro')];if(!day&&Date.now()-DS.mkAt>60e3){DS.mkAt=Date.now();jobs.push(fetch(dq(b+'/mikro')).then(r=>r.json()).catch(()=>null))}
  Promise.all(jobs).then(R=>{const L=[];if(R[0]&&R[0].ok)(R[0].list||[]).forEach(x=>L.push(Object.assign({src:'derinlik'},x)));if(R[1]&&R[1].ok)(R[1].list||[]).forEach(x=>L.push(Object.assign({src:'mikro'},x)));
-  if(R[0]&&R[0].ok||R[1]&&R[1].ok)DS.v[k]=L;if(R[2]&&R[2].ok)DS.mk=R[2].st||null;if(S.tab==='algi'&&typeof renderAlgi==='function')renderAlgi(true)}).finally(()=>{DS.busy=0})}catch(e){DS.busy=0}}
+  if(R[0]&&R[0].ok||R[1]&&R[1].ok)DS.v[k]=L;if(R[2]&&R[2].ok)DS.mk=R[2].st||null;if(S.tab==='derin'&&typeof renderDerin==='function')renderDerin()}).finally(()=>{DS.busy=0})}catch(e){DS.busy=0}}
 function dsMk(){const m=DS.mk;if(!m||!m.rx)return'';const age=(Date.now()-m.rx)/60e3,s=nowSess();
  if(age>6)return s.open?'<div class="sgnote">⚠️ Saniyelik derinlik motoru '+Math.round(age)+' dk\'dır haber vermiyor (Matriks robotu ya da ana sunucu kapalı olabilir).</div>':'';
  return'<div class="sgnote">🟢 Saniyelik motor çalışıyor: '+(m.n||0)+' hisse izleniyor · bugün '+(m.cand||0)+' aday, '+(m.conf||0)+' sinyal · kayıt '+String(m.kayit&&m.kayit.mb||0).replace('.',',')+' MB</div>'}
@@ -8740,6 +8748,91 @@ function dsHtml(day){dsLoad(day);const k=day||'b',L=DS.v[k];
   const why=mk?('Satış kademesi gerçek alımlarla eridi, alıcılar ağır basıyor'+(m.sc!=null?' · güven '+m.sc+'/100':'')+'.'):('Alıcılar kademede ağır basıyordu'+(m.o5!=null?' (denge '+nf(m.o5*100,0)+'/100)':'')+', satışta duvar yoktu, fiyat yukarı adım attı.');
   return sgCard({sym:x.sym,tag:mk?'Derinlik · saniyelik':'Derinlik · dakikalık',st:x.st,l:'Sinyal '+sgHm(x.t)+' · '+nf(x.px),r:day?(x.rc!=null?'Gün sonu '+pct(x.rc):''):(nw?'Şimdi '+nf(nw):''),why,go:"algiGo('"+x.sym+"')"})}).join('');
  return h}
+</script>
+
+<style>
+/* v15.27 SİNYALLER — Bugün akışı + Derinlik sekmesi */
+.bgf{display:flex;gap:6px;overflow-x:auto;padding:2px 14px 10px;scrollbar-width:none}.bgf::-webkit-scrollbar{display:none}
+.bgf button{flex:none;border:1px solid #2C2C2E;background:#141416;color:#C7C7CC;border-radius:16px;padding:6px 12px;font:inherit;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.bgf button i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.bgf button.on{background:#FF6A00;border-color:#FF6A00;color:#fff}
+.bgf button b{font-weight:600;opacity:.75;font-size:12px}
+.bgdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:middle}
+.sgc.bgtg .sgtag::after{content:' · 📨'}
+.grpbar2{display:flex;gap:6px;padding:0 14px 10px;overflow-x:auto}.grpbar2 button{flex:none;border:0;background:#1C1C1E;color:#AEAEB2;border-radius:10px;padding:5px 11px;font:inherit;font-size:12.5px}.grpbar2 button.on{color:#fff;background:#3A3A3C}
+.dsst{margin:2px 14px 10px;padding:10px 12px;border-radius:12px;background:#141416;border:1px solid #2C2C2E;font-size:13px;color:#C7C7CC}
+.dsst b{color:#fff}.dsst.ok{border-color:rgba(46,196,182,.45)}.dsst.warn{border-color:rgba(255,159,10,.5)}
+</style>
+<script>
+/* v15.27 (02.12, Fatih: 'Sinyaller bölümü modern olsun, karışık olmasın, derinlik sinyalleri görünsün') — yalnız görünüm, sinyal kuralı/Telegram DEĞİŞMEDİ.
+   Sinyaller: Bugün (tüm kaynaklar tek liste, /sigtoday?src=feed) · Algı · Derinlik · Fırsat · Katmanlı EMA · Diğer (AI Seçtikleri, EMA Katman, Özet). */
+var BG_SRC={algi:['Algı','#FF8A3D'],yildiz:['⭐ Yıldızlı','#F5C542'],'firsat-A':['Fırsat A','#4C9AFF'],derinlik:['Derinlik','#2EC4B6'],mikro:['Derinlik · sn','#2EC4B6'],kt1:['Katmanlı EMA 1 dk','#B47CFF'],kt5:['Katmanlı EMA 5 dk','#B47CFF'],aisec:['AI Seçtikleri','#FF5FA2'],katman:['EMA Katman','#8E8E93']};
+var BG_F=[['hepsi','Tümü',null,''],['algi','Algı',['algi','yildiz'],'#FF8A3D'],['derin','Derinlik',['derinlik','mikro'],'#2EC4B6'],['firsat','Fırsat',['firsat-A'],'#4C9AFF'],['kat','Katmanlı EMA',['kt1','kt5'],'#B47CFF'],['diger','Diğer',['aisec','katman'],'#FF5FA2'],['tg','📨 Gruba gidenler',null,'']];
+var BG={day:'',f:LS.get('bgf','hepsi')||'hepsi',all:false,at:{},busy:0,v:{}};
+function bgLoad(force){try{const k=BG.day||'b';if(BG.busy||(!force&&Date.now()-(BG.at[k]||0)<(BG.day?300e3:20e3)))return;if(isUye())return;const b=srvBase(S.tvproxy);if(!/^https:\/\//.test(b))return;
+ BG.busy=1;BG.at[k]=Date.now();fetch(dq(b+'/sigtoday?src=feed'+(BG.day?'&d='+BG.day:''))).then(r=>r.json()).then(j=>{if(j&&j.ok){BG.v[k]=j.list||[];if(S.tab==='bugun')renderBugun()}}).catch(()=>{}).finally(()=>{BG.busy=0})}catch(e){BG.busy=0}}
+function bgDay(d){d=String(d||'');if(d&&d>=alPrevDay(0))d='';BG.day=d;BG.all=false;bgLoad(true);renderBugun()}
+function bgSetF(f){BG.f=f;BG.all=false;LS.set('bgf',f);renderBugun()}
+function bgState(x,past){
+ if((x.src==='yildiz'||x.src==='kt1'||x.src==='kt5')&&x.og!=null&&(x.done||past)){const v=+x.og;return {k:v>0.05?'g':v<-0.05?'r':'n',c:v>0.05?'h':v<-0.05?'s':'e',t:'Gösterge çıkışı · '+pct(v)}}
+ return sgState(x.src,x.sym,x.px,x.o31,x.done,x.rc,past)}
+function renderBugun(){const el=document.getElementById('bgbody');if(!el)return;if(isUye()){el.innerHTML='';return}
+ bgLoad();const d=BG.day,L0=(BG.v[d||'b']||null);let h=sgDays(d,alPrevDay(1),'bgDay');
+ if(!L0){el.innerHTML=h+'<div class="sgnote">Yükleniyor…</div>';return}
+ const L=L0.filter(x=>!x.dir||x.dir==='AL');
+ const cnt=f=>f[0]==='hepsi'?L.length:f[0]==='tg'?L.filter(x=>x.m&&(x.m.tg===1||x.m.star)).length:L.filter(x=>f[2].indexOf(x.src)>=0).length;
+ h+='<div class="bgf">'+BG_F.map(f=>{const n=cnt(f);if(!n&&f[0]!=='hepsi'&&BG.f!==f[0])return'';return '<button class="'+(BG.f===f[0]?'on':'')+'" onclick="bgSetF(\''+f[0]+'\')">'+(f[3]?'<i style="background:'+f[3]+'"></i>':'')+f[1]+' <b>'+n+'</b></button>'}).join('')+'</div>';
+ const F=BG_F.find(f=>f[0]===BG.f)||BG_F[0];
+ const X=L.filter(x=>F[0]==='hepsi'||(F[0]==='tg'?(x.m&&(x.m.tg===1||x.m.star)):F[2].indexOf(x.src)>=0)).sort((a,b)=>b.t-a.t);
+ X.forEach(x=>{x.st=bgState(x,!!d)});
+ h+=sgSum(X,d?alDayTxt(d):'');
+ if(!X.length){h+='<div class="sgnote">'+(d?'O gün bu türde sinyal yok.':'Bugün henüz bu türde sinyal yok. Seansta yeni sinyal geldiği anda en üstte görünür.')+'</div>';el.innerHTML=h;return}
+ const show=BG.all?X:X.slice(0,15);
+ h+=show.map(x=>{const S2=BG_SRC[x.src]||[x.src,'#8E8E93'],nw=!d?sgNow(x.sym):null,ch=nw&&x.px?(nw/x.px-1)*100:null;
+  return sgCard({sym:x.sym,grade:'<i class="bgdot" style="background:'+S2[1]+'"></i>',tag:S2[0],cls:x.m&&(x.m.tg===1||x.m.star)?'bgtg':'',st:x.st,
+   l:'Sinyal '+sgHm(x.t)+' · '+nf(x.px),r:d?(x.rc!=null?'Gün sonu '+pct(x.rc):''):(nw?'Şimdi '+nf(nw)+(ch!=null?' ('+pct(ch)+')':''):''),go:"selectSym('"+x.sym+"','bist');showTab('chart')"})}).join('');
+ if(X.length>15)h+='<button class="sgmore" onclick="BG.all=!BG.all;renderBugun()">'+(BG.all?'Daha az göster':(X.length-15)+' sinyal daha göster')+' ›</button>';
+ h+='<p class="sgdis" style="margin:12px 16px 16px">📨 = Telegram grubuna gitti. Hedef +%3, stop −%1 (yıldızlı ve Katmanlı EMA kendi göstergesine göre çıkar). Yatırım tavsiyesi değildir.</p>';
+ el.innerHTML=h}
+/* DERİNLİK sekmesi: motor durumu + saniyelik/dakikalık sinyaller + derinlik karnesi */
+var DSD={day:''};
+function dsDay(d){d=String(d||'');if(d&&d>=alPrevDay(0))d='';DSD.day=d;renderDerin()}
+function dsStatus(){const m=DS.mk,s=nowSess();
+ if(!m||!m.rx)return '<div class="dsst">Saniyelik derinlik motoru henüz durum bildirmedi.</div>';
+ const age=(Date.now()-m.rx)/60e3;
+ if(age>6)return s.open?'<div class="dsst warn">⚠️ Saniyelik motor <b>'+Math.round(age)+' dk</b>\'dır haber vermiyor. Matriks robotu ya da ana sunucu kapalı olabilir.</div>':'<div class="dsst">Seans kapalı. Motor seansta saniyede bir veri alır.</div>';
+ return '<div class="dsst ok">🟢 Saniyelik motor çalışıyor · <b>'+(m.n||0)+'</b> hisse izleniyor · bugün <b>'+(m.cand||0)+'</b> aday, <b>'+(m.conf||0)+'</b> sinyal · kayıt '+String(m.kayit&&m.kayit.mb||0).replace('.',',')+' MB</div>'}
+function renderDerin(){const el=document.getElementById('dsbody');if(!el)return;if(isUye()){el.innerHTML='';return}
+ const d=DSD.day;let h=sgDays(d,alPrevDay(1),'dsDay')+(d?'':dsStatus());
+ let body='';try{body=dsHtml(d)}catch(e){}
+ body=body.replace(/<div class="sglbl">📊 DERİNLİK SİNYALLERİ[\s\S]*?<\/div>/,'<div class="sglbl">'+(d?'O GÜN GELEN DERİNLİK SİNYALLERİ':'BUGÜN GELEN DERİNLİK SİNYALLERİ')+' <span>deneme · Telegram\'a gitmez</span></div>').replace(/<div class="sgnote">🟢 Saniyelik motor[\s\S]*?<\/div>|<div class="sgnote">⚠️ Saniyelik derinlik motoru[\s\S]*?<\/div>/,'');
+ h+=body;
+ const open=el.querySelector('details[data-k="dsk"]')&&el.querySelector('details[data-k="dsk"]').open;
+ h+='<details class="sgfold" data-k="dsk"'+(open?' open':'')+'><summary>📊 Derinlik karnesi (Algı sinyalleri kademeye göre)</summary><div class="sgfb" id="dkbox">'+(typeof dkHtml==='function'?dkHtml():'')+'</div></details>';
+ h+='<details class="sgfold"><summary>Derinlik sinyali nasıl çalışır?</summary><div class="sgfb"><p><b>Saniyelik</b>: ev bilgisayarındaki motor Matriks\'ten saniyede bir 25 kademe alır. Satış kademesindeki emir gerçek alımlarla eridiğinde ve alıcılar ağır bastığında, fiyat günün ortalamasının ve 15 dk trendin üstündeyse sinyal verir. Sahte (hemen çekilen) büyük emirleri saymaz.</p><p><b>Dakikalık</b>: alıcılar 2 dakika üst üste kademede ağır basıp satışta büyük duvar yokken fiyat bir adım yukarı atarsa.</p><p>Yalnız robotun izlediği 20 likit hissede çalışır. Deneme aşamasında, karnede ölçülüyor.</p></div></details>';
+ el.innerHTML=h}
+/* sekme çipleri: Sinyaller'de ilk 5 + 'Diğer' (AI Seçtikleri, EMA Katman, Özet ikinci satırda) */
+function grpDeco(t){try{const tb=document.getElementById('t-'+t);if(!tb||t==='now'||t==='chart')return;
+  const hd=tb.querySelector(':scope>.sechd');
+  if(hd&&!hd.querySelector('.srchb'))hd.insertAdjacentHTML('beforeend','<button class="srchb" aria-label="Hisse ara" onclick="xrayOpen()">'+SRCH_SVG+'</button>');
+  const g=grpOf(t);if(!g)return;const G=GRP[g],L=grpTabs(g);
+  if(hd){const h1=hd.querySelector('h1');if(h1&&h1.dataset.g!==g){h1.dataset.g=g;h1.textContent=G.ad}}
+  let bar=tb.querySelector(':scope>.grpbar');
+  if(!bar){bar=document.createElement('div');bar.className='grpbar';if(hd)hd.after(bar);else tb.prepend(bar)}
+  const nm=k=>G.n[G.t.indexOf(k)];let html,html2='';
+  if(G.ana){const main=L.filter(k=>G.t.indexOf(k)<G.ana),rest=L.filter(k=>G.t.indexOf(k)>=G.ana),inRest=rest.indexOf(t)>=0;
+   html=main.map(k=>'<button data-gt="'+k+'"'+(k===t?' class="on"':'')+'>'+nm(k)+'</button>').join('')+(rest.length?'<button data-gt="'+(inRest?t:rest[0])+'"'+(inRest?' class="on"':'')+'>Diğer ▾</button>':'');
+   if(inRest)html2=rest.map(k=>'<button data-gt="'+k+'"'+(k===t?' class="on"':'')+'>'+nm(k)+'</button>').join('')}
+  else html=L.map(k=>'<button data-gt="'+k+'"'+(k===t?' class="on"':'')+'>'+nm(k)+'</button>').join('');
+  if(bar.innerHTML!==html){bar.innerHTML=html;bar.onclick=e=>{const b=e.target.closest('[data-gt]');if(b&&b.dataset.gt!==S.tab)showTab(b.dataset.gt)}}
+  let b2=tb.querySelector(':scope>.grpbar2');
+  if(html2){if(!b2){b2=document.createElement('div');b2.className='grpbar2';bar.after(b2);b2.onclick=e=>{const b=e.target.closest('[data-gt]');if(b&&b.dataset.gt!==S.tab)showTab(b.dataset.gt)}}if(b2.innerHTML!==html2)b2.innerHTML=html2}
+  else if(b2)b2.remove();
+ }catch(e){}}
+(function(){try{
+ const _st=window.showTab;window.showTab=function(t){const r=_st.apply(this,arguments);try{if(S.tab==='bugun'){bgLoad();renderBugun()}else if(S.tab==='derin'){dsLoad(DSD.day);renderDerin()}}catch(e){}return r};
+ setInterval(()=>{try{if(document.hidden)return;if(S.tab==='bugun'){bgLoad();if(!BG.day)renderBugun()}else if(S.tab==='derin'){dsLoad(DSD.day);if(!DSD.day)renderDerin()}}catch(e){}},10000);
+}catch(e){}})();
 </script>
 </body>
 </html>

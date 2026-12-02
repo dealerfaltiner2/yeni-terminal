@@ -512,6 +512,9 @@ export function otoPick(rs) {
   return out.reverse();
 }
 let algiDayCache = new Map();
+export const FEED_SRCS = ['algi', 'yildiz', 'firsat-A', 'derinlik', 'mikro', 'kt1', 'kt5', 'aisec', 'katman'];
+const feedCache = new Map();
+export function feedMeta(m) { const o = {}; for (const k of ['tg', 'star', 'fc', 'sc', 'gst', 'anda', 'o5']) if (m && m[k] != null) o[k] = m[k]; return o; }
 export async function sigToday(env, src, day) {
   if (!env.BT) return { ok: false, error: 'D1 yok' };
   // v14.11 (24.10, Fatih: 'dünkü sinyaller nerede'): src=algi&d=YYYY-MM-DD → o günün Algı ateşlemeleri (sig_d indeksi, son 60 gün, 5 dk önbellek)
@@ -535,6 +538,21 @@ export async function sigToday(env, src, day) {
     const rs = (await env.BT.prepare("SELECT t, sym, dir, px, sc, meta, done, o31, mfe, mae, rc, og FROM sig INDEXED BY sig_t WHERE t >= ? AND src = ? ORDER BY t DESC LIMIT 120").bind(a0, src).all()).results || [];
     const v = { ok: true, at: Date.now(), list: rs.map(r => { let m = null; try { m = r.meta ? JSON.parse(r.meta) : null; } catch (e) {} return { ...r, meta: m }; }) };
     algiCache[src] = { at: Date.now(), v };
+    return v;
+  }
+  // v15.27 (02.12, Fatih: 'Sinyaller bölümü modern, karışık olmasın') BUGÜN AKIŞI: Sinyaller → Bugün sekmesi — bütün görünen kaynaklar tek listede (bugün sig_t, geçmiş gün sig_d)
+  if (src === 'feed') {
+    const today = trDay(Date.now()), d = day && /^\d{4}-\d{2}-\d{2}$/.test(day) && day !== today ? day : '';
+    if (d && (d < trDay(Date.now() - 60 * 86400e3) || d > today)) return { ok: true, at: Date.now(), d, list: [] };
+    const ck = 'feed' + d, c = feedCache.get(ck);
+    if (c && Date.now() - c.at < (d ? 5 * 60e3 : 20e3)) return c.v;
+    await sigEnsure(env);
+    const IN = "('" + FEED_SRCS.join("','") + "')";
+    const rs = d ? (await env.BT.prepare("SELECT t, src, sym, dir, px, meta, done, o31, rc, og FROM sig INDEXED BY sig_d WHERE d = ? AND src IN " + IN + " ORDER BY t DESC LIMIT 500").bind(d).all()).results || []
+      : (await env.BT.prepare("SELECT t, src, sym, dir, px, meta, done, o31, rc, og FROM sig INDEXED BY sig_t WHERE t >= ? AND src IN " + IN + " ORDER BY t DESC LIMIT 500").bind(Date.parse(today + 'T00:00:00Z') - TRMS).all()).results || [];
+    const v = { ok: true, at: Date.now(), d, list: rs.map(r => { let m = {}; try { m = r.meta ? JSON.parse(r.meta) : {}; } catch (e) {} return { t: r.t, src: r.src, sym: r.sym, dir: r.dir, px: r.px, done: r.done, o31: r.o31, rc: r.rc, og: r.og, m: feedMeta(m) }; }) };
+    if (feedCache.size > 12) feedCache.clear();
+    feedCache.set(ck, { at: Date.now(), v });
     return v;
   }
   // v14.4 (22.10, Nihat'ın önerisi, Fatih onayıyla) İZLEME 'OTOMATİK' LİSTESİ: bugünün güçlü Algı'sı (Telegram'a gidenler: fc≥0,8 ve rv≥2) + Fırsat A/B AL — hisse+kaynak başına ilk sinyal
