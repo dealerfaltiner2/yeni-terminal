@@ -22,7 +22,9 @@ const KEEP_DAYS = 60;
 function log(m) { try { fs.appendFileSync(path.join(HOME, 'mikro.log'), new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 19).replace('T', ' ') + ' ' + m + '\n'); } catch (e) {} }
 function ayar() {
   try {
-    const j = JSON.parse(fs.readFileSync(path.join(HOME, 'ayar.json'), 'utf8'));
+    const r = JSON.parse(fs.readFileSync(path.join(HOME, 'ayar.json'), 'utf8')), j = r && r.ls ? r.ls : r;   // ayar.json = {ls: {…}} (telefonun hafızası)
+    const un = v => { v = String(v == null ? '' : v); if (/^".*"$/.test(v)) { try { return JSON.parse(v); } catch (e) {} } return v; };
+    j.tvproxy = un(j.tvproxy); j.ownTok = un(j.ownTok);
     const b = String(j.tvproxy || '').replace(/^wss:/, 'https:').replace(/^ws:/, 'http:').replace(/\/+$/, '');
     return { base: /^https?:\/\//.test(b) ? b : '', own: String(j.ownTok || '') };
   } catch (e) { return { base: '', own: '' }; }
@@ -118,5 +120,8 @@ if (process.argv[1] && process.argv[1].endsWith('server.mjs')) {
   process.on('unhandledRejection', e => log('beklenmeyen hata: ' + (e && e.message || e)));
   try { fs.mkdirSync(HOME, { recursive: true }); } catch (e) {}
   startServer();
+  // kendi dosyası değişince (yeni sürüm yazıldı) çık → gözetmen 10 sn sonra yeni sürümle açar
+  try { const me = new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'); const t0 = fs.statSync(me).mtimeMs;
+    setInterval(() => { try { if (fs.statSync(me).mtimeMs !== t0) { log('yeni sürüm bulundu, yeniden başlıyor'); process.exit(0); } } catch (e) {} }, 30000); } catch (e) {}
   log('mikro motor başladı (127.0.0.1:' + PORT + ')');
 }
