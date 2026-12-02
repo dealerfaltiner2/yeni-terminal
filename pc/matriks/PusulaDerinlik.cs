@@ -18,6 +18,7 @@ using Matriks.Enumeration;
 using Matriks.IntermediaryInstitutionAnalysis.Enums;
 using Newtonsoft.Json;
 
+// Pusula Derinlik v4.1 (02.12: lot = TotalSize; aktif alış/satış ve iptal sayaçları da kayda gider)
 // Pusula Derinlik v4 (02.12) — v3'e ek: SANİYEDE BİR ilk 25 kademe + son fiyat + günlük lot aynı bilgisayardaki Pusula mikro motoruna (127.0.0.1:47130) gider.
 //   Mikro motor kaydeder ve hesaplar; internete çıkmaz. Dakikalık sunucu gönderimi (v3) aynen sürer. Motor kapalıysa robot etkilenmez.
 //   Son fiyat ve günlük lot Matriks'in GetMarketData yönteminden okunur (bulunamazsa Debug'a alan adları yazılır, derinlik yine gider).
@@ -61,6 +62,12 @@ namespace Matriks.Lean.Algotrader
         int sonDakika = -1, yerelHata = 0, yerelGiden = 0;
         volatile bool yerelMesgul = false;
         System.Reflection.MethodInfo gmd = null; object fSon = null, fLot = null; bool gmdDenendi = false;
+        // v4.1 (02.12): Matriks'in hazır verdiği aktif alış/satış ve iptal sayaçları (araştırma kaydı için): [kısa ad, Matriks alanı]
+        static readonly string[][] EKLER = {
+            new[] { "aal", "VA_60_AKT_AL_LOT" }, new[] { "asl", "VA_60_AKT_SAT_LOT" },
+            new[] { "ial", "VA_60_IPT_AL_LOT" }, new[] { "isl", "VA_60_IPT_SAT_LOT" },
+            new[] { "tv", "TotalVol" }, new[] { "wa", "WAvr" } };
+        System.Collections.Generic.List<object[]> fEk = new System.Collections.Generic.List<object[]>();
 
         public override void OnInit()
         {
@@ -172,9 +179,10 @@ namespace Matriks.Lean.Algotrader
                     var et = ps[1].ParameterType;
                     var adlar = System.Enum.GetNames(et);
                     fSon = EnumBul(et, adlar, new[] { "Last", "LastPrice", "Close", "Price" });
-                    fLot = EnumBul(et, adlar, new[] { "Volume", "TotalVolume", "DailyVolume", "Lot", "TotalLot", "Quantity" });
+                    fLot = EnumBul(et, adlar, new[] { "TotalSize", "Volume", "TotalVolume", "DailyVolume", "Lot", "TotalLot", "Quantity" });
+                    foreach (var ek in EKLER) { var f = EnumBul(et, adlar, new[] { ek[1] }); if (f != null) fEk.Add(new object[] { ek[0], f }); }
                     gmd = mi;
-                    Debug("GetMarketData alanları: son fiyat=" + (fSon ?? "YOK") + ", lot=" + (fLot ?? "YOK") + " | tüm alanlar: " + string.Join(",", adlar));
+                    Debug("GetMarketData alanları: son fiyat=" + (fSon ?? "YOK") + ", lot=" + (fLot ?? "YOK") + ", ek alan: " + fEk.Count);
                     return;
                 }
                 Debug("GetMarketData bulunamadı — mikro motora yalnız derinlik gidecek.");
@@ -218,7 +226,9 @@ namespace Matriks.Lean.Algotrader
                 sb.Append("],\"a\":[");
                 k = 0;
                 foreach (var r in d.AskRows) { if (k >= YerelKademe) break; if (k > 0) sb.Append(','); sb.Append('[').Append(N(r.Price)).Append(',').Append(N(r.Size)).Append(']'); k++; }
-                sb.Append("],\"l\":").Append(Deger(s, fSon)).Append(",\"v\":").Append(Deger(s, fLot)).Append('}');
+                sb.Append("],\"l\":").Append(Deger(s, fSon)).Append(",\"v\":").Append(Deger(s, fLot));
+                foreach (var e in fEk) sb.Append(",\"").Append((string)e[0]).Append("\":").Append(Deger(s, e[1]));
+                sb.Append('}');
                 n++;
             }
             sb.Append("}}");
