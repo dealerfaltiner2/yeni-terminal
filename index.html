@@ -3654,6 +3654,7 @@ document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLower
 function showTab(t){
  if(t==='set'&&typeof guestHideSet==='function'&&guestHideSet())t='now';
  if(/^(op|algi|brief|aisec|gece|katman|kat7|arge|bugun|derin)$/.test(t)&&typeof isUye==='function'&&isUye())t='now';
+ if(t==='derin')t='bugun';   // v15.30: Derinlik kaldırıldı (MatriksIQ paketi iptal)
  if(/^(lab|crypto|live|gece)$/.test(t))t='now';   // v15.0: Karne, Kripto, Canlı, Gece Kuşu kaldırıldı
  S.tab=t;
  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+t));
@@ -3738,7 +3739,7 @@ function tvReconnectReport(){
  }catch(e){}
  // ---- surum kontrolu ----
  try{
-  const APP_VER="15.29";window.APPV=APP_VER;
+  const APP_VER="15.30";window.APPV=APP_VER;
   const UPD={last:0,remote:'',err:''};
   const base=()=>location.href.split('#')[0].split('?')[0];
   const bar=document.getElementById('updbar');
@@ -7483,7 +7484,7 @@ html:not(.cam) .grpbar button.on{background:#fbbf24;border-color:#fbbf24}
 <script>
 /* v15.0 SADE DÜZEN — sekme grupları, rozetler, başlıkta arama */
 var GRP={
- sinyal:{ad:'Sinyaller',t:['bugun','algi','derin','op','kat7','aisec','brief'],n:['Bugün','Algı','Derinlik','Fırsat','EMA Katman','AI Seçtikleri','Özet'],ana:5},
+ sinyal:{ad:'Sinyaller',t:['bugun','algi','op','kat7','aisec','brief'],n:['Bugün','Algı','Fırsat','EMA Katman','AI Seçtikleri','Özet'],ana:4},
  piyasa:{ad:'Piyasa',t:['kesif','mov','heat','reg'],n:['Keşfet','Hareketliler','Isı haritası','Piyasa havası']},
  haber:{ad:'Haberler',t:['haber','kap','cal'],n:['Haber Merkezi','KAP','Takvim']},
  islem:{ad:'İşlemlerim',t:['jr','port','perf','risk'],n:['Günlük','Portföy','Performans','Risk']}};
@@ -8465,7 +8466,7 @@ function derinTxt(d){if(!d)return'';const o=+d.o5||0;let t=o>=.25?'alıcılar a�
  const x=[];if(d.wa)x.push('satışta büyük emir duvarı var');if(d.wb)x.push('alışta büyük emir desteği var');return t+(x.length?' · '+x.join(' · '):'')}
 function derinNote(sym){const d=derinOf(sym);return d?'📊 Derinlik: '+derinTxt(d):''}
 function derinMeta(sym){const d=derinOf(sym);if(!d)return null;return{o5:d.o5,wa:d.wa?1:0,wb:d.wb?1:0,sp:d.sp,age:Math.round((Date.now()-DRN.v.t)/1000)}}
-setInterval(()=>{try{const s=nowSess();if(s.wk&&s.m>=598&&s.m<1092&&(BOTMODE||S.tab==='algi'))derinLoad()}catch(e){}},10e3);
+// v15.30: derinlik kaldırıldı — derinLoad artık çağrılmaz (DRN boş → derinNote/derinMeta boş döner)
 </script>
 <style>
 /* v15.28 EMA KATMAN — tek kart */
@@ -9268,7 +9269,7 @@ function dsHtml(day){dsLoad(day);const k=day||'b',L=DS.v[k];
 /* v15.27 (02.12, Fatih: 'Sinyaller bölümü modern olsun, karışık olmasın, derinlik sinyalleri görünsün') — yalnız görünüm, sinyal kuralı/Telegram DEĞİŞMEDİ.
    Sinyaller: Bugün (tüm kaynaklar tek liste, /sigtoday?src=feed) · Algı · Derinlik · Fırsat · Katmanlı EMA · Diğer (AI Seçtikleri, EMA Katman, Özet). */
 var BG_SRC={algi:['Algı','#FF8A3D'],yildiz:['⭐ Yıldızlı','#F5C542'],'firsat-A':['Fırsat A','#4C9AFF'],derinlik:['Derinlik','#2EC4B6'],mikro:['Derinlik · sn','#2EC4B6'],kat3:['EMA Katman','#B47CFF'],kt1:['EMA Katman (eski)','#B47CFF'],kt5:['EMA Katman (eski)','#B47CFF'],aisec:['AI Seçtikleri','#FF5FA2'],katman:['EMA Katman','#8E8E93']};
-var BG_F=[['hepsi','Tümü',null,''],['algi','Algı',['algi','yildiz'],'#FF8A3D'],['derin','Derinlik',['derinlik','mikro'],'#2EC4B6'],['firsat','Fırsat',['firsat-A'],'#4C9AFF'],['kat','EMA Katman',['kat3','kt1','kt5'],'#B47CFF'],['diger','Diğer',['aisec'],'#FF5FA2'],['tg','📨 Gruba gidenler',null,'']];
+var BG_F=[['hepsi','Tümü',null,''],['algi','Algı',['algi','yildiz'],'#FF8A3D'],['firsat','Fırsat',['firsat-A'],'#4C9AFF'],['kat','EMA Katman',['kat3','kt1','kt5'],'#B47CFF'],['diger','Diğer',['aisec'],'#FF5FA2'],['tg','📨 Gruba gidenler',null,'']];
 var BG={day:'',f:LS.get('bgf','hepsi')||'hepsi',all:false,at:{},busy:0,v:{}};
 function bgLoad(force){try{const k=BG.day||'b';if(BG.busy||(!force&&Date.now()-(BG.at[k]||0)<(BG.day?300e3:20e3)))return;if(isUye())return;const b=srvBase(S.tvproxy);if(!/^https:\/\//.test(b))return;
  BG.busy=1;BG.at[k]=Date.now();fetch(dq(b+'/sigtoday?src=feed'+(BG.day?'&d='+BG.day:''))).then(r=>r.json()).then(j=>{if(j&&j.ok){BG.v[k]=j.list||[];if(S.tab==='bugun')renderBugun()}}).catch(()=>{}).finally(()=>{BG.busy=0})}catch(e){BG.busy=0}}
