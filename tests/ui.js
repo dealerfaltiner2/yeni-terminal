@@ -95,7 +95,7 @@ async function page(b, opt) {
           for (const t of ['lab', 'gece', 'live', 'crypto']) { showTab(t); if (S.tab !== 'now') r['kalkti_' + t] = false; }
           document.querySelector('#tabs [data-g="sinyal"]').click(); await W(200);
           r.sinyal = S.tab === 'bugun' && document.querySelector('#tabs [data-g="sinyal"]').classList.contains('on') && /Sinyaller/.test(document.querySelector('#t-bugun .sechd h1').textContent);
-          r.cip = [...document.querySelectorAll('#t-bugun .grpbar button')].map(b => b.textContent).join('|') === 'Bugün|Algı|Derinlik|Fırsat|Katmanlı EMA|Diğer ▾';
+          r.cip = [...document.querySelectorAll('#t-bugun .grpbar button')].map(b => b.textContent).join('|') === 'Bugün|Algı|Derinlik|Fırsat|EMA Katman|Diğer ▾';
           document.querySelector('#t-bugun .grpbar [data-gt="op"]').click(); await W(200); r.firsat = S.tab === 'op' && !!document.querySelector('#t-op .grpbar button.on[data-gt="op"]');
           document.querySelector('#tabs [data-g="piyasa"]').click(); await W(200); r.piyasa = S.tab === 'kesif' && !!document.querySelector('#t-kesif .grpbar [data-gt="heat"]');
           document.querySelector('#tabs [data-g="haber"]').click(); await W(200); r.haber = S.tab === 'haber' && !!document.querySelector('#t-haber .grpbar [data-gt="cal"]');
@@ -116,7 +116,7 @@ async function page(b, opt) {
           const r1 = ktmCalc(B), r2 = ktmCalc({ k30: up(), k15: up(), k5: up(), k1: up() }), r3 = ktmCalc({ k30: up().reverse(), k15: up().reverse(), k5: up().reverse(), k1: up().reverse() });
           const n = await ktmScan(['THYAO']); KTM.at = Date.now(); KTM.set = 'x30'; window.ENDX.x30 = ['THYAO']; showTab('katman'); renderKatman(); const t = document.getElementById('t-katman').innerText;
           const r = { donus: r1 && r1.du === 'donus' && r1.L[3].ago <= 4, tam: r2 && r2.du === 'tam' && r2.pu === 4, asagi: r3 && r3.du === 'asagi' && r3.pu === -4, tara: n === 1 && !!KTM.m.THYAO,
-            ekran: /THYAO/.test(t) && /30dk/.test(t) && /1dk/.test(t) && /Dönüş anı/.test(t), baslik: !!document.querySelector('#t-katman .sechd'), menu: !!document.querySelector('#t-katman .grpbar [data-gt=katman]') };
+            ekran: /THYAO/.test(t) && /30dk/.test(t) && /1dk/.test(t) && /Dönüş anı/.test(t), baslik: !!document.querySelector('#t-katman .sechd') };
           showTab('now'); return r; });
         ok('EMA Katman: hesap (dönüş/tam/aşağı), tarama, sekme, menüde simge', kt && Object.values(kt).every(Boolean), JSON.stringify(kt)); }
       // v14.31: EMA Katman 'gelenler' listesi (saat, giriş, sonuç, gün seçici)
@@ -374,13 +374,32 @@ async function page(b, opt) {
           const kart = el.querySelectorAll('.sgc').length; const cip = [...el.querySelectorAll('.bgf button')].map(b => b.textContent.trim());
           bgSetF('derin'); await W(100); const kd = el.querySelectorAll('.sgc').length; bgSetF('hepsi');
           showTab('aisec'); await W(150); const ikinci = [...document.querySelectorAll('#t-aisec .grpbar2 button')].map(b => b.textContent).join('|');
-          return { ilk, kart: kart >= 4, kaynak: t.includes('Derinlik · sn') && t.includes('Algı') && t.includes('Fırsat A'), cip: cip.some(c => c.startsWith('Derinlik')), suz: kd === 2, ozet: /Bugün\s*\d+ sinyal/.test(t), diger: ikinci === 'AI Seçtikleri|EMA Katman|Özet' }; });
+          return { ilk, kart: kart >= 4, kaynak: t.includes('Derinlik · sn') && t.includes('Algı') && t.includes('Fırsat A'), cip: cip.some(c => c.startsWith('Derinlik')), suz: kd === 2, tekSatir: /EMA Katman · günün 2\. sinyali/.test(t), ozet: /Bugün\s*\d+ sinyal/.test(t), diger: ikinci === 'AI Seçtikleri|Özet' }; });
         await p.evaluate(() => { grpOpen('sinyal'); renderBugun(); document.getElementById('t-bugun').scrollTop = 0; }); await p.waitForTimeout(300); await p.screenshot({ path: path.join(OUT, 'sinyal-bugun.png') });
         await p.evaluate(() => { showTab('derin'); renderDerin(); }); await p.waitForTimeout(300); await p.screenshot({ path: path.join(OUT, 'sinyal-derin.png') });
         ok('Sinyaller → Bugün: tüm kaynaklar tek listede, kaynak çipleri süzüyor, Diğer ikinci satır', Object.values(bg).every(Boolean), JSON.stringify(bg)); }
       { const k7 = await p.evaluate(async () => { const W = ms => new Promise(r => setTimeout(r, ms)); showTab('kat7'); await W(700); renderKat7(); const el = document.getElementById('k7body'), t = el.textContent;   // v15.22 Katmanlı EMA
-          return { chip: !!document.querySelector('#t-kat7 .grpbar [data-gt="kat7"]'), card: el.querySelectorAll('.sgc').length === 2, since: /Girişten bu yana/.test(t), tgt: /hedefe %/.test(t), hit: /hedef alındı · sinyal bozulmadı, devam ediyor/.test(t), stop: /stopa uzaklık/.test(t) && /kâr kilitli/.test(t), done: /BUGÜN KAPANANLAR/.test(t) && /Stop · /.test(t) }; });
-        ok('Katmanlı EMA: Sinyaller grubunda, açık işlem canlı durum satırları (girişten beri, hedefe kalan, hedef alındı devam, stopa uzaklık), kapananlar', Object.values(k7).every(Boolean), JSON.stringify(k7)); }
+          return { chip: !!document.querySelector('#t-kat7 .grpbar [data-gt="kat7"]'), card: el.querySelectorAll('.k7c').length === 2, tek: el.querySelector('.k7c .sgs').textContent === 'THYAO' && /2\/3 sistem/.test(el.querySelector('.k7c').textContent), kutu: el.querySelector('.k7c').querySelectorAll('.k7g>div').length === 3, hit: /1 hedef alındı, devam ediyor/.test(t), kilit: /kilitli/.test(t), done: /BUGÜN KAPANANLAR/.test(t) && el.querySelectorAll('.k7dl>div').length === 1, eski: !document.querySelector('#t-kat7 [data-gt="katman"]') }; });
+        await p.evaluate(() => { window.__sg = sgNow; window.sgNow = s => ({ THYAO: 302.1, GARAN: 101.2 })[s] || null; renderKat7(); }); await p.waitForTimeout(150);
+        await p.screenshot({ path: path.join(OUT, 'sinyal-katman.png') });
+        await p.evaluate(() => { window.sgNow = window.__sg; });
+        ok('EMA Katman: hisse başına tek kart, onaylayan sistemler, stop/giriş/hedef, kapananlar kısa liste', Object.values(k7).every(Boolean), JSON.stringify(k7)); }
+      { const mk = await p.evaluate(async () => {   // v15.28 motor yolu: mum yükle → üç sistem → tek kart → karneye tek satır
+          const f0 = k7Fetch, s0 = sigPost, kayit = [], r = {}; const srv = K7.srv; Object.assign(K7, { st: {}, B: {}, R: {}, kart: {}, done: [], err: '' });
+          try {
+            window.sigPost = x => kayit.push(x);
+            window.k7Fetch = async (syms, tf, n) => { const sec = k7Sec(tf), son = Math.floor(Date.now() / 1000 / sec) * sec, out = {}; syms.forEach(s => { out[s] = { cs: Array.from({ length: n }, (_, i) => { const t = son - (n - 1 - i) * sec, q = 100 + Math.sin(t / 5000) * 2 + Math.sin(t / 700); return { time: t, open: q - .05, high: q + .2, low: q - .2, close: q + .05, volume: 1000 + i % 7 * 300 }; }) }; }); return out; };
+            await k7Load(['GARAN', 'THYAO']); k7Run('GARAN', ['kt1', 'kt5', 'kts']); k7Run('THYAO', ['kt5', 'kts']);
+            r.isledi = ['kt1|GARAN', 'kt5|GARAN', 'kts|GARAN', 'kts|THYAO'].every(k => K7.st[k] && Date.now() - K7.st[k].lt < 200e3) && !K7.err; r.eskiYok = !Object.keys(K7.B).some(k => /S$/.test(k));
+            r.yeniden = (() => { const a = K7.R['GARAN|1']; k7Run('GARAN', ['kt1']); return K7.R['GARAN|1'] === a; })();
+            K7.kart = {}; kayit.length = 0; const T = Date.now(), e = { k: 'giris', t: T, px: 100, stop: 99, j: 2, tgt: 103, risk: 1, pu: 19 }, st = K7.st['kt1|GARAN'];
+            Object.assign(st, { inPos: true, entryPx: 100, stopPx: 99, stop0: 99, tgtJ: 2, et: T, layer: 1, hits: [] });
+            k7Ev('kt1', 'GARAN', st, e, true); k7Ev('kt5', 'GARAN', K7.st['kt5|GARAN'], { ...e, px: 101 }, true); k7Ev('kt5', 'THYAO', K7.st['kt5|THYAO'], e, false);
+            const C = k7KartOf(K7.kart.GARAN); r.tekKayit = kayit.length === 1 && kayit[0].src === 'kat3' && kayit[0].meta.sis === 'kt1'; r.gecYok = !K7.kart.THYAO; r.kart = C.sis.length === 2 && C.px === 100 && C.lay.length === 6;
+            k7Ev('kt1', 'GARAN', st, { k: 'cikis', t: T + 6e4, px: 100, et: T, xpx: 102, pnl: 2, why: 'hedef', j: 2, n: 1, hits: [] }, true); r.kapandi = !K7.kart.GARAN && K7.done.length === 1 && K7.done[0].pnl === 2;
+          } catch (x) { r.hata = false; r.msg = String(x && x.stack || x); } finally { window.k7Fetch = f0; window.sigPost = s0; Object.assign(K7, { st: {}, B: {}, R: {}, kart: {}, done: [], srv }); }
+          return r; });
+        ok('EMA Katman motoru: mumları işler, üç sistemden tek kart ve karneye tek satır, geç giriş kart açmaz', Object.values(mk).every(Boolean), JSON.stringify(mk)); }
       { const dy = await p.evaluate(async () => { const W = ms => new Promise(r => setTimeout(r, ms)); const r = {};   // v15.20 Duyurular
           LS.set('duySeen', 0); DUY.at = 0; DUY.neu = null; duyLoad(true); await W(600); showTab('now'); await W(50); duyBadge();
           r.dot = document.getElementById('dot-menu').classList.contains('on') && document.getElementById('dot-duy').classList.contains('on');

@@ -3738,7 +3738,7 @@ function tvReconnectReport(){
  }catch(e){}
  // ---- surum kontrolu ----
  try{
-  const APP_VER="15.27";window.APPV=APP_VER;
+  const APP_VER="15.28";window.APPV=APP_VER;
   const UPD={last:0,remote:'',err:''};
   const base=()=>location.href.split('#')[0].split('?')[0];
   const bar=document.getElementById('updbar');
@@ -4475,11 +4475,11 @@ const IC={
   ['NEDİR?','Matriks robotunun izlediği 20 likit hissede alış–satış kademelerinden çıkan sinyaller. <b>Saniyelik</b>: satış kademesi gerçek alımlarla eridi ve alıcılar ağır basıyor (ev bilgisayarındaki motor). <b>Dakikalık</b>: alıcılar 2 dakika üst üste ağır bastı ve fiyat yukarı adım attı.'],
   ['NASIL OKUNUR?',['Üstteki satır motorun durumunu gösterir (kaç hisse, kaç aday, kaç sinyal).','Kartlar diğer sinyallerle aynı: saat, fiyat, sonuç.','<b>Derinlik karnesi</b>: Algı sinyali geldiği anda kademede kim ağır basıyordu, sonra ne oldu.']],
   ['NOT','Deneme aşamasında: Telegram\'a gitmez, karnede ölçülür. Yatırım tavsiyesi değildir.']]},
- kat7:{ic:'🪜',c:'#FF8A3D',t:'Katmanlı EMA',s:'Göstergenin sinyalleri · canlı durum',sec:[
-  ['NEDİR?','Fatih\'in TradingView göstergesi <b>KATMANLI EMA v7</b>\'nin iki sürümü, mantığı değiştirilmeden ana sunucuda çalışır: <b>1 dk dip sonrası</b> (yalnız BIST 30) ve <b>5 dk + EMA50/200 kesişimi</b> (BIST Tüm). Algı ve diğer sinyallerden tamamen ayrıdır.'],
-  ['NASIL OKUNUR?',['<b>Girişten bu yana</b>: sinyal fiyatına göre şimdiki fark.','<b>Hedefe kalan</b>: sıradaki üst zaman dilimi EMA200\'üne yüzde kaç var.','<b>Hedef alındı, devam ediyor</b>: hedef alınınca işlem kapanmaz, bir üst EMA200 yeni hedef olur.','<b>Stopa uzaklık</b>: 1 dk EMA200 takip stopuna mesafe; stop girişin üstüne çıktıysa kâr kilitli.']],
-  ['NEREDE?','Sinyaller yalnız burada, Pusula\'da görünür; Telegram\'a gitmez. Karneye de yazılır.'],
-  ['DİKKAT','Göstergenin kendi sinyalidir, geçmiş testi yapılmadı. Yatırım tavsiyesi değildir.',1]]},
+ kat7:{ic:'🪜',c:'#FF8A3D',t:'EMA Katman',s:'Hisse başına tek kart',sec:[
+  ['NEDİR?','Üç sistem (Dip dönüşü, 5 dk kesişim, Katman-S) aynı hisseye bakar ama <b>tek kart</b> çıkar. İlk giren sistem kartı açar, diğerleri ✓ ile onay olarak görünür.'],
+  ['NASIL OKUNUR?',['<b>Sağ üstteki yüzde</b>: girişten bu yana.','<b>Stop · Giriş · Hedef</b>: stop yalnız yukarı taşınır; hedef alınınca bir üsttekine geçer.','<b>2/3 sistem</b>: üç sistemden ikisi şu an işlemde.','<b>1 dk ↑ … 4 sa ↓</b>: o zaman diliminde EMA20, EMA200\'ün üstünde mi altında mı.']],
+  ['NEREDE?','Yalnız Pusula\'da görünür, Telegram\'a gitmez. Karnede tek satır olarak ölçülür.'],
+  ['DİKKAT','24 şarttan kaçının tamam olduğu başarı olasılığı değildir. Yatırım tavsiyesi değildir.',1]]},
  katman:{ic:'🪜',c:'#34d399',t:'EMA Katman',s:'4 zaman dilimi · EMA dizilimi',sec:[
   ['NEDİR?','Her hissede dört zaman dilimine ayrı ayrı bakar ve hızlı EMA\'ların sırasını ölçer: <b>1 dk</b> 3/5/8 · <b>5 dk</b> 5/8/13 · <b>15 dk</b> 8/13/21 · <b>30 dk</b> 8/13/21. Kısa ortalama ortadakinin, ortadaki uzunun üstündeyse o katman <b>yukarı ↑</b>, tersi <b>aşağı ↓</b>, karışıksa <b>·</b>.'],
   ['DURUMLAR',['<b>🎯 Dönüş anı</b>: 30, 15 ve 5 dakikalık yukarı; 1 dakikalık son 5 dakikada yeniden yukarı döndü. Büyük yön yukarıyken küçük geri çekilme bitmiş olabilir.','<b>🟢 Tam uyum</b>: dört katman da yukarı (hareket sürüyor, geç kalmış olabilirsin).','<b>⏸ Geri çekiliyor</b>: büyük yön yukarı, 1 dakikalık henüz dönmedi.','<b>🔴 Aşağı</b>: katmanların çoğu aşağı.','<b>Karışık</b>: net yön yok.']],
@@ -4568,7 +4568,7 @@ const IC={
   ['NELER VAR?',['<b>Veri bağlantısı</b>: sunucu adresi ve bağlantı testi','<b>Telegram</b>: bot ve sohbet ayarı (yalnız ana cihazda)','<b>Ana cihaz · bağlı cihazlar</b>: kimlerin girdiği, yeni cihaz onayı, engelleme','<b>Sunucu</b>: sunucu radarı, alarm ve KAP bildirimleri','<b>Yedek</b>: ayarlarını dosyaya ya da sunucuya kaydet (yalnız ana cihazda)']]]},
 };
 const IC_GRP=[['MENÜ',['duyuru','watch','chart','alarm','jr','arge','set']]];   // v15.0: diğer bölümler Sinyaller / Piyasa / Haberler sekmelerinin içinde
-const IC_TD={duyuru:'Yenilikler ve planlar',arge:'Sinyaller her havada tutuyor mu?',gece:'Akşam al, sabah sat sepeti',katman:'4 zaman diliminde EMA dizilimi',kat7:'Gösterge sinyalleri, canlı durum',watch:'Kendi listen ve otomatik liste',aisec:'Sistemin bugün seçtikleri',haber:'TCMB, SPK, KAP, ajans',kesif:'Hazır hisse listeleri',live:'Anlık yükselen/düşen',lab:'Sinyaller tuttu mu?',kap:'Bildirimler ve tepkisi',mov:'Gap, zirve, hacim',alarm:'Fiyat gelince haber ver',brief:'Günün kısa özeti',reg:'Trend mi, yatay mı?',heat:'Sektörler tek bakışta',cal:'Veri ve faiz günleri',crypto:'Büyük kriptolar',jr:'Günlük, portföy, performans, risk',perf:'Kazanç/kayıp istatistiği',risk:'Kaç lot almalıyım?',port:'Pozisyon ve kâr/zarar',set:'Bağlantı, Telegram, cihaz, veri paketi'};
+const IC_TD={duyuru:'Yenilikler ve planlar',arge:'Sinyaller her havada tutuyor mu?',gece:'Akşam al, sabah sat sepeti',katman:'4 zaman diliminde EMA dizilimi',kat7:'Üç sistem, hisse başına tek kart',watch:'Kendi listen ve otomatik liste',aisec:'Sistemin bugün seçtikleri',haber:'TCMB, SPK, KAP, ajans',kesif:'Hazır hisse listeleri',live:'Anlık yükselen/düşen',lab:'Sinyaller tuttu mu?',kap:'Bildirimler ve tepkisi',mov:'Gap, zirve, hacim',alarm:'Fiyat gelince haber ver',brief:'Günün kısa özeti',reg:'Trend mi, yatay mı?',heat:'Sektörler tek bakışta',cal:'Veri ve faiz günleri',crypto:'Büyük kriptolar',jr:'Günlük, portföy, performans, risk',perf:'Kazanç/kayıp istatistiği',risk:'Kaç lot almalıyım?',port:'Pozisyon ve kâr/zarar',set:'Bağlantı, Telegram, cihaz, veri paketi'};
 window.KSTAT=null; // 2. aşama: sunucu karnesi (kaynak → {h,s})
 function icKarne(c){
  try{if(!c.k||!window.KSTAT||!KSTAT.src)return '';
@@ -7396,7 +7396,7 @@ function renderKatman(){const el=document.getElementById('ktmbody');if(!el)retur
 setInterval(()=>{try{if(BOTMODE||S.tab!=='katman'||document.hidden||KTM.busy)return;if(Date.now()-KTM.at>=(mktSt()==='open'?60e3:30*60e3))ktmRun()}catch(e){}},5000);
 /* v14.32 (04.11, gruptan @zarifmelodi: 'bütün sinyallerde hissenin altında sinyalin geldiği saat ve sinyal fiyatı yazsın'): sigStampOf/sigStampHtml —
    bugünün sunucu karnesinden (SIGT genel liste + ALS Algı + KTMS Katman) o hissenin İLK sinyali: kaynak, saat, fiyat, şimdiki fark. Fırsat kartı, Algı radar kartı, EMA Katman kartı, röntgen başlığı. Yalnız görünüm. */
-const SST_N={kt1:'Katmanlı EMA 1 dk',kt5:'Katmanlı EMA 5 dk',algi:'Algı','firsat-A':'Fırsat A','firsat-B':'Fırsat B',momentum:'Momentum',katman:'EMA Katman',radar:'Radar',tavan6:'Tavan',aisec:'AI Seçtikleri','kap-geri':'Geri alım',gece:'Gece Kuşu',derinlik:'Derinlik',mikro:'Derinlik (saniyelik)'};
+const SST_N={kat3:'EMA Katman',kt1:'EMA Katman (eski)',kt5:'EMA Katman (eski)',algi:'Algı','firsat-A':'Fırsat A','firsat-B':'Fırsat B',momentum:'Momentum',katman:'EMA Katman',radar:'Radar',tavan6:'Tavan',aisec:'AI Seçtikleri','kap-geri':'Geri alım',gece:'Gece Kuşu',derinlik:'Derinlik',mikro:'Derinlik (saniyelik)'};
 function sigStampOf(sym,pref){if(!sym)return null;const t0=Date.parse(new Date(Date.now()+3*3600e3).toISOString().slice(0,10)+'T00:00:00Z')-3*3600e3,A=[];
  try{[(typeof SIGT!=='undefined'&&SIGT.list)||[],(window.ALS&&ALS.list)||[],(window.KTMS&&KTMS.list)||[]].forEach((L,i)=>L.forEach(e=>{if(e&&e.sym===sym&&e.t>=t0&&e.px>0&&(!e.dir||e.dir==='AL'))A.push(Object.assign({src:i===1?'algi':i===2?'katman':e.src},e))}))}catch(e){}
  if(!A.length)return null;const P=pref?A.filter(e=>pref.indexOf(e.src)>=0):[];return (P.length?P:A).sort((a,b)=>a.t-b.t)[0]}
@@ -7483,7 +7483,7 @@ html:not(.cam) .grpbar button.on{background:#fbbf24;border-color:#fbbf24}
 <script>
 /* v15.0 SADE DÜZEN — sekme grupları, rozetler, başlıkta arama */
 var GRP={
- sinyal:{ad:'Sinyaller',t:['bugun','algi','derin','op','kat7','aisec','katman','brief'],n:['Bugün','Algı','Derinlik','Fırsat','Katmanlı EMA','AI Seçtikleri','EMA Katman','Özet'],ana:5},
+ sinyal:{ad:'Sinyaller',t:['bugun','algi','derin','op','kat7','aisec','brief'],n:['Bugün','Algı','Derinlik','Fırsat','EMA Katman','AI Seçtikleri','Özet'],ana:5},
  piyasa:{ad:'Piyasa',t:['kesif','mov','heat','reg'],n:['Keşfet','Hareketliler','Isı haritası','Piyasa havası']},
  haber:{ad:'Haberler',t:['haber','kap','cal'],n:['Haber Merkezi','KAP','Takvim']},
  islem:{ad:'İşlemlerim',t:['jr','port','perf','risk'],n:['Günlük','Portföy','Performans','Risk']}};
@@ -8468,101 +8468,597 @@ function derinMeta(sym){const d=derinOf(sym);if(!d)return null;return{o5:d.o5,wa
 setInterval(()=>{try{const s=nowSess();if(s.wk&&s.m>=598&&s.m<1092&&(BOTMODE||S.tab==='algi'))derinLoad()}catch(e){}},10e3);
 </script>
 <style>
-/* v15.22 KATMANLI EMA v7 */
+/* v15.28 EMA KATMAN — tek kart */
 .k7w{padding:0 14px 16px}
 .k7st{font-size:12.5px;color:#8E8E93;margin:4px 2px 10px;line-height:1.4}
-.k7seg{display:flex;background:#1C1C1E;border-radius:10px;padding:3px;margin:4px 0 6px}
-.k7seg button{flex:1;padding:8px 4px;border-radius:8px;border:0;background:transparent;color:#D1D1D6;font:inherit;font-size:13.5px;cursor:pointer}
-.k7seg button.on{background:#3A3A3C;color:#F2F2F7;font-weight:600}
 .k7ln{font-size:13px;color:#C7C7CC;margin-top:5px;line-height:1.45;font-variant-numeric:tabular-nums}
 .k7ln b{color:#F2F2F7;font-weight:600}.k7ln .up{color:#5FD39A}.k7ln .dn{color:#F07A6A}
-.k7bar{height:5px;border-radius:3px;background:#2C2C2E;margin:9px 0 2px;position:relative;overflow:hidden}
-.k7bar i{position:absolute;top:0;bottom:0;border-radius:3px}
-.k7ok{color:#5FD39A!important;font-weight:600}
+.k7c .sgp{font-size:15px}.k7g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.k7g>div{background:#1C1C1E;border-radius:10px;padding:7px 9px;min-width:0}.k7g small{display:block;font-size:11.5px;color:#8E8E93;white-space:nowrap}.k7g b{display:block;font-size:15.5px;color:#F2F2F7;font-variant-numeric:tabular-nums}.k7g .dn b{color:#F07A6A}.k7g .up b{color:#5FD39A}
+.k7on{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:9px;font-size:12px;color:#8E8E93}.k7on b{color:#F2F2F7;margin-right:3px}.k7on span{border:1px solid #2C2C2E;border-radius:9px;padding:3px 8px}.k7on span.on{color:#5FD39A;border-color:rgba(95,211,154,.45)}
+.k7la{display:flex;gap:4px;margin-top:8px}.k7la i{flex:1;text-align:center;font-style:normal;font-size:11px;white-space:nowrap;color:#8E8E93;background:#1C1C1E;border-radius:7px;padding:4px 0}.k7la .g{color:#5FD39A;background:rgba(95,211,154,.12)}.k7la .r{color:#F07A6A;background:rgba(240,122,106,.12)}
+.k7dl>div{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #1C1C1E;font-size:13px}.k7dl b{min-width:58px;color:#F2F2F7}.k7dl span{flex:1;color:#8E8E93}.k7dl em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
 </style>
 <script>
-/* v15.22 (30.11, Fatih: iki Pine kodu 'KATMANLI EMA v7' — "mantığını bozmadan, işleyişini değiştirmeden sisteme entegre et; giriş, TP/hedef ve stop aynı kalsın;
-   sinyalin altında anlık durum yazsın; Algı'yı etkilemesin, ayrı tutalım; Telegram'a ayrı sinyal gelsin")
-   kt1 = 'dip sonrası 1 dk giriş' → yalnız BIST 30. kt5 = '5 dk giriş + 5 dk EMA50/200 kesişimi' → BIST Tüm (önce 5 dk EMA50/200 ön süzgeci, son 1 saatte kesişenler + açık işlemler).
-   Hesap YALNIZ ANA SUNUCUDA (motor): Pine'daki gibi her 15 sn mumu sırayla işlenir; üst zaman dilimlerinin değeri o 15 sn mumu bittiğinde KAPANMIŞ son mumdan (lookahead_off),
-   EMA20/EMA200 ve kapanışlar Pine'daki paketleme gibi 2 haneye yuvarlanır. Algı ve diğer sinyallerle hiçbir ortak durum yok. */
-var K7_TG=false;   // v15.23 (30.11, Fatih: 'Telegram'a sinyal gelmesin, Pusula'ya gelsin sadece') — true = Telegram'a ayrı sinyal
-const K7_P={aiMin:14,dipBars:12,maxStop:1.5,gapTarget:2.0,tpMin:0.3,gapEntry:0.5,cross50Bars:12};
+/* v15.28 (22.12, Fatih: 'ENF Katman motorunu Pusula EMA katmanlarına entegre et; bir tane sinyal kartı olsun, kafamız karışmasın') EMA KATMAN — TEK KART
+   Eski 21 şart (≥14) + 15/30 sn mumlar KALKTI. Yeni: ENF Katman motoru (24 şart, ≥18; yalnız KAPANMIŞ 1 dk mumlar). Üç sistem ayrı ayrı hesaplanır, hisse başına TEK kart çıkar:
+   kt1 = Dip dönüşü (yalnız BIST 30) · kt5 = 5 dk kesişim · kts = Katman-S (ikisi BIST Tüm adayları). Kartın giriş/stop/hedefini İLK giren sistem belirler; diğerleri 'onay' olarak görünür.
+   Karneye kart başına bir satır: src 'kat3', meta.sis = ilk giren sistem, meta.pu = puan. Kural kaynağı ve birebirlik testi: tests/data/katman-engine.mjs + tests/kat7.mjs.
+   MOTORDAN TEK BİLEREK FARK: giriş fiyatı = o anki 1 dk kapanışı. Verilen motor kt5'te (ve boşluk varsa kts'de) giriş olarak dakikalar önceki 5 dk kapanışını yazıyordu; o fiyattan artık alınamaz, sonucu olduğundan iyi gösterir. */
+var K7_TG=false;   // Telegram'a gitmez (v15.23, Fatih). true = kart açılış/kapanışı Telegram'a
+const K7_P={aiMin:18,dipBars:12,maxStop:1.5,gapTarget:2.0,tpMin:0.3,gapEntry:0.5,cross50Bars:12};
 const K7_TFN=['1 dk','5 dk','15 dk','20 dk','30 dk','1 sa','2 sa','4 sa'];
-const K7_SRC={kt1:'Katmanlı EMA · 1 dk dip sonrası',kt5:'Katmanlı EMA · 5 dk + 50/200'};
+const K7_SYS={kt1:'Dip dönüşü',kt5:'5 dk kesişim',kts:'Katman-S'};
 /*K7CORE*/
+// ENF Katman motorundan DEĞİŞTİRİLMEDEN: göstergeler + 24 şartlık puan
+const KE=(function(){
+const __name=(target,value)=>Object.defineProperty(target,"name",{value,configurable:true});
+function rgPivot(b) {
+  if (!b) return null;
+  const P = (b.h + b.l + b.c) / 3, R = b.h - b.l;
+  return { p: P, r1: 2 * P - b.l, s1: 2 * P - b.h, r2: P + R, s2: P - R, r3: b.h + 2 * (P - b.l), s3: b.l - 2 * (b.h - P) };
+}
+var __katmanInd = (function() {
+  const module = { exports: {} };
+  const exports = module.exports;
+  "use strict";
+  const isNum = __name((x) => typeof x === "number" && isFinite(x), "isNum");
+  function shift2(a, k) {
+    const o = new Array(a.length).fill(null);
+    for (let i = k; i < a.length; i++) o[i] = a[i - k];
+    return o;
+  }
+  __name(shift2, "shift");
+  function sma2(src, n) {
+    const out = new Array(src.length).fill(null);
+    let sum = 0, cnt = 0;
+    for (let i = 0; i < src.length; i++) {
+      if (isNum(src[i])) {
+        sum += src[i];
+        cnt++;
+      }
+      if (i >= n && isNum(src[i - n])) {
+        sum -= src[i - n];
+        cnt--;
+      }
+      if (i >= n - 1 && cnt === n) out[i] = sum / n;
+    }
+    return out;
+  }
+  __name(sma2, "sma");
+  function expAvg(src, n, alpha) {
+    const out = new Array(src.length).fill(null);
+    let start = -1, run = 0;
+    for (let i = 0; i < src.length; i++) {
+      if (isNum(src[i])) {
+        run++;
+        if (run === n) {
+          start = i;
+          break;
+        }
+      } else run = 0;
+    }
+    if (start < 0) return out;
+    let s = 0;
+    for (let k = start - n + 1; k <= start; k++) s += src[k];
+    let e = s / n;
+    out[start] = e;
+    for (let i = start + 1; i < src.length; i++) if (isNum(src[i])) {
+      e = alpha * src[i] + (1 - alpha) * e;
+      out[i] = e;
+    }
+    return out;
+  }
+  __name(expAvg, "expAvg");
+  const ema2 = __name((src, n) => expAvg(src, n, 2 / (n + 1)), "ema");
+  const rma2 = __name((src, n) => expAvg(src, n, 1 / n), "rma");
+  function change(src) {
+    const o = new Array(src.length).fill(null);
+    for (let i = 1; i < src.length; i++) if (isNum(src[i]) && isNum(src[i - 1])) o[i] = src[i] - src[i - 1];
+    return o;
+  }
+  __name(change, "change");
+  function trueRange(h, l, c) {
+    const o = new Array(h.length);
+    for (let i = 0; i < h.length; i++) o[i] = i === 0 ? h[0] - l[0] : Math.max(h[i] - l[i], Math.abs(h[i] - c[i - 1]), Math.abs(l[i] - c[i - 1]));
+    return o;
+  }
+  __name(trueRange, "trueRange");
+  const atr = __name((h, l, c, n) => rma2(trueRange(h, l, c), n), "atr");
+  function stdev2(src, n) {
+    const m = sma2(src, n), o = new Array(src.length).fill(null);
+    for (let i = n - 1; i < src.length; i++) {
+      if (m[i] == null) continue;
+      let s = 0;
+      for (let k = i - n + 1; k <= i; k++) {
+        const d = src[k] - m[i];
+        s += d * d;
+      }
+      o[i] = Math.sqrt(s / n);
+    }
+    return o;
+  }
+  __name(stdev2, "stdev");
+  function highest2(src, n) {
+    const o = new Array(src.length).fill(null);
+    for (let i = n - 1; i < src.length; i++) {
+      let m = -Infinity;
+      for (let k = i - n + 1; k <= i; k++) if (src[k] > m) m = src[k];
+      o[i] = m;
+    }
+    return o;
+  }
+  __name(highest2, "highest");
+  function lowest2(src, n) {
+    const o = new Array(src.length).fill(null);
+    for (let i = n - 1; i < src.length; i++) {
+      let m = Infinity;
+      for (let k = i - n + 1; k <= i; k++) if (src[k] < m) m = src[k];
+      o[i] = m;
+    }
+    return o;
+  }
+  __name(lowest2, "lowest");
+  function barssince2(cond) {
+    const o = new Array(cond.length).fill(null);
+    let last = -1;
+    for (let i = 0; i < cond.length; i++) {
+      if (cond[i]) last = i;
+      o[i] = last < 0 ? null : i - last;
+    }
+    return o;
+  }
+  __name(barssince2, "barssince");
+  function crossover2(a, b) {
+    const o = new Array(a.length).fill(false);
+    for (let i = 1; i < a.length; i++) if (isNum(a[i]) && isNum(b[i]) && isNum(a[i - 1]) && isNum(b[i - 1]) && a[i - 1] <= b[i - 1] && a[i] > b[i]) o[i] = true;
+    return o;
+  }
+  __name(crossover2, "crossover");
+  function macd2(close, f, s, sig) {
+    const a = ema2(close, f), b = ema2(close, s);
+    const line = a.map((x, i) => x == null || b[i] == null ? null : x - b[i]);
+    const signal = ema2(line, sig);
+    const hist = line.map((x, i) => x == null || signal[i] == null ? null : x - signal[i]);
+    return { line, signal, hist };
+  }
+  __name(macd2, "macd");
+  function rsi2(close, n) {
+    const ch = change(close);
+    const up = ch.map((x) => x == null ? null : Math.max(x, 0)), dn = ch.map((x) => x == null ? null : Math.max(-x, 0));
+    const au = rma2(up, n), ad = rma2(dn, n);
+    return au.map((u, i) => {
+      const d = ad[i];
+      if (u == null || d == null) return null;
+      if (d === 0) return 100;
+      if (u === 0) return 0;
+      return 100 - 100 / (1 + u / d);
+    });
+  }
+  __name(rsi2, "rsi");
+  function vwma(close, vol, n) {
+    const o = new Array(close.length).fill(null);
+    let pv = 0, vv = 0;
+    for (let i = 0; i < close.length; i++) {
+      pv += close[i] * vol[i];
+      vv += vol[i];
+      if (i >= n) {
+        pv -= close[i - n] * vol[i - n];
+        vv -= vol[i - n];
+      }
+      if (i >= n - 1 && vv > 0) o[i] = pv / vv;
+    }
+    return o;
+  }
+  __name(vwma, "vwma");
+  function vwap(hlc3, vol, dayKey) {
+    const o = new Array(hlc3.length).fill(null);
+    let day = null, pv = 0, vv = 0;
+    for (let i = 0; i < hlc3.length; i++) {
+      if (dayKey[i] !== day) {
+        day = dayKey[i];
+        pv = 0;
+        vv = 0;
+      }
+      pv += hlc3[i] * vol[i];
+      vv += vol[i];
+      o[i] = vv > 0 ? pv / vv : hlc3[i];
+    }
+    return o;
+  }
+  __name(vwap, "vwap");
+  function dmi2(h, l, c, diLen, adxLen) {
+    const n = h.length, pdm = new Array(n).fill(null), mdm = new Array(n).fill(null), trr = new Array(n).fill(null);
+    for (let i = 1; i < n; i++) {
+      const up = h[i] - h[i - 1], dn = l[i - 1] - l[i];
+      pdm[i] = up > dn && up > 0 ? up : 0;
+      mdm[i] = dn > up && dn > 0 ? dn : 0;
+      trr[i] = Math.max(h[i] - l[i], Math.abs(h[i] - c[i - 1]), Math.abs(l[i] - c[i - 1]));
+    }
+    const tr_ = rma2(trr, diLen), p = rma2(pdm, diLen), m = rma2(mdm, diLen);
+    const plus = p.map((x, i) => x == null || !tr_[i] ? null : 100 * x / tr_[i]);
+    const minus = m.map((x, i) => x == null || !tr_[i] ? null : 100 * x / tr_[i]);
+    const dx = plus.map((x, i) => {
+      if (x == null || minus[i] == null) return null;
+      const s = x + minus[i];
+      return Math.abs(x - minus[i]) / (s === 0 ? 1 : s);
+    });
+    const adx = rma2(dx, adxLen).map((x) => x == null ? null : 100 * x);
+    return { plus, minus, adx };
+  }
+  __name(dmi2, "dmi");
+  function supertrend2(h, l, c, factor, len) {
+    const n = h.length, at = atr(h, l, c, len);
+    const dir = new Array(n).fill(null), st = new Array(n).fill(null);
+    let prevLower = 0, prevUpper = 0, prevST = null, prevAtr = null;
+    for (let i = 0; i < n; i++) {
+      const src = (h[i] + l[i]) / 2;
+      if (at[i] == null) {
+        prevAtr = at[i];
+        continue;
+      }
+      let lower = src - factor * at[i], upper = src + factor * at[i];
+      const cPrev = i > 0 ? c[i - 1] : c[i];
+      lower = lower > prevLower || cPrev < prevLower ? lower : prevLower;
+      upper = upper < prevUpper || cPrev > prevUpper ? upper : prevUpper;
+      let d;
+      if (prevAtr == null) d = 1;
+      else if (prevST != null && prevST === prevUpper) d = c[i] > upper ? -1 : 1;
+      else d = c[i] < lower ? 1 : -1;
+      dir[i] = d;
+      st[i] = d === -1 ? lower : upper;
+      prevLower = lower;
+      prevUpper = upper;
+      prevST = st[i];
+      prevAtr = at[i];
+    }
+    return { dir, st };
+  }
+  __name(supertrend2, "supertrend");
+  function sar2(h, l, start, inc, max) {
+    const n = h.length, o = new Array(n).fill(null);
+    if (n < 2) return o;
+    let long = true, s = l[0], ep = h[0], af = start;
+    o[0] = s;
+    for (let i = 1; i < n; i++) {
+      let sn = s + af * (ep - s);
+      if (long) {
+        sn = Math.min(sn, l[i - 1], i >= 2 ? l[i - 2] : l[i - 1]);
+        if (l[i] < sn) {
+          long = false;
+          sn = ep;
+          ep = l[i];
+          af = start;
+        } else if (h[i] > ep) {
+          ep = h[i];
+          af = Math.min(af + inc, max);
+        }
+      } else {
+        sn = Math.max(sn, h[i - 1], i >= 2 ? h[i - 2] : h[i - 1]);
+        if (h[i] > sn) {
+          long = true;
+          sn = ep;
+          ep = h[i];
+          af = start;
+        } else if (l[i] < ep) {
+          ep = l[i];
+          af = Math.min(af + inc, max);
+        }
+      }
+      s = sn;
+      o[i] = s;
+    }
+    return o;
+  }
+  __name(sar2, "sar");
+  function cci2(src, n) {
+    const m = sma2(src, n), o = new Array(src.length).fill(null);
+    for (let i = n - 1; i < src.length; i++) {
+      if (m[i] == null) continue;
+      let d = 0;
+      for (let k = i - n + 1; k <= i; k++) d += Math.abs(src[k] - m[i]);
+      d /= n;
+      o[i] = d === 0 ? 0 : (src[i] - m[i]) / (0.015 * d);
+    }
+    return o;
+  }
+  __name(cci2, "cci");
+  function median2(src, n) {
+    const o = new Array(src.length).fill(null);
+    for (let i = n - 1; i < src.length; i++) {
+      const w = [];
+      let ok = true;
+      for (let k = i - n + 1; k <= i; k++) {
+        if (!isNum(src[k])) {
+          ok = false;
+          break;
+        }
+        w.push(src[k]);
+      }
+      if (!ok) continue;
+      w.sort((a, b) => a - b);
+      o[i] = w[Math.ceil(0.5 * n) - 1];
+    }
+    return o;
+  }
+  __name(median2, "median");
+  function obv(close, vol) {
+    const o = new Array(close.length);
+    let s = 0;
+    o[0] = 0;
+    for (let i = 1; i < close.length; i++) {
+      if (close[i] > close[i - 1]) s += vol[i];
+      else if (close[i] < close[i - 1]) s -= vol[i];
+      o[i] = s;
+    }
+    return o;
+  }
+  __name(obv, "obv");
+  function wma(src, n) {
+    const out = new Array(src.length).fill(null);
+    const den = n * (n + 1) / 2;
+    for (let i = n - 1; i < src.length; i++) {
+      let s = 0, ok = true;
+      for (let k = 0; k < n; k++) {
+        const v = src[i - n + 1 + k];
+        if (!isNum(v)) {
+          ok = false;
+          break;
+        }
+        s += v * (k + 1);
+      }
+      if (ok) out[i] = s / den;
+    }
+    return out;
+  }
+  __name(wma, "wma");
+  module.exports = { isNum, shift: shift2, sma: sma2, ema: ema2, rma: rma2, change, trueRange, atr, stdev: stdev2, highest: highest2, lowest: lowest2, barssince: barssince2, crossover: crossover2, macd: macd2, rsi: rsi2, vwma, vwap, dmi: dmi2, supertrend: supertrend2, sar: sar2, cci: cci2, median: median2, obv, wma };
+  return module.exports;
+})();
+var __katmanScore = (function() {
+  const require2 = __name(() => __katmanInd, "require");
+  const module = { exports: {} };
+  const exports = module.exports;
+  "use strict";
+  const I = require2("./katman-ind.js");
+  function score(bars, opt) {
+    const o = Object.assign({ aN: 12, mF: 8, mS: 17, sqLen: 20, bbMult: 2, kcMult: 1.5, ribMult: 0.5, boVol: 1.5, adxLen: 14, adxTh: 20, vwmaLen: 20, tick: 0.01, dayKey: null }, opt || {});
+    const n = bars.length;
+    const O = bars.map((b) => b.o), H = bars.map((b) => b.h), L = bars.map((b) => b.l), C = bars.map((b) => b.c), V = bars.map((b) => b.v);
+    const HLC3 = bars.map((b) => (b.h + b.l + b.c) / 3);
+    const day = o.dayKey || bars.map((b) => new Date(b.t * 1e3).toISOString().slice(0, 10));
+    const atr14 = I.atr(H, L, C, 14);
+    const sqDev = I.stdev(C, o.sqLen), sqAtr = I.atr(H, L, C, o.sqLen);
+    const e5 = I.ema(C, 5), e8 = I.ema(C, 8), e13 = I.ema(C, 13), e20 = I.ema(C, 20);
+    const ttmSq = C.map((_, i) => sqDev[i] == null || sqAtr[i] == null ? false : o.bbMult * sqDev[i] < o.kcMult * sqAtr[i]);
+    const ribTight = C.map((_, i) => {
+      if (e5[i] == null || e8[i] == null || e13[i] == null || e20[i] == null || atr14[i] == null) return false;
+      const mx = Math.max(e5[i], e8[i], e13[i], e20[i]), mn = Math.min(e5[i], e8[i], e13[i], e20[i]);
+      return mx - mn < o.ribMult * atr14[i];
+    });
+    const bsSq = I.barssince(C.map((_, i) => ttmSq[i] || ribTight[i]));
+    const recentSq = bsSq.map((x) => x != null && x <= o.aN);
+    const hiPrev = I.shift(I.highest(H, o.aN), 1);
+    const closePos = C.map((c, i) => H[i] > L[i] ? (c - L[i]) / (H[i] - L[i]) : 0.5);
+    const volAvg = I.sma(V, 20);
+    const relVol = V.map((v, i) => volAvg[i] != null && volAvg[i] > 0 ? v / volAvg[i] : 0);
+    const extUp = C.map((c, i) => atr14[i] != null && atr14[i] > 0 && e20[i] != null ? (c - e20[i]) / atr14[i] : 0);
+    const M = I.macd(C, o.mF, o.mS, 9);
+    const dmiR = I.dmi(H, L, C, o.adxLen, o.adxLen);
+    const macdCrossUp = I.crossover(M.line, M.signal);
+    const bsMac = I.barssince(macdCrossUp);
+    const vwmaV = I.vwma(C, V, o.vwmaLen);
+    const vwapV = I.vwap(HLC3, V, day);
+    const st = I.supertrend(H, L, C, 3, 10);
+    const sarV = I.sar(H, L, 0.02, 0.02, 0.2);
+    const cciV = I.cci(HLC3, 20);
+    const atrSma = I.sma(atr14, 20);
+    const smaC20 = I.sma(C, 20);
+    const bbW = C.map((c, i) => {
+      const m = smaC20[i];
+      return m == null || sqDev[i] == null ? null : 4 * sqDev[i] / Math.max(m, o.tick);
+    });
+    const bbMed = I.median(bbW, 50);
+    const obvV = I.obv(C, V);
+    const obvE = I.ema(obvV, 20);
+    const mfm = C.map((c, i) => H[i] !== L[i] ? (c - L[i] - (H[i] - c)) / (H[i] - L[i]) : 0);
+    const cmfNum = I.sma(mfm.map((m, i) => m * V[i]), 20).map((x) => x == null ? null : x * 20), cmfDen = I.sma(V, 20).map((x) => x == null ? null : x * 20);
+    const forceV = I.ema(C.map((c, i) => i === 0 ? null : (c - C[i - 1]) * V[i]), 13);
+    const rsiS = I.rsi(C, 14);
+    const hh = I.highest(rsiS, 14), ll = I.lowest(rsiS, 14);
+    const stochRaw = rsiS.map((r, i) => r == null || hh[i] == null || hh[i] === ll[i] ? null : 100 * (r - ll[i]) / (hh[i] - ll[i]));
+    const stochK = I.sma(stochRaw, 3), stochD = I.sma(stochK, 3);
+    const c24 = I.crossover(stochK, stochD);
+    const hi9 = I.highest(H, 9), lo9 = I.lowest(L, 9), hi26 = I.highest(H, 26), lo26 = I.lowest(L, 26), hi52 = I.highest(H, 52), lo52 = I.lowest(L, 52);
+    const tenkan = C.map((_, i) => hi9[i] == null || lo9[i] == null ? null : (hi9[i] + lo9[i]) / 2);
+    const kijun = C.map((_, i) => hi26[i] == null || lo26[i] == null ? null : (hi26[i] + lo26[i]) / 2);
+    const senA = C.map((_, i) => tenkan[i] == null || kijun[i] == null ? null : (tenkan[i] + kijun[i]) / 2);
+    const senB = C.map((_, i) => hi52[i] == null || lo52[i] == null ? null : (hi52[i] + lo52[i]) / 2);
+    const ichLongA = C.map((c, i) => {
+      if (i < 26 || tenkan[i] == null || kijun[i] == null || senA[i - 26] == null || senB[i - 26] == null) return false;
+      const cloudTop = Math.max(senA[i - 26], senB[i - 26]);
+      return tenkan[i] > kijun[i] && c > cloudTop;
+    });
+    const kcBasis = I.ema(C, 20);
+    const kcRng = I.ema(I.trueRange(H, L, C), 20);
+    const kcLowA = C.map((_, i) => kcBasis[i] == null || kcRng[i] == null ? null : kcBasis[i] - o.kcMult * kcRng[i]);
+    const kcLongA = C.map((c, i) => {
+      if (i < 2 || kcLowA[i] == null || kcLowA[i - 1] == null || kcLowA[i - 2] == null) return false;
+      const touch = L[i] <= kcLowA[i] || L[i - 1] <= kcLowA[i - 1] || L[i - 2] <= kcLowA[i - 2];
+      return touch && c > kcLowA[i];
+    });
+    const wma10 = I.wma(C, 10), wma20 = I.wma(C, 20);
+    const hmaRaw = C.map((_, i) => wma10[i] == null || wma20[i] == null ? null : 2 * wma10[i] - wma20[i]);
+    const hmaV = I.wma(hmaRaw, 4);
+    const hmaLongA = C.map((c, i) => i < 1 || hmaV[i] == null || hmaV[i - 1] == null ? false : hmaV[i] > hmaV[i - 1] && c > hmaV[i]);
+    const out = new Array(n).fill(null);
+    const byMinute = new Map();
+    if(o.quality){
+      let prior=null,session=null,slow=null;
+      const levels=new Map();
+      for(let j=0;j<n;j++){
+        const b=bars[j],d=day[j],minute=Math.floor(b.t/60)%1440+180;
+        if(!session||session.d!==d){
+          prior=session;session={d,h:b.h,l:b.l,c:b.c,start:minute,end:minute};
+          if(prior&&prior.start===600&&prior.end>=1079&&prior.end<=1090&&prior.h>prior.l) levels.set(d,rgPivot(prior));
+        }
+        session.h=Math.max(session.h,b.h);session.l=Math.min(session.l,b.l);session.c=b.c;session.end=minute;
+
+      }
+      out.observe=t=>{
+        const q=out.quality.get(t),i=q?.idx;
+        if(!q||i==null||i<52)return q;
+        if(!slow)slow=I.ema(C,200);
+        const b=bars[i],p=levels.get(day[i]),c=C[i],a=atr14[i],prev=C[i-1];
+        const high=(j,k)=>Math.max(...H.slice(j,k)),low=(j,k)=>Math.min(...L.slice(j,k));
+        const recent=low(i-6,i+1),past=low(i-20,i-6),u=L.lastIndexOf(recent,i),v=L.lastIndexOf(past,i-7);
+        const div=z=>Number.isFinite(z[u])&&Number.isFinite(z[v])?recent<past&&z[u]>z[v]:null;
+        const flow=(j,k,up)=>{let sum=0;for(;j<k;j++)if(up?C[j]>O[j]:C[j]<O[j])sum+=V[j];return sum};
+        const top=high(i-6,i),oldTop=high(i-20,i-6),bottom=low(i-20,i),res=high(i-40,i);
+        const lower=j=>smaC20[j]-o.bbMult*sqDev[j];
+        const extra=[div(rsiS),div(M.hist),c24[i]&&stochK[i-1]<20,rsiS[i-1]<=50&&rsiS[i]>50,
+          L[i]<=lower(i)&&c>lower(i),vwapV[i-1]>0&&prev<=vwapV[i-1]&&c>vwapV[i],
+          L[i]<bottom&&c>bottom,top<oldTop&&c>top, recent>past,c>Math.max(top,oldTop),
+          flow(i-4,i+1,false)<flow(i-9,i-4,false),flow(i-4,i+1,true)>flow(i-9,i-4,true),
+          e20[i]>e20[i-1]&&e20[i-1]<=e20[i-2],slow[i]>0&&a>0?c>slow[i]&&c-slow[i]<=2*a:null,
+          a>0?res-c>=a:null,c>b.o&&closePos[i]>=.75&&c-b.o>=(b.h-b.l)*.5,
+          p?c>p.p:null,p&&day[i-1]===day[i]?prev<=p.p&&c>p.p:null,
+          p?b.l<=p.s1&&c>p.s1:null,p&&a>0?p.r1-c>=a:null];
+        const {idx,bits,...entry}=q;return {...entry,study:bits.toString(2).padStart(24,'0')+extra.map(z=>z==null?'?':z?'1':'0').join('')};
+      };
+    }
+    if(o.quality) out.quality = new Map();
+    for (let i = 0; i < n; i++) {
+      const hl = __name((a) => a != null ? a : null, "hl");
+      const c1 = recentSq[i];
+      const c2 = hiPrev[i] != null && C[i] > hiPrev[i];
+      const c4 = closePos[i] >= 0.5;
+      const c5 = relVol[i] >= o.boVol;
+      const c6 = e5[i] != null && e13[i] != null && e20[i] != null && C[i] > e5[i] && C[i] > e13[i] && C[i] > e20[i];
+      const c7 = M.line[i] != null && M.signal[i] != null && M.line[i] > M.signal[i];
+      const c8 = extUp[i] <= 99;
+      const adxV = dmiR.adx[i];
+      const macdCrossRecent = bsMac[i] != null && bsMac[i] <= 3;
+      const i1 = vwmaV[i] != null && C[i] > vwmaV[i];
+      const i2 = vwapV[i] != null && C[i] > vwapV[i];
+      const i3 = adxV != null && adxV >= o.adxTh;
+      const i4 = macdCrossRecent;
+      const i5 = M.hist[i] != null && i > 0 && M.hist[i - 1] != null && M.hist[i] > M.hist[i - 1];
+      const n1 = st.dir[i] != null && st.dir[i] < 0;
+      const n2 = sarV[i] != null && C[i] > sarV[i];
+      const n4 = cciV[i] != null && cciV[i] > 0;
+      const n5 = atr14[i] != null && atrSma[i] != null && i > 0 && atr14[i - 1] != null && atr14[i] > atrSma[i] && atr14[i] > atr14[i - 1];
+      const n7 = bbW[i] != null && i > 0 && bbW[i - 1] != null && bbMed[i] != null && bbW[i] > bbW[i - 1] && bbW[i] > bbMed[i];
+      const n8 = obvE[i] != null && obvV[i] > obvE[i];
+      const cmfV = cmfDen[i] != null ? cmfNum[i] / Math.max(cmfDen[i], 1) : null;
+      const n9 = cmfV != null && cmfV > 0;
+      const n10 = forceV[i] != null && forceV[i] > 0;
+      const c24b = c24[i];
+      const ichL = ichLongA[i];
+      const kcL = kcLongA[i];
+      const hmaL = hmaLongA[i];
+      const flags = [c1, c2, c4, c5, c6, c7, c8, i1, i2, i3, i4, i5, n1, n2, n4, n5, n7, n8, n9, n10, c24b, ichL, kcL, hmaL];
+      out[i] = flags.reduce((s, f) => s + (f ? 1 : 0), 0);
+      if(o.quality){
+        const t=bars[i].t, minute=Math.floor(t/60)%1440;
+        const prior=byMinute.get(minute)||[];
+        const mean=prior.length>=3 ? prior.reduce((s,v)=>s+v,0)/prior.length : 0;
+        const slot=mean>0?V[i]/mean:null;
+        if(Number.isFinite(V[i]) && V[i]>=0){prior.push(V[i]);if(prior.length>20)prior.shift();byMinute.set(minute,prior);}
+        if(i>=20 && Number.isFinite(relVol[i]) && volAvg[i]>0 && V[i]>=0){
+          const names=[];
+          if(c24[i]||c24[i-1]||c24[i-2])names.push('K/D');
+          if(rsiS[i-1]!=null && rsiS[i]>50 && rsiS[i]>rsiS[i-1])names.push('RSI');
+          if(i5||macdCrossUp[i])names.push('MACD');
+          if(smaC20[i-1]!=null && smaC20[i]!=null && C[i]>smaC20[i] &&
+            (C[i-1]<=smaC20[i-1] || (sqDev[i]!=null && C[i]>smaC20[i]+o.bbMult*sqDev[i])))names.push('Bollinger');
+          const volume=relVol[i], momentum=names.length;
+          const passB=out[i]>=18 && volume>=1.5 && (slot==null || slot>=1);
+          const passC=passB && momentum>=2;
+          out.quality.set(t,{idx:i,bits:flags.reduce((m,z)=>2*m+(z?1:0),0),score:out[i],volume,slot,flow:n8||n9,momentum,names,passB,passC,passD:passC&&out[i]>=20});
+        }
+      }
+      if (o.flagsOut) o.flagsOut[i] = flags.map((f) => f ? 1 : 0);
+    }
+    return out;
+  }
+  __name(score, "score");
+  module.exports = { score };
+  return module.exports;
+})();
+return {I:__katmanInd,score:__katmanScore.score}})();
 const K7_TF=[['1',60],['5',300],['15',900],['20',1200],['30',1800],['60',3600],['120',7200],['240',14400]];
-const k7r2=x=>Math.round(x*100)/100;
-function k7Ema(a,p){const k=2/(p+1);let e=null;return a.map(v=>e=(e==null?v:v*k+e*(1-k)))}
-// Bir zaman diliminin mumlarından satırlar: {t açılış sn, end bitiş sn, e20/e200 (2 hane), erk, prp, cls (2 hane), e50r/e200r (ham)}; memo = kapanmış mumların önbelleği
-function k7Rows(cs,sec,memo,closedUntil,mn){
- if(!cs||!cs.length)return [];
- const C=cs.map(c=>c.close),E20=k7Ema(C,20),E50=k7Ema(C,50),E200=k7Ema(C,200);let EC=null;const out=new Array(cs.length);
- for(let i=0;i<cs.length;i++){const c=cs[i],end=c.time+sec,m=memo&&memo.get(c.time);
-  if(m&&end<=closedUntil){out[i]=m;continue}
-  if(!EC)EC=erkenCalc(cs,mn||K7_P.aiMin,sec)||{at:()=>null};const a=EC.at(i),sc=a?a.n:0;
-  const r={t:c.time,end,e20:k7r2(E20[i]),e200:k7r2(E200[i]),erk:sc>=(mn||K7_P.aiMin)&&c.close>c.open,prp:sc>=(mn||K7_P.aiMin)&&E20[i]>E50[i],cls:k7r2(c.close),e50r:E50[i],e200r:E200[i]};
-  out[i]=r;if(memo&&end<=closedUntil)memo.set(c.time,r)}
- return out}
+const k7z=x=>x==null||!isFinite(x)?0:x;
+// KAPANMIŞ mumlardan satırlar {t, end (sn), e20, e50, e200, cls, sc, erk, prp}; puan yalnız 1 ve 5 dk'da gerekir
+function k7Rows(cs,sec,puanli){const B=cs.map(c=>({t:c.time,o:c.open,h:c.high,l:c.low,c:c.close,v:isFinite(c.volume)?+c.volume||0:0})),C=B.map(b=>b.c),
+  E20=KE.I.ema(C,20),E50=KE.I.ema(C,50),E200=KE.I.ema(C,200),S=puanli?KE.score(B,{aN:12,mF:8,mS:17}):null;
+ return B.map((b,i)=>({t:b.t,end:b.t+sec,h:b.h,l:b.l,cls:b.c,e20:E20[i],e50:E50[i],e200:E200[i],sc:S?S[i]:0,erk:!!S&&S[i]>=K7_P.aiMin&&b.c>b.o,
+  prp:!!S&&S[i]>=K7_P.aiMin&&E20[i]!=null&&E50[i]!=null&&E20[i]>E50[i]}))}
 function k7At(rows,E){let lo=0,hi=rows.length-1,r=-1;while(lo<=hi){const m=(lo+hi)>>1;if(rows[m].end<=E){r=m;lo=m+1}else hi=m-1}return r>=0?rows[r]:null}
-// E (sn) anındaki değerler: R = {'1':rows,…,'240':rows,'30S':rows}
-function k7Vals(R,E){const V={e20:[],e200:[],erk:[],cls:[],prep1:false,prep30:false,e50x5:null,e200x5:null};
- K7_TF.forEach(([tf],L)=>{const r=R[tf]?k7At(R[tf],E):null;V.e20[L]=r?r.e20:0;V.e200[L]=r?r.e200:0;V.erk[L]=r?r.erk:false;V.cls[L]=r?r.cls:0;
-  if(L===0)V.prep1=r?r.prp:false;if(L===1&&r){V.e50x5=r.e50r;V.e200x5=r.e200r}});
- const p=R['30S']?k7At(R['30S'],E):null;V.prep30=p?p.prp:false;return V}
-function k7New(){return {lt:0,c20:[0,0,0,0,0,0,0,0],c200:[0,0,0,0,0,0,0,0],p20:[0,0,0,0,0,0,0,0],p200:[0,0,0,0,0,0,0,0],prepOn:false,inPos:false,dip:false,below5:false,armT:0,leg:null,reOK:true,
- layer:0,tgtJ:-1,hitN:0,entryPx:null,stopPx:null,stop0:null,et:0,hits:[],p50:null,p200x:null,lastX:0,lp:null,lpT:0}}
-// Pine'daki 15 sn döngüsünün BİR adımı (barstate.isconfirmed içindeki for i = 0 to n-1 gövdesi). b = {t: 15 sn mum açılışı ms, hi: yüksek (2 hane), lo: düşük, c}
-function k7Step(st,src,b,V,P){P=P||K7_P;const ev=[],t=b.t;
+// 1 dk mumu r1 işlenirken görülen değerler: üst zaman dilimleri o mum AÇILDIĞINDA kapanmış son mumdan; f5 (Katman-S) = o mum KAPANDIĞINDA kapanmış son 5 dk mumu
+function k7Vals(R,r1){const V={e20:[],e200:[],cls:[],r1,r5:null,f5:null};
+ K7_TF.forEach(([tf],L)=>{const r=L?(R[tf]?k7At(R[tf],r1.t):null):r1;V.e20[L]=k7z(r&&r.e20);V.e200[L]=k7z(r&&r.e200);V.cls[L]=k7z(r&&r.cls);if(L===1)V.r5=r});
+ V.f5=R['5']?k7At(R['5'],r1.t+60):null;return V}
+function k7New(){return {lt:0,c20:[0,0,0,0,0,0,0,0],c200:[0,0,0,0,0,0,0,0],p20:[0,0,0,0,0,0,0,0],p200:[0,0,0,0,0,0,0,0],inPos:false,dip:false,below5:false,armT:0,reOK:true,
+ layer:0,tgtJ:-1,hitN:0,entryPx:null,stopPx:null,stop0:null,et:0,hits:[],p50:null,p200x:null,lastX:0,r0:null,f0:null,lp:null,lpT:0}}
+// BİR 1 dk mumu ilerlet → olaylar (giris / hedef / cikis). Zamanlar ms, olay anı = mumun kapanışı
+function k7Step(st,src,V,P){P=P||K7_P;const r=V.r1,b={h:r.h,l:r.l,c:r.cls},t=r.t,te=(t+60)*1000,ev=[],S=src==='kts';
  for(let k=0;k<8;k++){st.c20[k]=V.e20[k];st.c200[k]=V.e200[k]}
- const e20_1=st.c20[0],e200_1=st.c200[0],close1=V.cls[0],e20_5=st.c20[1],e200_5=st.c200[1],erk1=!!V.erk[0],erk5=!!V.erk[1];
- const cross=L=>st.p200[L]>0&&st.p20[L]<=st.p200[L]&&st.c20[L]>st.c200[L];
- const firstFar=(start,L)=>{for(let j=start;j<=7;j++){const e2=st.c200[j];if(e2>0&&e2>st.entryPx&&Math.abs(st.c20[L]-e2)/e2*100>=P.gapTarget)return j}return -1};
- const dist=(L,j)=>{if(j<0)return 0;const e2=st.c200[j];return e2>0?Math.abs(st.c20[L]-e2)/e2*100:0};
- let cond5050=true;
- if(src==='kt1'){
-  // Silahlanma: 5 dk kapanış EMA20 altına İLK İNDİĞİNDE başlar; silahlıyken en düşük izlenir, süre dolunca kapanır
-  const below=V.cls[1]<e20_5;if(below&&!st.below5){st.dip=true;st.armT=t;st.leg=b.lo}st.below5=below;
-  if(st.dip&&!st.inPos){st.leg=Math.min(st.leg,b.lo);if(t-st.armT>P.dipBars*300000)st.dip=false}
+ if(S&&V.f5)st.c20[1]=k7z(V.f5.e20),st.c200[1]=k7z(V.f5.e200);
+ const e200=st.c200[0],cross=L=>st.p200[L]>0&&st.p20[L]<=st.p200[L]&&st.c20[L]>st.c200[L];
+ // hedef: girişin üstündeki, ölçü EMA20'sinden en az %gapTarget uzak ilk üst zaman dilimi EMA200 (Katman-S: 15 dk, 30 dk, 1/2/4 sa ve hep 5 dk EMA20'ye göre)
+ const uz=(L,j)=>Math.abs(st.c20[S?1:L]-st.c200[j])/st.c200[j]*100;
+ const far=(from,L)=>{for(let j=from;j<=7;j++){if(S&&(j<2||j===3))continue;const e2=st.c200[j];if(e2>0&&e2>st.entryPx&&uz(L,j)>=P.gapTarget)return j}return -1};
+ const gir=(stop)=>{const px=b.c,risk=(px-stop)/px*100;if(!(risk>0&&risk<=P.maxStop))return;
+  Object.assign(st,{inPos:true,entryPx:px,stopPx:stop,stop0:stop,layer:1,hitN:0,hits:[],et:te});st.tgtJ=far(2,1);if(src==='kt1')st.dip=false;
+  ev.push({k:'giris',t:te,px,stop,j:st.tgtJ,tgt:st.tgtJ>=0?st.c200[st.tgtJ]:null,risk,pu:r.sc})};
+ const wasIn=st.inPos;
+ if(S){
+  const f=V.f5,f0=st.f0,r0=st.r0,yeni5=!!(r0&&f&&(!f0||f0.t!==f.t));
+  if(yeni5){const x=f.e50,y=f.e200;if(st.p50!=null&&st.p200x!=null&&st.p50<=st.p200x&&x>y)st.lastX=f.t;st.p50=x;st.p200x=y}
+  if(r0&&r.e20!=null&&r.e200!=null&&r0.e20!=null&&r0.e200!=null&&r0.e20<=r0.e200&&r.e20>r.e200)st.reOK=true;
+  if(!wasIn&&yeni5&&r0.prp&&f.erk&&st.reOK&&f.e50!=null&&f.e200!=null&&f.e50>f.e200&&st.lastX>0&&f.t-st.lastX<=P.cross50Bars*300&&r0.e200>0&&
+   (f.e20>f.e200||Math.abs(f.e20-f.e200)/f.e200*100<P.gapEntry))gir(r0.e200);
+  st.f0=f;
  }else{
-  // 5 dk EMA50/EMA200 yukarı kesişim anı kaydedilir; durum + tazelik
-  const a=V.e50x5,c=V.e200x5,ok=a!=null&&c!=null;
-  if(ok&&st.p50!=null&&st.p200x!=null&&st.p50<=st.p200x&&a>c)st.lastX=t;
-  st.p50=ok?a:null;st.p200x=ok?c:null;
-  cond5050=ok&&a>c&&st.lastX>0&&t-st.lastX<=P.cross50Bars*300000;
+  const e20_5=st.c20[1],e200_5=st.c200[1],a=k7z(V.r5&&V.r5.e50);
+  if(st.p50!=null&&st.p200x!=null&&st.p50<=st.p200x&&a>e200_5)st.lastX=t;
+  st.p50=a;st.p200x=e200_5;
+  if(cross(0))st.reOK=true;
+  if(src==='kt1'){const below=V.cls[1]<e20_5;if(below&&!st.below5){st.dip=true;st.armT=t}st.below5=below;if(st.dip&&!wasIn&&t-st.armT>P.dipBars*300)st.dip=false}
+  if(!wasIn&&r.prp&&st.reOK&&e200>0){
+   if(src==='kt1'){if(st.dip&&r.erk&&b.c>st.c20[0])gir(e200)}
+   else{const gap5=e200_5>0?Math.abs(e20_5-e200_5)/e200_5*100:100;
+    if(V.r5&&V.r5.erk&&(e20_5>e200_5||gap5<P.gapEntry)&&a>e200_5&&st.lastX>0&&t-st.lastX<=P.cross50Bars*300)gir(e200)}}
  }
- if(cross(0))st.reOK=true;
- if(!st.inPos){
-  st.prepOn=!!(V.prep1&&V.prep30);let go=false,epx=0;
-  if(src==='kt1'){if(st.prepOn&&st.dip&&erk1&&close1>e20_1&&st.reOK&&e200_1>0){go=true;epx=close1}}
-  else{const gap5=e200_5>0?Math.abs(e20_5-e200_5)/e200_5*100:100;
-   if(st.prepOn&&erk5&&st.reOK&&(e20_5>e200_5||gap5<P.gapEntry)&&cond5050&&e200_1>0){go=true;epx=V.cls[1]}}
-  if(go){const risk=(epx-e200_1)/epx*100;
-   if(risk>0&&risk<=P.maxStop){st.inPos=true;st.layer=1;st.hitN=0;st.entryPx=epx;st.stopPx=e200_1;st.stop0=e200_1;st.et=t+15000;st.tgtJ=firstFar(2,1);st.prepOn=false;st.hits=[];
-    if(src==='kt1')st.dip=false;
-    ev.push({k:'giris',t:t+15000,px:epx,stop:e200_1,j:st.tgtJ,tgt:st.tgtJ>=0?st.c200[st.tgtJ]:null,risk})}}
- }else{
-  if(st.layer<7&&cross(st.layer+1)){st.layer++;st.tgtJ=firstFar(st.layer+1,st.layer);ev.push({k:'katman',t:t+15000,layer:st.layer,j:st.tgtJ})}
-  if(st.tgtJ>=0&&st.c200[st.tgtJ]<=st.entryPx)st.tgtJ=firstFar(st.layer+1,st.layer);   // hedef girişin altına düştüyse bir üst zaman
-  st.stopPx=Math.max(st.stopPx,e200_1);                                                    // takip stop: 1 dk EMA200, yalnız yukarı
-  const isStop=close1<st.stopPx;let tp=false,tpL=0,nx=-1;
-  if(st.tgtJ>=0&&!isStop){tpL=st.c200[st.tgtJ];tp=b.hi>=tpL&&tpL>st.entryPx&&dist(st.layer,st.tgtJ)>=P.tpMin}
-  if(tp){st.hitN++;const j0=st.tgtJ;nx=firstFar(st.tgtJ+1,st.layer);if(nx>=0)st.tgtJ=nx;st.hits.push({t:t+15000,px:tpL,tf:K7_TFN[j0]});
-   if(nx>=0)ev.push({k:'hedef',t:t+15000,px:tpL,j0,j:nx,tgt:st.c200[nx],stop:st.stopPx,n:st.hitN})}
-  if(isStop||(tp&&nx<0)){const x=isStop?close1:tpL,pnl=(x/st.entryPx-1)*100;
-   ev.push({k:'cikis',t:t+15000,why:isStop?'stop':'hedef',xpx:x,pnl,px:st.entryPx,et:st.et,j:st.tgtJ,n:st.hitN,hits:st.hits.slice()});
-   st.inPos=false;st.reOK=false;st.layer=0;st.tgtJ=-1;st.hitN=0;st.stopPx=null;st.entryPx=null;st.stop0=null}
+ if(wasIn){
+  if(!S&&st.layer<7&&cross(st.layer+1)){st.layer++;st.tgtJ=far(st.layer+1,st.layer)}
+  if(!S&&st.tgtJ>=0&&st.c200[st.tgtJ]<=st.entryPx)st.tgtJ=far(st.layer+1,st.layer);
+  st.stopPx=Math.max(st.stopPx,e200);                                  // takip stop: 1 dk EMA200, yalnız yukarı
+  const isStop=b.c<st.stopPx;let tp=false,L0=0,nx=-1;
+  if(st.tgtJ>=0&&!isStop){L0=st.c200[st.tgtJ];tp=L0>0&&b.h>=L0&&L0>st.entryPx&&uz(st.layer,st.tgtJ)>=P.tpMin}
+  if(S&&st.tgtJ>=0&&st.c200[st.tgtJ]>0&&st.c200[st.tgtJ]<=st.entryPx)st.tgtJ=far(2,1);
+  if(tp){const j0=st.tgtJ;st.hitN++;nx=far(j0+1,st.layer);if(nx>=0)st.tgtJ=nx;st.hits.push({t:te,px:L0,tf:K7_TFN[j0]});
+   if(nx>=0)ev.push({k:'hedef',t:te,px:L0,j0,j:nx,tgt:st.c200[nx],stop:st.stopPx,n:st.hitN})}
+  if(isStop||(tp&&nx<0)){const x=isStop?b.c:L0;
+   ev.push({k:'cikis',t:te,why:isStop?'stop':'hedef',xpx:x,pnl:(x/st.entryPx-1)*100,px:st.entryPx,et:st.et,j:st.tgtJ,n:st.hitN,hits:st.hits.slice()});
+   Object.assign(st,{inPos:false,reOK:false,layer:0,tgtJ:-1,hitN:0,stopPx:null,entryPx:null,stop0:null})}
  }
- for(let k=0;k<8;k++){st.p20[k]=st.c20[k];st.p200[k]=st.c200[k]}
- st.lt=t;return ev}
+ st.r0=r;for(let k=0;k<8;k++){st.p20[k]=st.c20[k];st.p200[k]=st.c200[k]}
+ st.lt=t*1000;return ev}
+// TEK KART: hisse başına kartı ilk giren sistem açar ve kapatır; sonradan giren sistem yalnız 'onay' ekler
+function k7Kart(K,src,sym,e){let C=K[sym];
+ if(e.k==='giris'){if(C){C.sis[src]=e.t;return null}C=K[sym]={sym,src,t:e.t,px:e.px,pu:e.pu,rec:'kat3',sis:{[src]:e.t}};return {k:'ac',C}}
+ if(!C)return null;
+ if(C.src!==src){if(e.k==='cikis')delete C.sis[src];return null}
+ if(e.k==='cikis'){delete K[sym];return {k:'kapa',C}}
+ return {k:e.k,C}}
 /*K7CORE-END*/
-var K7={st:{},B:{},M:{},R:{},pf:{},c5:[],c5at:0,pfBusy:0,busy:0,cyc:0,loaded:0,done:[],err:'',at:0,tg:{d:'',kt1:0,kt5:0},pushAt:0,srv:null,srvAt:0,view:'',scan:{}};
-const K7_INIT={'15S':0,'30S':0,'1':1000,'5':600,'15':600,'20':500,'30':500,'60':500,'120':400,'240':400};
-const K7_ALL=['15S','30S','1','5','15','20','30','60','120','240'];
-const k7Sec=tf=>/S$/.test(tf)?+tf.slice(0,-1):+tf*60;
+var K7={st:{},B:{},R:{},pf:{},c5:[],c5at:0,pfBusy:0,busy:0,cyc:0,loaded:0,kart:{},done:[],err:'',at:0,tg:{d:'',n:0},pushAt:0,srv:null,srvAt:0};
+const K7_INIT={'1':1000,'5':600,'15':600,'20':500,'30':500,'60':500,'120':400,'240':400};
+const K7_ALL=['1','5','15','20','30','60','120','240'];
+const k7Sec=tf=>+tf*60;
 function k7Day(ms){return new Date((ms||Date.now())+3*3600e3).toISOString().slice(0,10)}
-function k7MinsSince(h,m){const s=nowSess();return Math.max(0,s.m-(h*60+m))}
-function k7InitN(tf){if(tf==='15S')return Math.max(200,Math.min(2200,k7MinsSince(9,50)*4+60));if(tf==='30S')return Math.max(240,Math.min(1200,k7MinsSince(9,50)*2+160));return K7_INIT[tf]}
+const k7InitN=tf=>K7_INIT[tf];
 // /bars: 8'e kadar hisse; yanıt {SYM:{bars,cache}}
 async function k7Fetch(syms,tf,n){const b=tvBarsBase();if(!b)throw new Error('mum kaynağı yok');
  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);
@@ -8575,50 +9071,46 @@ function k7Valid(cs,sec,F){const lo=cs[cs.length-1].time,f=F/1000;let v=lo+sec;i
 async function k7Load(syms,force){
  const now=Date.now(),jit=K7.cyc%3;const plan={};
  syms.forEach(s=>K7_ALL.forEach(tf=>{const k=s+'|'+tf,B=K7.B[k];
-  if(!B){(plan[tf+'|i']=plan[tf+'|i']||[]).push(s)}else if(now>B.vu+(/S$/.test(tf)?1500:3000)){(plan[tf+'|u']=plan[tf+'|u']||[]).push(s)}}));
+  if(!B){(plan[tf+'|i']=plan[tf+'|i']||[]).push(s)}else if(now>B.vu+3000){(plan[tf+'|u']=plan[tf+'|u']||[]).push(s)}}));
  const jobs=[];
- Object.keys(plan).forEach(key=>{const [tf,mode]=key.split('|'),L=plan[key],per=mode==='i'?(K7_INIT[tf]>800||/S$/.test(tf)?2:4):8;
-  for(let i=0;i<L.length;i+=per){const part=L.slice(i,i+per),n=mode==='i'?k7InitN(tf):(tf==='15S'?40:tf==='30S'?20:6)+jit;jobs.push({tf,part,n,mode})}});
+ Object.keys(plan).forEach(key=>{const [tf,mode]=key.split('|'),L=plan[key],per=mode==='i'?(K7_INIT[tf]>800?2:4):8;
+  for(let i=0;i<L.length;i+=per){const part=L.slice(i,i+per),n=mode==='i'?k7InitN(tf):(tf==='1'?10:6)+jit;jobs.push({tf,part,n,mode})}});
  const sec0=Date.now();let k=0;
  async function worker(){while(k<jobs.length){const J=jobs[k++];const F=Date.now();
-  try{const res=await k7Fetch(J.part,J.tf,J.n);J.part.forEach(s=>{const d=res[s];if(!d)return;const key=s+'|'+J.tf,sec=k7Sec(J.tf),FF=d.cache?F-(/S$/.test(J.tf)?12000:20000):F;
+  try{const res=await k7Fetch(J.part,J.tf,J.n);J.part.forEach(s=>{const d=res[s];if(!d)return;const key=s+'|'+J.tf,sec=k7Sec(J.tf),FF=d.cache?F-20000:F;
    const cap=Math.max(J.mode==='i'?J.n:k7InitN(J.tf),300)+400,B=K7.B[key]||{cs:[]};B.cs=J.mode==='i'?d.cs.slice(-cap):k7Merge(B.cs,d.cs,cap);B.F=FF;B.vu=k7Valid(B.cs,sec,FF);B.v=(B.v||0)+1;K7.B[key]=B})}
   catch(e){K7.err=J.tf+': '+(e.message||e)}
   if(Date.now()-sec0>45000)break}}
  await Promise.all([worker(),worker(),worker(),worker()])}
-// bir hissenin satırları (zaman dilimi başına, veri değişmediyse önbellekten)
+// bir hissenin satırları: yalnız kapanmış mumlar; yeni mum kapanmadıysa önbellekten
 function k7RowsOf(sym){const R={};let ok=true;
- ['30S'].concat(K7_TF.map(x=>x[0])).forEach(tf=>{const key=sym+'|'+tf,B=K7.B[key];if(!B){ok=false;return}
-  const sec=k7Sec(tf),c=K7.R[key];if(c&&c.v===B.v){R[tf]=c.rows;return}
-  const memo=K7.M[key]=K7.M[key]||new Map();if(memo.size>4000)memo.clear();
-  const rows=k7Rows(B.cs,sec,memo,B.F/1000);K7.R[key]={v:B.v,rows};R[tf]=rows});
+ K7_TF.forEach(([tf,sec])=>{const key=sym+'|'+tf,B=K7.B[key];if(!B){ok=false;return}
+  let n=B.cs.length;while(n>0&&(B.cs[n-1].time+sec)*1000>=B.vu)n--;const son=n?B.cs[n-1].time:0,c=K7.R[key];if(c&&c.son===son){R[tf]=c.rows;return}
+  const rows=k7Rows(B.cs.slice(0,n),sec,tf==='1'||tf==='5');K7.R[key]={son,rows};R[tf]=rows});
  return ok?R:null}
-// işlenebilecek son 15 sn bitişi (ms): her zaman diliminin verisi o ana kadar kesin
-function k7Lim(sym){let lim=Infinity;for(const tf of K7_ALL){const B=K7.B[sym+'|'+tf];if(!B)return 0;lim=Math.min(lim,tf==='15S'?B.F+1:B.vu)}return lim}
-function k7Run(sym,srcs){const R=k7RowsOf(sym),B=K7.B[sym+'|15S'];if(!R||!B)return;const lim=k7Lim(sym),now=Date.now();
- srcs.forEach(src=>{const key=src+'|'+sym;let st=K7.st[key];const fresh0=!st;if(!st)st=K7.st[key]=k7New();
-  for(const c of B.cs){const t=c.time*1000,E=t+15000;if(t<=st.lt)continue;if(!(E<lim))break;
-   const ev=k7Step(st,src,{t,hi:k7r2(c.high),lo:c.low,c:c.close},k7Vals(R,E/1000));st.lp=c.close;st.lpT=E;
-   ev.forEach(e=>k7Ev(src,sym,st,e,now-e.t<=(fresh0?150000:240000)))}})}
-function k7PosOf(src,sym,st){const j=st.tgtJ;return {src,sym,t:st.et,d:k7Day(st.et),px:st.entryPx,stop:st.stopPx,stop0:st.stop0,tgt:j>=0?st.c200[j]:null,tgtTf:j>=0?K7_TFN[j]:'',j,layer:st.layer,hit:st.hitN,hits:st.hits,lt:st.lt,lp:st.lp,lpT:st.lpT,tg:st.tg?1:0}}
-function k7TgOk(src){const d=k7Day();if(K7.tg.d!==d)K7.tg={d,kt1:0,kt5:0};return K7_TG&&S.tgTok&&S.tgChat&&K7.tg[src]<25}
-function k7Send(txt,sym){try{tgPost(S.tgTok,S.tgChat,txt,tgKb(sym)).then(j=>{if(j&&!j.ok){K7.err='Telegram: '+(j.description||'hata');try{errLog('hata',K7.err,'Katmanlı EMA')}catch(x){}}}).catch(()=>{})}catch(e){}}
-function k7Ev(src,sym,st,e,fresh){const nm=K7_SRC[src],q=(S.umap||{})[sym];
- if(e.k==='giris'){st.tg=0;if(!fresh)return;
-  try{sigPost({src,sym,px:e.px,t:e.t,dir:'AL',meta:{stop:e.stop,tgt:e.tgt,tf:e.j>=0?K7_TFN[e.j]:'',risk:+e.risk.toFixed(2)}})}catch(x){}
-  if(k7TgOk(src)){K7.tg[src]++;st.tg=1;
-   k7Send(tgCard({ic:'🪜',dir:'AL',sym,src:nm,name:q&&q.description||'',px:e.px,ch:q&&q.change,tp:e.tgt,sl:e.stop,
-    why:[(e.tgt?'Hedef: '+K7_TFN[e.j]+' EMA200. Hedef alınınca işlem kapanmaz, bir üst zaman diliminin EMA200\'ü yeni hedef olur.':'Üstte hedef yok, yalnız takip stop.'),
-     'Stop: 1 dk EMA200, fiyat yükseldikçe yukarı taşınır. 1 dakikalık mum bunun altında kapanırsa çıkış.']})+'\n<i>Göstergenin kendi sinyali · yatırım tavsiyesi değildir</i>',sym)}
+// işlenebilecek son 1 dk bitişi (ms): her zaman diliminin verisi o ana kadar kesin
+function k7Lim(sym){let lim=Infinity;for(const tf of K7_ALL){const B=K7.B[sym+'|'+tf];if(!B)return 0;lim=Math.min(lim,B.vu)}return lim}
+function k7Run(sym,srcs){const R=k7RowsOf(sym);if(!R)return;const lim=k7Lim(sym),now=Date.now();
+ const L=srcs.map(src=>{const key=src+'|'+sym,yeni=!K7.st[key];return {src,yeni,st:K7.st[key]||(K7.st[key]=k7New())}}),bas=Math.min(...L.map(x=>x.st.lt));
+ for(const r of R['1']){const t=r.t*1000,E=t+60000;if(t<=bas)continue;if(!(E<lim))break;const V=k7Vals(R,r);
+  L.forEach(({src,yeni,st})=>{if(t<=st.lt)return;const ev=k7Step(st,src,V);st.lp=r.cls;st.lpT=E;ev.forEach(e=>k7Ev(src,sym,st,e,now-e.t<=(yeni?150000:240000)))})}}
+function k7PosOf(src,sym,st){const j=st.tgtJ;return {src,sym,t:st.et,d:k7Day(st.et),px:st.entryPx,stop:st.stopPx,stop0:st.stop0,tgt:j>=0?st.c200[j]:null,tgtTf:j>=0?K7_TFN[j]:'',j,layer:st.layer,hit:st.hitN,hits:st.hits,lt:st.lt,lp:st.lp,lpT:st.lpT}}
+function k7KartOf(C){const st=K7.st[C.src+'|'+C.sym];if(!st||!st.inPos)return null;
+ return Object.assign(k7PosOf(C.src,C.sym,st),{t:C.t,px:C.px,d:k7Day(C.t),pu:C.pu,rec:C.rec,tg:C.tg?1:0,sis:Object.keys(C.sis),lay:[0,1,2,4,5,7].map(L=>st.c200[L]>0?(st.c20[L]>st.c200[L]?1:-1):0)})}
+function k7TgOk(){const d=k7Day();if(K7.tg.d!==d)K7.tg={d,n:0};return K7_TG&&S.tgTok&&S.tgChat&&K7.tg.n<25}
+function k7Send(txt,sym){try{tgPost(S.tgTok,S.tgChat,txt,tgKb(sym)).then(j=>{if(j&&!j.ok){K7.err='Telegram: '+(j.description||'hata');try{errLog('hata',K7.err,'EMA Katman')}catch(x){}}}).catch(()=>{})}catch(e){}}
+function k7Ev(src,sym,st,e,fresh){
+ if(e.k==='giris'&&!fresh)return;   // geç fark edilen giriş kart açmaz (geçmişe sinyal yazılmaz)
+ const x=k7Kart(K7.kart,src,sym,e);if(!x)return;const C=x.C,q=(S.umap||{})[sym];
+ if(x.k==='ac'){
+  try{sigPost({src:'kat3',sym,px:e.px,t:e.t,sc:e.pu,dir:'AL',meta:{sis:src,pu:e.pu,stop:e.stop,tgt:e.tgt,tf:e.j>=0?K7_TFN[e.j]:'',risk:+e.risk.toFixed(2)}})}catch(z){}
+  if(k7TgOk()){K7.tg.n++;C.tg=1;k7Send(tgCard({ic:'🪜',dir:'AL',sym,src:'EMA Katman',name:q&&q.description||'',px:e.px,ch:q&&q.change,tp:e.tgt,sl:e.stop,
+   why:[K7_SYS[src]+' sistemi giriş verdi, 24 şarttan '+e.pu+' tamam.',e.tgt?'Hedef: '+K7_TFN[e.j]+' EMA200.':'Üstte hedef yok, yalnız takip stop.','Stop: 1 dk EMA200, yalnız yukarı taşınır.']})+'\n<i>Yatırım tavsiyesi değildir</i>',sym)}
   return}
- if(e.k==='hedef'){if(fresh&&st.tg)k7Send('🎯 <b>HEDEF ALINDI · '+htmlEsc(sym)+'</b>   <i>'+nm+'</i>\n<blockquote>'+K7_TFN[e.j0]+' EMA200   <code>'+nf(e.px)+'</code>   girişe göre '+tgPct((e.px/st.entryPx-1)*100)+
-   '\nYeni hedef   <code>'+nf(e.tgt)+'</code>   ('+K7_TFN[e.j]+' EMA200)\nStop   <code>'+nf(e.stop)+'</code>   (1 dk EMA200, takip)</blockquote>İşlem açık, sinyal bozulmadı, devam ediyor.',sym);return}
- if(e.k==='cikis'){const d={src,sym,t:e.et,d:k7Day(e.et),px:e.px,xt:e.t,xpx:e.xpx,pnl:+e.pnl.toFixed(2),why:e.why,hit:e.n,hits:e.hits,tgtTf:K7_TFN[e.j]||'',tg:st.tg?1:0};
-  if(!K7.done.some(x=>x.src===src&&x.sym===sym&&x.t===d.t))K7.done.push(d);
-  if(fresh||st.restored){try{const b=srvBase(S.tvproxy);if(/^https:\/\//.test(b)&&LS.get('ownTok',''))fetch(qAdd(dq(b+'/sigexit'),ownQ()),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({src,sym,d:d.d,t:e.et,og:d.pnl,xt:e.t,xpx:e.xpx,st:e.n,why:e.why})}).catch(()=>{})}catch(x){}}
-  if((fresh||(st.restored&&Date.now()-e.t<20*60e3))&&st.tg)k7Send((e.why==='stop'?'🚪 <b>ÇIKIŞ · ':'🏁 <b>SON HEDEF · ')+htmlEsc(sym)+'</b>   <i>'+nm+'</i>\n<blockquote>Giriş   <code>'+nf(e.px)+'</code>\nÇıkış   <code>'+nf(e.xpx)+'</code>   '+tgPct(e.pnl)+'</blockquote>'+
-   (e.why==='stop'?'1 dakikalık mum takip stopunun (1 dk EMA200) altında kapandı.':(K7_TFN[e.j]||'')+' EMA200 alındı, üstte başka hedef yok.')+(e.n?' Bu işlemde '+e.n+' hedef alındı.':''),sym);
-  st.tg=0;st.restored=0}}
+ if(x.k==='kapa'){const pnl=+((e.xpx/C.px-1)*100).toFixed(2),d={src:C.src,sym,t:C.t,d:k7Day(C.t),px:C.px,xt:e.t,xpx:e.xpx,pnl,why:e.why,hit:e.n,hits:e.hits,tgtTf:K7_TFN[e.j]||'',tg:C.tg?1:0,pu:C.pu,sis:Object.keys(C.sis)};
+  if(!K7.done.some(y=>y.sym===sym&&y.t===d.t))K7.done.push(d);
+  try{const b=srvBase(S.tvproxy);if(/^https:\/\//.test(b)&&LS.get('ownTok',''))fetch(qAdd(dq(b+'/sigexit'),ownQ()),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({src:C.rec,sym,d:d.d,t:C.t,og:pnl,xt:e.t,xpx:e.xpx,st:e.n,why:e.why})}).catch(()=>{})}catch(z){}
+  if(C.tg&&fresh)k7Send((e.why==='stop'?'🚪 <b>ÇIKIŞ · ':'🏁 <b>SON HEDEF · ')+htmlEsc(sym)+'</b>   <i>EMA Katman</i>\n<blockquote>Giriş   <code>'+nf(C.px)+'</code>\nÇıkış   <code>'+nf(e.xpx)+'</code>   '+tgPct(pnl)+'</blockquote>',sym)}}
 /* kt5 ön süzgeç: BIST Tüm 5 dk EMA50/EMA200 (yalnız kapanmış mumlar, artımlı). Aday = son 75 dk'da yukarı kesişen ya da kesişmeye %0,3 kalan. */
 function k7Uni(){return (S.uni||[]).filter(o=>o&&o.name&&/^[A-Z0-9]{3,6}$/.test(o.name)&&o.voltl>0).sort((a,b)=>(b.voltl||0)-(a.voltl||0)).map(o=>o.name)}
 async function k7Prefilter(){if(K7.pfBusy)return;K7.pfBusy=1;try{
@@ -8639,26 +9131,30 @@ async function k7Prefilter(){if(K7.pfBusy)return;K7.pfBusy=1;try{
  K7.c5=C.slice(0,40);K7.c5at=nowx}finally{K7.pfBusy=0}}
 async function k7Restore(){if(K7.loaded)return;try{const b=srvBase(S.tvproxy);if(!/^https:\/\//.test(b))return;
  const j=await (await fetch(dq(b+'/kat7'))).json();if(!j||!j.ok)return;K7.loaded=1;
- (j.pos||[]).forEach(p=>{const st=k7New();Object.assign(st,{inPos:true,entryPx:p.px,stopPx:p.stop,stop0:p.stop0,layer:p.layer||1,hitN:p.hit||0,tgtJ:isFinite(p.j)?p.j:K7_TFN.indexOf(p.tgtTf),et:p.t,hits:p.hits||[],lt:p.lt||0,lp:p.lp,lpT:p.lpT,tg:p.tg,restored:1,reOK:false});K7.st[p.src+'|'+p.sym]=st});
+ (j.pos||[]).forEach(p=>{const st=k7New();Object.assign(st,{inPos:true,entryPx:p.px,stopPx:p.stop,stop0:p.stop0,layer:p.layer||1,hitN:p.hit||0,tgtJ:isFinite(p.j)?p.j:K7_TFN.indexOf(p.tgtTf),et:p.t,hits:p.hits||[],lt:p.lt||0,lp:p.lp,lpT:p.lpT,reOK:false});K7.st[p.src+'|'+p.sym]=st});
+ // eski sürümden (v15.22) kalan açık işlemlerde kart yok: hisse başına ilk girenden kurulur, çıkışı kendi eski karne satırına yazılır
+ (j.kart||(j.pos||[]).slice().sort((a,b)=>a.t-b.t)).forEach(p=>{const C=K7.kart[p.sym];if(C){C.sis[p.src]=p.t;return}
+  K7.kart[p.sym]={sym:p.sym,src:p.src,t:p.t,px:p.px,pu:p.pu||0,rec:p.rec||p.src,tg:p.tg,sis:Object.fromEntries((p.sis&&p.sis.length?p.sis:[p.src]).map(k=>[k,p.t]))}});
  if(j.d===k7Day())K7.done=(j.done||[]).slice()}catch(e){}}
-function k7Push(){const b=srvBase(S.tvproxy);if(!/^https:\/\//.test(b)||!LS.get('ownTok',''))return;const pos=[];
+function k7Push(){const b=srvBase(S.tvproxy);if(!/^https:\/\//.test(b)||!LS.get('ownTok',''))return;const pos=[],kart=[];
+ Object.keys(K7.kart).forEach(s=>{const k=k7KartOf(K7.kart[s]);if(k)kart.push(k);else delete K7.kart[s]});
  Object.keys(K7.st).forEach(k=>{const st=K7.st[k];if(st.inPos){const [src,sym]=k.split('|');pos.push(k7PosOf(src,sym,st))}});
  const d=k7Day();K7.done=K7.done.filter(x=>k7Day(x.xt)===d);
- fetch(qAdd(dq(b+'/kat7-set'),ownQ()),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({d,pos,done:K7.done,scan:{n1:(window.ENDX&&ENDX.x30||[]).length,n5:Object.keys(K7.pf).length,c5:K7.c5.length,at:K7.at,err:K7.err}})}).then(r=>{if(r.ok)K7.pushAt=Date.now()}).catch(()=>{})}
+ fetch(qAdd(dq(b+'/kat7-set'),ownQ()),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({d,kart,pos,done:K7.done,scan:{n1:(window.ENDX&&ENDX.x30||[]).length,n5:Object.keys(K7.pf).length,c5:K7.c5.length,at:K7.at,err:K7.err}})}).then(r=>{if(r.ok)K7.pushAt=Date.now()}).catch(()=>{})}
 async function k7Cycle(){if(K7.busy)return;const s=nowSess();if(!s.wk||s.m<590||s.m>1106)return;K7.busy=1;K7.cyc++;
  try{await k7Restore();if(!K7.loaded)return;
   const x30=((window.ENDX&&ENDX.x30)||[]).slice(0,30);
   if(s.m>=600&&s.m<1092&&Date.now()-K7.c5at>150e3)k7Prefilter();   // v15.26 motor hafifletme: 60 sn → 150 sn
-  const pos5=Object.keys(K7.st).filter(k=>k.startsWith('kt5|')&&K7.st[k].inPos).map(k=>k.slice(4));
+  const pos5=Object.keys(K7.st).filter(k=>/^kt[5s]\|/.test(k)&&K7.st[k].inPos).map(k=>k.slice(4));
   const S5=[...new Set(K7.c5.concat(pos5))];
   // aday olmaktan çıkan (ve işlemde olmayan) kt5 hisselerinin durumu silinir (yeniden aday olursa günün mumlarından baştan kurulur)
-  Object.keys(K7.st).forEach(k=>{if(k.startsWith('kt5|')&&!K7.st[k].inPos&&S5.indexOf(k.slice(4))<0)delete K7.st[k]});
+  Object.keys(K7.st).forEach(k=>{if(/^kt[5s]\|/.test(k)&&!K7.st[k].inPos&&S5.indexOf(k.slice(4))<0)delete K7.st[k]});
   const pos1=Object.keys(K7.st).filter(k=>k.startsWith('kt1|')&&K7.st[k].inPos).map(k=>k.slice(4));
   const S1=[...new Set(x30.concat(pos1))],ALL=[...new Set(S1.concat(S5))];
   // kullanılmayan hisselerin mumları bellekten atılır
-  Object.keys(K7.B).forEach(k=>{if(ALL.indexOf(k.split('|')[0])<0){delete K7.B[k];delete K7.R[k];delete K7.M[k]}});
+  Object.keys(K7.B).forEach(k=>{if(ALL.indexOf(k.split('|')[0])<0){delete K7.B[k];delete K7.R[k]}});
   await k7Load(ALL);
-  ALL.forEach(sym=>{try{const L=[];if(S1.indexOf(sym)>=0)L.push('kt1');if(S5.indexOf(sym)>=0)L.push('kt5');k7Run(sym,L)}catch(e){K7.err=sym+': '+(e.message||e)}});
+  ALL.forEach(sym=>{try{const L=[];if(S1.indexOf(sym)>=0)L.push('kt1');if(S5.indexOf(sym)>=0)L.push('kt5','kts');if(L.length)k7Run(sym,L)}catch(e){K7.err=sym+': '+(e.message||e)}});
   K7.at=Date.now();if(Date.now()-K7.pushAt>25e3)k7Push()}
  catch(e){K7.err=e.message||String(e)}finally{K7.busy=0}}
 if(BOTMODE)setInterval(()=>{try{k7Cycle()}catch(e){}},20e3);
@@ -8667,40 +9163,40 @@ if(BOTMODE)setInterval(()=>{try{k7Cycle()}catch(e){}},20e3);
 function k7SrvLoad(force){if(isUye())return;const b=srvBase(S.tvproxy);if(!/^https:\/\//.test(b))return;if(!force&&Date.now()-K7.srvAt<12e3)return;K7.srvAt=Date.now();
  fetch(dq(b+'/kat7')).then(r=>r.json()).then(j=>{if(j&&j.ok){K7.srv=j;if(S.tab==='kat7')renderKat7()}}).catch(()=>{})}
 function k7Live(p){const q=sgNow(p.sym);return q||p.lp||null}
-function k7Lines(p){const now=k7Live(p),L=[];if(!now||!p.px)return '<div class="k7ln">Fiyat bekleniyor…</div>';
- const ch=(now/p.px-1)*100;
- L.push('Girişten bu yana <b class="'+cls(ch)+'">'+pct(ch)+'</b> · şimdi <b>'+nf(now)+'</b>');
- if(p.tgt){const r=(p.tgt/now-1)*100;L.push(r>0?'Hedef '+p.tgtTf+' EMA200 <b>'+nf(p.tgt)+'</b> · hedefe <b>%'+nf(r,2)+'</b> var':'Hedef '+p.tgtTf+' EMA200 <b>'+nf(p.tgt)+'</b> · fiyat hedefin üstünde, alınması bekleniyor')}
- else L.push('Üstte hedef yok · yalnız takip stop');
- if(p.hit>0)L.push('<span class="k7ok">✓ '+p.hit+' hedef alındı · sinyal bozulmadı, devam ediyor</span>'+(p.hits&&p.hits.length?' ('+p.hits.map(h=>h.tf).join(', ')+')':''));
- if(p.stop){const sd=(now/p.stop-1)*100,lk=(p.stop/p.px-1)*100;
-  L.push('Stop 1 dk EMA200 <b>'+nf(p.stop)+'</b> · '+(sd>0?'stopa uzaklık <b class="'+(sd<0.4?'dn':'')+'">%'+nf(sd,2)+'</b>':'<b class="dn">fiyat stopun altında, 1 dk kapanış bekleniyor</b>')+(lk>=0?' · <span class="k7ok">kâr kilitli '+pct(lk)+'</span>':' · risk '+pct(lk)))}
- L.push('Katman: '+(p.layer>1?K7_TFN[p.layer-1]+'\'ya kadar yukarı döndü':'1 dk')+' · giriş '+sgHm(p.t)+' · '+nf(p.px));
- let bar='';if(p.stop&&p.tgt&&p.tgt>p.stop){const lo=Math.min(p.stop,now),hi=Math.max(p.tgt,now),w=x=>((x-lo)/(hi-lo)*100).toFixed(1);
-  bar='<div class="k7bar"><i style="left:0;width:'+w(Math.min(now,p.px))+'%;background:rgba(240,122,106,.35)"></i><i style="left:'+w(p.px)+'%;width:2px;background:#F2F2F7"></i><i style="left:'+w(now)+'%;width:7px;background:'+(now>=p.px?'#5FD39A':'#F07A6A')+'"></i></div>'}
- return bar+L.map(x=>'<div class="k7ln">'+x+'</div>').join('')}
-function k7Card(p,open){const st=open?{k:(k7Live(p)||0)>=p.px?'g':'r',t:'Açık · '+pct(((k7Live(p)||p.px)/p.px-1)*100)}:{k:p.pnl>=0?'g':'r',t:(p.why==='stop'?'Stop · ':'Son hedef · ')+pct(p.pnl)};
- const body=open?k7Lines(p):'<div class="k7ln">Giriş '+sgHm(p.t)+' · <b>'+nf(p.px)+'</b> → çıkış '+sgHm(p.xt)+' · <b>'+nf(p.xpx)+'</b></div><div class="k7ln">'+(p.why==='stop'?'1 dk mum takip stopunun altında kapandı':'Son hedef ('+htmlEsc(p.tgtTf)+' EMA200) alındı')+(p.hit?' · '+p.hit+' hedef alındı':'')+'</div>';
- return '<div class="sgc" onclick="xrayOpen(\''+htmlEsc(p.sym)+'\')"><div class="sgt"><div><b class="sgs">'+htmlEsc(p.sym)+'</b>'+(p.tg?'<span class="sgtag">📨 Telegram</span>':'')+'</div><span class="sgp '+st.k+'">'+st.t+'</span></div>'+body+'</div>'}
-function k7View(v){K7.view=v;renderKat7()}
+const K7_LAY=['1 dk','5 dk','15 dk','30 dk','1 sa','4 sa'];
+// kartın tek cümlelik durumu
+function k7Soz(p,now){if(!now)return 'Fiyat bekleniyor…';
+ if(p.stop&&now<p.stop)return '<span class="dn">Fiyat stopun altında. 1 dakikalık mum da altında kapanırsa çıkış.</span>';
+ const a=[];if(p.hit>0)a.push('<span class="up">'+p.hit+' hedef alındı, devam ediyor.</span>');
+ if(p.stop>=p.px)a.push('<span class="up">Stop girişin üstünde, en az '+pct((p.stop/p.px-1)*100)+' kilitli.</span>');
+ if(!a.length)a.push(p.tgt?(p.tgt>now?'Hedefe %'+nf((p.tgt/now-1)*100,2)+' var.':'Fiyat hedefte, alınması bekleniyor.'):'Üstte hedef yok, stop yükselerek takip ediyor.');
+ return a.join(' ')}
+function k7Card(p){const now=k7Live(p),ch=now?(now/p.px-1)*100:null,sis=p.sis||[p.src],lay=p.lay||[];
+ const ku=(ad,v,alt,c)=>'<div class="'+(c||'')+'"><small>'+ad+'</small><b>'+v+'</b><small>'+alt+'</small></div>';
+ return '<div class="sgc k7c" onclick="xrayOpen(\''+htmlEsc(p.sym)+'\')"><div class="sgt"><div><b class="sgs">'+htmlEsc(p.sym)+'</b><span class="sgtag">Giriş '+(p.d&&p.d!==k7Day()?p.d.slice(8)+'.'+p.d.slice(5,7)+' ':'')+sgHm(p.t)+'</span></div><span class="sgp '+(ch==null?'n':ch>=0?'g':'r')+'">'+(ch==null?'–':pct(ch))+'</span></div>'+
+  '<div class="k7g">'+ku('Stop',nf(p.stop),pct((p.stop/p.px-1)*100),'dn')+ku('Giriş',nf(p.px),'şimdi '+(now?nf(now):'–'))+ku('Hedef',p.tgt?nf(p.tgt):'yok',p.tgt?p.tgtTf+' · '+pct((p.tgt/p.px-1)*100):'takip stop','up')+'</div>'+
+  '<div class="k7ln">'+k7Soz(p,now)+'</div>'+
+  '<div class="k7on"><b>'+sis.length+'/3 sistem</b>'+Object.keys(K7_SYS).map(k=>'<span class="'+(sis.indexOf(k)>=0?'on':'')+'">'+(sis.indexOf(k)>=0?'✓ ':'')+({kt1:'Dip',kt5:'5 dk',kts:'Katman-S'})[k]+'</span>').join('')+'</div>'+
+  (lay.length?'<div class="k7la">'+K7_LAY.map((n,i)=>'<i class="'+(lay[i]>0?'g':lay[i]<0?'r':'')+'">'+n+(lay[i]>0?' ↑':lay[i]<0?' ↓':'')+'</i>').join('')+'</div>':'')+'</div>'}
 function renderKat7(){const el=document.getElementById('k7body');if(!el)return;if(isUye()){el.innerHTML='';return}
- k7SrvLoad();const J=K7.srv,v=K7.view||'';
- const seg='<div class="k7seg">'+[['','Hepsi'],['kt1','1 dk · BIST 30'],['kt5','5 dk · BIST Tüm']].map(([k,t])=>'<button class="'+(v===k?'on':'')+'" onclick="k7View(\''+k+'\')">'+t+'</button>').join('')+'</div>';
- if(!J){el.innerHTML='<div class="k7w">'+seg+'<div class="sgnote">Yükleniyor…</div></div>';return}
- const f=x=>!v||x.src===v,P=(J.pos||[]).filter(f).sort((a,b)=>b.t-a.t),D=(J.done||[]).filter(f).sort((a,b)=>b.xt-a.xt);
- const age=J.at?Math.round((Date.now()-J.at)/1000):null,sc=J.scan||{};
- const stl=!J.at?'Ana sunucu henüz bu sistemi çalıştırmadı (yeni sürümü yenilenince başlar).':(age>120&&nowSess().open?'⚠️ Ana sunucudan '+Math.round(age/60)+' dk\'dır güncelleme yok.':'Ana sunucu izliyor · BIST 30 ('+(sc.n1||0)+' hisse) · BIST Tüm\'den '+(sc.c5||0)+' aday ('+(sc.n5||0)+' hisse tarandı) · '+(age!=null?age+' sn önce':''));
- let h='<div class="k7w">'+seg+'<div class="k7st">'+stl+'</div>';
- h+='<div class="sglbl">AÇIK İŞLEMLER · '+P.length+'</div>'+(P.length?P.map(p=>'<div style="margin-bottom:2px"><div class="k7st" style="margin:0 2px 4px">'+K7_SRC[p.src]+'</div>'+k7Card(p,1)+'</div>').join(''):'<div class="sgnote">Şu an açık işlem yok.</div>');
- if(D.length){let w=0,sum=0;D.forEach(x=>{if(x.pnl>0)w++;sum+=x.pnl});
-  h+='<div class="sglbl">BUGÜN KAPANANLAR · '+D.length+' işlem · '+w+' kârlı · toplam '+pct(sum)+'</div>'+D.map(p=>'<div class="k7st" style="margin:0 2px 4px">'+K7_SRC[p.src]+'</div>'+k7Card(p,0)).join('')}
- h+='<details class="sgfold"><summary>Kurallar (göstergedeki gibi)</summary><div class="sgnote" style="padding:0 14px 14px">'+
-  '<b>Hazırlık:</b> 1 dk ve 30 sn mumda 21 şarttan en az 14\'ü ve EMA20 &gt; EMA50.<br>'+
-  '<b>1 dk dip sonrası (BIST 30):</b> 5 dk kapanış EMA20 altına ilk inince 1 saat silahlanır; 1 dk ERKEN AL (≥14 şart, yeşil mum) ve 1 dk EMA20 üstü kapanışta giriş.<br>'+
-  '<b>5 dk + 50/200 (BIST Tüm):</b> 5 dk ERKEN AL, 5 dk EMA20 EMA200\'ün üstünde (ya da farkı %0,5\'ten az), 5 dk EMA50 son 1 saatte EMA200\'ü yukarı kesmiş.<br>'+
-  '<b>Stop:</b> 1 dk EMA200; risk en çok %1,5. Stop yalnız yukarı taşınır, 1 dk mum altında kapanırsa çıkış.<br>'+
-  '<b>Hedef:</b> girişin üstündeki ilk üst zaman dilimi EMA200 (katmana uzaklık ≥ %2). 15 sn mumun tepesi değince hedef alınır, işlem açık kalır, bir üst EMA200 yeni hedef olur; son hedef alınınca kapanır.<br>'+
-  'Çıkıştan sonra yeni giriş için 1 dk EMA20\'nin EMA200\'ü yukarı kesmesi gerekir. Algı ve diğer sinyallerden tamamen ayrıdır. Yatırım tavsiyesi değildir.</div></details>';
+ k7SrvLoad();const J=K7.srv;if(!J){el.innerHTML='<div class="k7w"><div class="sgnote">Yükleniyor…</div></div>';return}
+ const P=(J.kart||[]).slice().sort((a,b)=>(b.sis||[]).length-(a.sis||[]).length||b.t-a.t),D=(J.done||[]).slice().sort((a,b)=>b.xt-a.xt);
+ const age=J.at?Math.round((Date.now()-J.at)/1000):null,acik=el.querySelector('details[data-k="k7n"]'),op=acik&&acik.open;
+ let h='<div class="k7w">';
+ if(!J.at)h+='<div class="k7st">Ana sunucu henüz bu sistemi çalıştırmadı (yenilenince başlar).</div>';
+ else if(age>120&&nowSess().open)h+='<div class="k7st dn">Ana sunucudan '+Math.round(age/60)+' dakikadır güncelleme yok, kartlar eski olabilir.</div>';
+ h+='<div class="sglbl">AÇIK SİNYALLER · '+P.length+'</div>'+(P.length?P.map(k7Card).join(''):'<div class="sgnote">Şu an açık sinyal yok. Yeni sinyal gelince burada tek kart olarak görünür.</div>');
+ if(D.length){const G={};let w=0,sum=0;D.forEach(x=>{if(x.pnl>0)w++;sum+=x.pnl;(G[x.sym]=G[x.sym]||[]).push(x)});
+  h+='<div class="sglbl">BUGÜN KAPANANLAR</div><div class="k7st">'+D.length+' sinyal, '+w+' tanesi kârlı, sinyal başına ortalama '+pct(sum/D.length)+'</div><div class="k7dl">'+
+   Object.keys(G).map(s=>{const L=G[s],t=L.reduce((a,x)=>a+x.pnl,0),x=L[0];return '<div onclick="xrayOpen(\''+htmlEsc(s)+'\')"><b>'+htmlEsc(s)+'</b><span>'+(L.length>1?L.length+' sinyal · son çıkış '+sgHm(x.xt):sgHm(x.t)+' → '+sgHm(x.xt)+' · '+(x.why==='stop'?'takip stopu':'son hedef'))+'</span><em class="'+cls(t)+'">'+pct(t)+'</em></div>'}).join('')+'</div>'}
+ h+='<details class="sgfold" data-k="k7n"'+(op?' open':'')+'><summary>Nasıl çalışır?</summary><div class="sgnote" style="padding:0 14px 14px">'+
+  '<b>Tek kart:</b> üç sistem aynı hisseye bakar. İlk giren sistem kartı açar; giriş, stop ve hedef onundur. Diğerleri de girerse kart üzerinde ✓ ile görünür, ikinci sinyal çıkmaz.<br>'+
+  '<b>Hazırlık:</b> 1 dakikalıkta 24 şarttan en az 18\'i tamam ve EMA20, EMA50\'nin üstünde.<br>'+
+  '<b>Dip dönüşü (BIST 30):</b> 5 dakikalık kapanış EMA20 altına inince 1 saat beklenir; fiyat 1 dakikalık EMA20 üstüne yeşil mumla dönerse giriş.<br>'+
+  '<b>5 dk kesişim ve Katman-S (tüm borsa):</b> 5 dakikalık EMA50 son 1 saatte EMA200\'ü yukarı kesmiş ve 5 dakikalıkta da 18 şart tamam. Katman-S yalnız yeni 5 dakikalık mum kapanınca girer.<br>'+
+  '<b>Stop:</b> 1 dakikalık EMA200. En çok %1,5 uzakta olabilir, yalnız yukarı taşınır.<br>'+
+  '<b>Hedef:</b> girişin üstündeki üst zaman dilimi EMA200. Alınınca bir üsttekine geçilir.<br>'+
+  'Puan başarı olasılığı değildir. Yatırım tavsiyesi değildir.</div></details>';
  el.innerHTML=h+'</div>'}
 setInterval(()=>{try{if(!BOTMODE&&!document.hidden&&S.tab==='kat7'){k7SrvLoad();renderKat7()}}catch(e){}},5e3);
 </script>
@@ -8766,20 +9262,21 @@ function dsHtml(day){dsLoad(day);const k=day||'b',L=DS.v[k];
 <script>
 /* v15.27 (02.12, Fatih: 'Sinyaller bölümü modern olsun, karışık olmasın, derinlik sinyalleri görünsün') — yalnız görünüm, sinyal kuralı/Telegram DEĞİŞMEDİ.
    Sinyaller: Bugün (tüm kaynaklar tek liste, /sigtoday?src=feed) · Algı · Derinlik · Fırsat · Katmanlı EMA · Diğer (AI Seçtikleri, EMA Katman, Özet). */
-var BG_SRC={algi:['Algı','#FF8A3D'],yildiz:['⭐ Yıldızlı','#F5C542'],'firsat-A':['Fırsat A','#4C9AFF'],derinlik:['Derinlik','#2EC4B6'],mikro:['Derinlik · sn','#2EC4B6'],kt1:['Katmanlı EMA 1 dk','#B47CFF'],kt5:['Katmanlı EMA 5 dk','#B47CFF'],aisec:['AI Seçtikleri','#FF5FA2'],katman:['EMA Katman','#8E8E93']};
-var BG_F=[['hepsi','Tümü',null,''],['algi','Algı',['algi','yildiz'],'#FF8A3D'],['derin','Derinlik',['derinlik','mikro'],'#2EC4B6'],['firsat','Fırsat',['firsat-A'],'#4C9AFF'],['kat','Katmanlı EMA',['kt1','kt5'],'#B47CFF'],['diger','Diğer',['aisec','katman'],'#FF5FA2'],['tg','📨 Gruba gidenler',null,'']];
+var BG_SRC={algi:['Algı','#FF8A3D'],yildiz:['⭐ Yıldızlı','#F5C542'],'firsat-A':['Fırsat A','#4C9AFF'],derinlik:['Derinlik','#2EC4B6'],mikro:['Derinlik · sn','#2EC4B6'],kat3:['EMA Katman','#B47CFF'],kt1:['EMA Katman (eski)','#B47CFF'],kt5:['EMA Katman (eski)','#B47CFF'],aisec:['AI Seçtikleri','#FF5FA2'],katman:['EMA Katman','#8E8E93']};
+var BG_F=[['hepsi','Tümü',null,''],['algi','Algı',['algi','yildiz'],'#FF8A3D'],['derin','Derinlik',['derinlik','mikro'],'#2EC4B6'],['firsat','Fırsat',['firsat-A'],'#4C9AFF'],['kat','EMA Katman',['kat3','kt1','kt5'],'#B47CFF'],['diger','Diğer',['aisec'],'#FF5FA2'],['tg','📨 Gruba gidenler',null,'']];
 var BG={day:'',f:LS.get('bgf','hepsi')||'hepsi',all:false,at:{},busy:0,v:{}};
 function bgLoad(force){try{const k=BG.day||'b';if(BG.busy||(!force&&Date.now()-(BG.at[k]||0)<(BG.day?300e3:20e3)))return;if(isUye())return;const b=srvBase(S.tvproxy);if(!/^https:\/\//.test(b))return;
  BG.busy=1;BG.at[k]=Date.now();fetch(dq(b+'/sigtoday?src=feed'+(BG.day?'&d='+BG.day:''))).then(r=>r.json()).then(j=>{if(j&&j.ok){BG.v[k]=j.list||[];if(S.tab==='bugun')renderBugun()}}).catch(()=>{}).finally(()=>{BG.busy=0})}catch(e){BG.busy=0}}
 function bgDay(d){d=String(d||'');if(d&&d>=alPrevDay(0))d='';BG.day=d;BG.all=false;bgLoad(true);renderBugun()}
 function bgSetF(f){BG.f=f;BG.all=false;LS.set('bgf',f);renderBugun()}
 function bgState(x,past){
- if((x.src==='yildiz'||x.src==='kt1'||x.src==='kt5')&&x.og!=null&&(x.done||past)){const v=+x.og;return {k:v>0.05?'g':v<-0.05?'r':'n',c:v>0.05?'h':v<-0.05?'s':'e',t:'Gösterge çıkışı · '+pct(v)}}
+ if((x.src==='yildiz'||x.src==='kat3'||x.src==='kt1'||x.src==='kt5')&&x.og!=null&&(x.done||past)){const v=+x.og;return {k:v>0.05?'g':v<-0.05?'r':'n',c:v>0.05?'h':v<-0.05?'s':'e',t:'Gösterge çıkışı · '+pct(v)}}
  return sgState(x.src,x.sym,x.px,x.o31,x.done,x.rc,past)}
 function renderBugun(){const el=document.getElementById('bgbody');if(!el)return;if(isUye()){el.innerHTML='';return}
  bgLoad();const d=BG.day,L0=(BG.v[d||'b']||null);let h=sgDays(d,alPrevDay(1),'bgDay');
  if(!L0){el.innerHTML=h+'<div class="sgnote">Yükleniyor…</div>';return}
- const L=L0.filter(x=>!x.dir||x.dir==='AL');
+ // v15.28: EMA Katman hisse başına TEK satır (günün son sinyali; öncekiler sayı olarak yazılır)
+ const KS={},L=L0.filter(x=>!x.dir||x.dir==='AL').sort((a,b)=>b.t-a.t).filter(x=>{if(x.src!=='kat3')return true;if(KS[x.sym]){KS[x.sym].kac++;return false}x.kac=1;KS[x.sym]=x;return true});
  const cnt=f=>f[0]==='hepsi'?L.length:f[0]==='tg'?L.filter(x=>x.m&&(x.m.tg===1||x.m.star)).length:L.filter(x=>f[2].indexOf(x.src)>=0).length;
  h+='<div class="bgf">'+BG_F.map(f=>{const n=cnt(f);if(!n&&f[0]!=='hepsi'&&BG.f!==f[0])return'';return '<button class="'+(BG.f===f[0]?'on':'')+'" onclick="bgSetF(\''+f[0]+'\')">'+(f[3]?'<i style="background:'+f[3]+'"></i>':'')+f[1]+' <b>'+n+'</b></button>'}).join('')+'</div>';
  const F=BG_F.find(f=>f[0]===BG.f)||BG_F[0];
@@ -8789,10 +9286,10 @@ function renderBugun(){const el=document.getElementById('bgbody');if(!el)return;
  if(!X.length){h+='<div class="sgnote">'+(d?'O gün bu türde sinyal yok.':'Bugün henüz bu türde sinyal yok. Seansta yeni sinyal geldiği anda en üstte görünür.')+'</div>';el.innerHTML=h;return}
  const show=BG.all?X:X.slice(0,15);
  h+=show.map(x=>{const S2=BG_SRC[x.src]||[x.src,'#8E8E93'],nw=!d?sgNow(x.sym):null,ch=nw&&x.px?(nw/x.px-1)*100:null;
-  return sgCard({sym:x.sym,grade:'<i class="bgdot" style="background:'+S2[1]+'"></i>',tag:S2[0],cls:x.m&&(x.m.tg===1||x.m.star)?'bgtg':'',st:x.st,
+  return sgCard({sym:x.sym,grade:'<i class="bgdot" style="background:'+S2[1]+'"></i>',tag:S2[0]+(x.kac>1?' · günün '+x.kac+'. sinyali':''),cls:x.m&&(x.m.tg===1||x.m.star)?'bgtg':'',st:x.st,
    l:'Sinyal '+sgHm(x.t)+' · '+nf(x.px),r:d?(x.rc!=null?'Gün sonu '+pct(x.rc):''):(nw?'Şimdi '+nf(nw)+(ch!=null?' ('+pct(ch)+')':''):''),go:"selectSym('"+x.sym+"','bist');showTab('chart')"})}).join('');
  if(X.length>15)h+='<button class="sgmore" onclick="BG.all=!BG.all;renderBugun()">'+(BG.all?'Daha az göster':(X.length-15)+' sinyal daha göster')+' ›</button>';
- h+='<p class="sgdis" style="margin:12px 16px 16px">📨 = Telegram grubuna gitti. Hedef +%3, stop −%1 (yıldızlı ve Katmanlı EMA kendi göstergesine göre çıkar). Yatırım tavsiyesi değildir.</p>';
+ h+='<p class="sgdis" style="margin:12px 16px 16px">📨 = Telegram grubuna gitti. Hedef +%3, stop −%1 (yıldızlı ve EMA Katman kendi kuralına göre çıkar). Yatırım tavsiyesi değildir.</p>';
  el.innerHTML=h}
 /* DERİNLİK sekmesi: motor durumu + saniyelik/dakikalık sinyaller + derinlik karnesi */
 var DSD={day:''};
