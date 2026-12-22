@@ -43,5 +43,8 @@ const json = (o, s) => ({ o, s: s || 200 }), P = { src: 'kt5', sym: 'GARAN', t: 
 let res = await kat7Set({ text: async () => JSON.stringify({ d: '2026-12-22', kart: [{ ...P, sis: ['kt5', 'kts', 'x'], pu: 19, lay: [1, -1, 0, 5, 1, 1], rec: 'kat3' }], pos: [P, { ...P, src: 'kts' }, { src: 'algi', sym: 'X' }], done: [] }) }, { BT: db }, json);
 ok(res.o.ok && res.o.n === 2, 'kat7-set: yalnız üç sistemin kayıtları alınır');
 res = await kat7Get({ BT: db }, json, false); const k = res.o.kart[0]; ok(res.o.kart.length === 1 && k.sis.join() === 'kt5,kts' && k.pu === 19 && k.rec === 'kat3' && k.lay.join() === '1,-1,0,1,1,1' && res.o.pos[0].lt === 5, 'kat7: tek kart + sistem durumları geri okunur');
+await kat7Set({ text: async () => JSON.stringify({ d: '2026-12-22', pos: [P, { ...P, src: 'kt1', t: 0 }], done: [] }) }, { BT: db }, json); res = await kat7Get({ BT: db }, json, false);
+const i0 = h.indexOf('function k7Eski('), esk = new Function(h.slice(i0, h.indexOf('\n', i0)) + '\nreturn k7Eski')()(res.o.pos);
+ok(res.o.kart === null && esk.length === 1 && esk[0].src === 'kt1' && esk[0].sis.join() === 'kt1,kt5', 'motor eski sürümdeyken açık işlemler yine hisse başına tek kart');
 res = await kat7Get({ BT: db }, json, true); ok(!res.o.pos.length && !res.o.kart.length, 'üyeye boş');
 if (fail) { console.log(fail + ' hata'); process.exit(1); }

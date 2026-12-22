@@ -595,3 +595,4 @@ Fatih her yeni oturumun ilk mesajında rolü söyler: "Rolün: GELİŞTİRİCİ"
   24 şarttan c8 (extUp ≤ 99) pratikte hep doğru → eşik fiilen 17/23. Motor yeniden açılınca pos (3 sistem) + kart meta 'kat7'den geri gelir.
   Ekran: Sinyaller → EMA Katman (t-kat7). Eski 'EMA Katman' (t-katman, src 'katman') çiplerden, Bugün akışından ve Canlı takipten kalktı; sessiz kaydı sürüyor. Bugün akışında kat3 hisse başına tek satır.
   ÖNCEKİ SÜRÜMÜN KARNESİ (01–22.12, og, maliyetsiz): kt1 652 işlem ort −%0,12 (110 artı), kt5 371 işlem ort −%0,185 (91 artı). Yeni motor gerçek mumla geçmişte TEST EDİLMEDİ → 2 hafta sonra kat3 og ortalamasına bak.
+  22.12 seans içinde yayınlandı (Fatih: 'hemen yayınla önemli değil'). Motor 18:25'e kadar eski sürümde: kat7Set kart=null yazar, ekran k7Eski ile pos'tan hisse başına tek kart kurar.

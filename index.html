@@ -9178,9 +9178,11 @@ function k7Card(p){const now=k7Live(p),ch=now?(now/p.px-1)*100:null,sis=p.sis||[
   '<div class="k7ln">'+k7Soz(p,now)+'</div>'+
   '<div class="k7on"><b>'+sis.length+'/3 sistem</b>'+Object.keys(K7_SYS).map(k=>'<span class="'+(sis.indexOf(k)>=0?'on':'')+'">'+(sis.indexOf(k)>=0?'✓ ':'')+({kt1:'Dip',kt5:'5 dk',kts:'Katman-S'})[k]+'</span>').join('')+'</div>'+
   (lay.length?'<div class="k7la">'+K7_LAY.map((n,i)=>'<i class="'+(lay[i]>0?'g':lay[i]<0?'r':'')+'">'+n+(lay[i]>0?' ↑':lay[i]<0?' ↓':'')+'</i>').join('')+'</div>':'')+'</div>'}
+// motor henüz eski sürümdeyken (18:25/09:40'ta yenilenir): açık işlemlerden hisse başına tek kart (ilk giren)
+function k7Eski(pos){const G={};(pos||[]).slice().sort((a,b)=>a.t-b.t).forEach(p=>{if(G[p.sym])G[p.sym].sis.push(p.src);else G[p.sym]=Object.assign({},p,{sis:[p.src]})});return Object.values(G)}
 function renderKat7(){const el=document.getElementById('k7body');if(!el)return;if(isUye()){el.innerHTML='';return}
  k7SrvLoad();const J=K7.srv;if(!J){el.innerHTML='<div class="k7w"><div class="sgnote">Yükleniyor…</div></div>';return}
- const P=(J.kart||[]).slice().sort((a,b)=>(b.sis||[]).length-(a.sis||[]).length||b.t-a.t),D=(J.done||[]).slice().sort((a,b)=>b.xt-a.xt);
+ const P=(J.kart||k7Eski(J.pos)).slice().sort((a,b)=>(b.sis||[]).length-(a.sis||[]).length||b.t-a.t),D=(J.done||[]).slice().sort((a,b)=>b.xt-a.xt);
  const age=J.at?Math.round((Date.now()-J.at)/1000):null,acik=el.querySelector('details[data-k="k7n"]'),op=acik&&acik.open;
  let h='<div class="k7w">';
  if(!J.at)h+='<div class="k7st">Ana sunucu henüz bu sistemi çalıştırmadı (yenilenince başlar).</div>';

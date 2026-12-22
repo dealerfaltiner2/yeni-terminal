@@ -22,7 +22,7 @@ export async function kat7Set(request, env, json) {
   if (txt.length > MAXB) return json({ ok: false, error: 'çok büyük' }, 413);
   let b = null; try { b = JSON.parse(txt); } catch (e) { return json({ ok: false, error: 'geçersiz' }, 400); }
   const v = { at: Date.now(), d: String(b && b.d || '').slice(0, 10),
-    kart: (Array.isArray(b && b.kart) ? b.kart : []).slice(0, 80).map(cleanPos).filter(Boolean),
+    kart: Array.isArray(b && b.kart) ? b.kart.slice(0, 80).map(cleanPos).filter(Boolean) : null,   // null = motor henüz eski sürümde (terminal pos'tan kart kurar)
     pos: (Array.isArray(b && b.pos) ? b.pos : []).slice(0, 200).map(cleanPos).filter(Boolean),
     done: (Array.isArray(b && b.done) ? b.done : []).slice(-120).map(cleanPos).filter(Boolean),
     scan: b && b.scan && typeof b.scan === 'object' ? { n1: +b.scan.n1 || 0, n5: +b.scan.n5 || 0, c5: +b.scan.c5 || 0, at: +b.scan.at || 0, err: String(b.scan.err || '').slice(0, 120) } : null };
