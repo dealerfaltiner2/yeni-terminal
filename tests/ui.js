@@ -397,6 +397,10 @@ async function page(b, opt) {
             k7Ev('kt1', 'GARAN', st, e, true); k7Ev('kt5', 'GARAN', K7.st['kt5|GARAN'], { ...e, px: 101 }, true); k7Ev('kt5', 'THYAO', K7.st['kt5|THYAO'], e, false);
             const C = k7KartOf(K7.kart.GARAN); r.tekKayit = kayit.length === 1 && kayit[0].src === 'kat3' && kayit[0].meta.sis === 'kt1'; r.gecYok = !K7.kart.THYAO; r.kart = C.sis.length === 2 && C.px === 100 && C.lay.length === 6;
             k7Ev('kt1', 'GARAN', st, { k: 'cikis', t: T + 6e4, px: 100, et: T, xpx: 102, pnl: 2, why: 'hedef', j: 2, n: 1, hits: [] }, true); r.kapandi = !K7.kart.GARAN && K7.done.length === 1 && K7.done[0].pnl === 2;
+            const g0 = tgPost, tk = S.tgTok, tc = S.tgChat, g = []; window.tgPost = (a, b, x) => { g.push(x); return Promise.resolve({ ok: true }); }; S.tgTok = 'x'; S.tgChat = 'y'; K7.done = []; K7.kart = {}; kayit.length = 0;   // v15.29 grup
+            const cik = { k: 'cikis', t: T + 6e4, px: 100, et: T, xpx: 98.5, pnl: -1.5, why: 'stop', j: -1, n: 0, hits: [] };
+            try { k7Ev('kt1', 'GARAN', st, e, true); k7Ev('kt5', 'GARAN', st, e, true); k7Ev('kt1', 'GARAN', st, cik, true); k7Ev('kt1', 'GARAN', st, e, true); k7Ev('kt1', 'GARAN', st, cik, true); } finally { window.tgPost = g0; S.tgTok = tk; S.tgChat = tc; }
+            r.grup = g.length === 2 && /AL/.test(g[0]) && /GARAN/.test(g[0]) && /ÇIKIŞ/.test(g[1]) && !/%/.test(g[1]) && kayit.map(x => x.meta.tg).join() === '1,0'; r.metin = g.join(' || ');
           } catch (x) { r.hata = false; r.msg = String(x && x.stack || x); } finally { window.k7Fetch = f0; window.sigPost = s0; Object.assign(K7, { st: {}, B: {}, R: {}, kart: {}, done: [], srv }); }
           return r; });
         ok('EMA Katman motoru: mumları işler, üç sistemden tek kart ve karneye tek satır, geç giriş kart açmaz', Object.values(mk).every(Boolean), JSON.stringify(mk)); }

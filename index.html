@@ -3738,7 +3738,7 @@ function tvReconnectReport(){
  }catch(e){}
  // ---- surum kontrolu ----
  try{
-  const APP_VER="15.28";window.APPV=APP_VER;
+  const APP_VER="15.29";window.APPV=APP_VER;
   const UPD={last:0,remote:'',err:''};
   const base=()=>location.href.split('#')[0].split('?')[0];
   const bar=document.getElementById('updbar');
@@ -4478,7 +4478,7 @@ const IC={
  kat7:{ic:'🪜',c:'#FF8A3D',t:'EMA Katman',s:'Hisse başına tek kart',sec:[
   ['NEDİR?','Üç sistem (Dip dönüşü, 5 dk kesişim, Katman-S) aynı hisseye bakar ama <b>tek kart</b> çıkar. İlk giren sistem kartı açar, diğerleri ✓ ile onay olarak görünür.'],
   ['NASIL OKUNUR?',['<b>Sağ üstteki yüzde</b>: girişten bu yana.','<b>Stop · Giriş · Hedef</b>: stop yalnız yukarı taşınır; hedef alınınca bir üsttekine geçer.','<b>2/3 sistem</b>: üç sistemden ikisi şu an işlemde.','<b>1 dk ↑ … 4 sa ↓</b>: o zaman diliminde EMA20, EMA200\'ün üstünde mi altında mı.']],
-  ['NEREDE?','Yalnız Pusula\'da görünür, Telegram\'a gitmez. Karnede tek satır olarak ölçülür.'],
+  ['TELEGRAM','Hisse başına günün ilk sinyali ve çıkışı gruba gider (günde en çok 25 hisse). Hepsi burada görünür ve karnede ölçülür.'],
   ['DİKKAT','24 şarttan kaçının tamam olduğu başarı olasılığı değildir. Yatırım tavsiyesi değildir.',1]]},
  katman:{ic:'🪜',c:'#34d399',t:'EMA Katman',s:'4 zaman dilimi · EMA dizilimi',sec:[
   ['NEDİR?','Her hissede dört zaman dilimine ayrı ayrı bakar ve hızlı EMA\'ların sırasını ölçer: <b>1 dk</b> 3/5/8 · <b>5 dk</b> 5/8/13 · <b>15 dk</b> 8/13/21 · <b>30 dk</b> 8/13/21. Kısa ortalama ortadakinin, ortadaki uzunun üstündeyse o katman <b>yukarı ↑</b>, tersi <b>aşağı ↓</b>, karışıksa <b>·</b>.'],
@@ -8484,7 +8484,7 @@ setInterval(()=>{try{const s=nowSess();if(s.wk&&s.m>=598&&s.m<1092&&(BOTMODE||S.
    kt1 = Dip dönüşü (yalnız BIST 30) · kt5 = 5 dk kesişim · kts = Katman-S (ikisi BIST Tüm adayları). Kartın giriş/stop/hedefini İLK giren sistem belirler; diğerleri 'onay' olarak görünür.
    Karneye kart başına bir satır: src 'kat3', meta.sis = ilk giren sistem, meta.pu = puan. Kural kaynağı ve birebirlik testi: tests/data/katman-engine.mjs + tests/kat7.mjs.
    MOTORDAN TEK BİLEREK FARK: giriş fiyatı = o anki 1 dk kapanışı. Verilen motor kt5'te (ve boşluk varsa kts'de) giriş olarak dakikalar önceki 5 dk kapanışını yazıyordu; o fiyattan artık alınamaz, sonucu olduğundan iyi gösterir. */
-var K7_TG=false;   // Telegram'a gitmez (v15.23, Fatih). true = kart açılış/kapanışı Telegram'a
+var K7_TG=true;   // v15.29 (22.12, Fatih: 'sadece sinyaller gitsin gruba'): giriş kartı + çıkış haberi gruba, kâr/zarar rakamı YAZILMAZ. false = kapatır
 const K7_P={aiMin:18,dipBars:12,maxStop:1.5,gapTarget:2.0,tpMin:0.3,gapEntry:0.5,cross50Bars:12};
 const K7_TFN=['1 dk','5 dk','15 dk','20 dk','30 dk','1 sa','2 sa','4 sa'];
 const K7_SYS={kt1:'Dip dönüşü',kt5:'5 dk kesişim',kts:'Katman-S'};
@@ -9053,7 +9053,7 @@ function k7Kart(K,src,sym,e){let C=K[sym];
  if(e.k==='cikis'){delete K[sym];return {k:'kapa',C}}
  return {k:e.k,C}}
 /*K7CORE-END*/
-var K7={st:{},B:{},R:{},pf:{},c5:[],c5at:0,pfBusy:0,busy:0,cyc:0,loaded:0,kart:{},done:[],err:'',at:0,tg:{d:'',n:0},pushAt:0,srv:null,srvAt:0};
+var K7={st:{},B:{},R:{},pf:{},c5:[],c5at:0,pfBusy:0,busy:0,cyc:0,loaded:0,kart:{},done:[],err:'',at:0,pushAt:0,srv:null,srvAt:0};
 const K7_INIT={'1':1000,'5':600,'15':600,'20':500,'30':500,'60':500,'120':400,'240':400};
 const K7_ALL=['1','5','15','20','30','60','120','240'];
 const k7Sec=tf=>+tf*60;
@@ -9097,20 +9097,23 @@ function k7Run(sym,srcs){const R=k7RowsOf(sym);if(!R)return;const lim=k7Lim(sym)
 function k7PosOf(src,sym,st){const j=st.tgtJ;return {src,sym,t:st.et,d:k7Day(st.et),px:st.entryPx,stop:st.stopPx,stop0:st.stop0,tgt:j>=0?st.c200[j]:null,tgtTf:j>=0?K7_TFN[j]:'',j,layer:st.layer,hit:st.hitN,hits:st.hits,lt:st.lt,lp:st.lp,lpT:st.lpT}}
 function k7KartOf(C){const st=K7.st[C.src+'|'+C.sym];if(!st||!st.inPos)return null;
  return Object.assign(k7PosOf(C.src,C.sym,st),{t:C.t,px:C.px,d:k7Day(C.t),pu:C.pu,rec:C.rec,tg:C.tg?1:0,sis:Object.keys(C.sis),lay:[0,1,2,4,5,7].map(L=>st.c200[L]>0?(st.c20[L]>st.c200[L]?1:-1):0)})}
-function k7TgOk(){const d=k7Day();if(K7.tg.d!==d)K7.tg={d,n:0};return K7_TG&&S.tgTok&&S.tgChat&&K7.tg.n<25}
+// gruba: günde en çok 25 kart, hisse başına günün İLK sinyali (sayım kart + kapananlardan; motor yeniden açılsa da tekrar göndermez)
+function k7TgOk(sym){const d=k7Day(),L=Object.values(K7.kart).map(c=>({sym:c.sym,tg:c.tg,d:k7Day(c.t)})).concat(K7.done).filter(x=>x.tg&&x.d===d);
+ return !!(K7_TG&&S.tgTok&&S.tgChat&&L.length<25&&!L.some(x=>x.sym===sym))}
 function k7Send(txt,sym){try{tgPost(S.tgTok,S.tgChat,txt,tgKb(sym)).then(j=>{if(j&&!j.ok){K7.err='Telegram: '+(j.description||'hata');try{errLog('hata',K7.err,'EMA Katman')}catch(x){}}}).catch(()=>{})}catch(e){}}
 function k7Ev(src,sym,st,e,fresh){
  if(e.k==='giris'&&!fresh)return;   // geç fark edilen giriş kart açmaz (geçmişe sinyal yazılmaz)
  const x=k7Kart(K7.kart,src,sym,e);if(!x)return;const C=x.C,q=(S.umap||{})[sym];
  if(x.k==='ac'){
-  try{sigPost({src:'kat3',sym,px:e.px,t:e.t,sc:e.pu,dir:'AL',meta:{sis:src,pu:e.pu,stop:e.stop,tgt:e.tgt,tf:e.j>=0?K7_TFN[e.j]:'',risk:+e.risk.toFixed(2)}})}catch(z){}
-  if(k7TgOk()){K7.tg.n++;C.tg=1;k7Send(tgCard({ic:'🪜',dir:'AL',sym,src:'EMA Katman',name:q&&q.description||'',px:e.px,ch:q&&q.change,tp:e.tgt,sl:e.stop,
+  C.tg=0;const git=k7TgOk(sym);
+  try{sigPost({src:'kat3',sym,px:e.px,t:e.t,sc:e.pu,dir:'AL',meta:{tg:git?1:0,sis:src,pu:e.pu,stop:e.stop,tgt:e.tgt,tf:e.j>=0?K7_TFN[e.j]:'',risk:+e.risk.toFixed(2)}})}catch(z){}
+  if(git){C.tg=1;k7Send(tgCard({ic:'🪜',dir:'AL',sym,src:'EMA Katman',name:q&&q.description||'',px:e.px,ch:q&&q.change,tp:e.tgt,sl:e.stop,
    why:[K7_SYS[src]+' sistemi giriş verdi, 24 şarttan '+e.pu+' tamam.',e.tgt?'Hedef: '+K7_TFN[e.j]+' EMA200.':'Üstte hedef yok, yalnız takip stop.','Stop: 1 dk EMA200, yalnız yukarı taşınır.']})+'\n<i>Yatırım tavsiyesi değildir</i>',sym)}
   return}
  if(x.k==='kapa'){const pnl=+((e.xpx/C.px-1)*100).toFixed(2),d={src:C.src,sym,t:C.t,d:k7Day(C.t),px:C.px,xt:e.t,xpx:e.xpx,pnl,why:e.why,hit:e.n,hits:e.hits,tgtTf:K7_TFN[e.j]||'',tg:C.tg?1:0,pu:C.pu,sis:Object.keys(C.sis)};
   if(!K7.done.some(y=>y.sym===sym&&y.t===d.t))K7.done.push(d);
   try{const b=srvBase(S.tvproxy);if(/^https:\/\//.test(b)&&LS.get('ownTok',''))fetch(qAdd(dq(b+'/sigexit'),ownQ()),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({src:C.rec,sym,d:d.d,t:C.t,og:pnl,xt:e.t,xpx:e.xpx,st:e.n,why:e.why})}).catch(()=>{})}catch(z){}
-  if(C.tg&&fresh)k7Send((e.why==='stop'?'🚪 <b>ÇIKIŞ · ':'🏁 <b>SON HEDEF · ')+htmlEsc(sym)+'</b>   <i>EMA Katman</i>\n<blockquote>Giriş   <code>'+nf(C.px)+'</code>\nÇıkış   <code>'+nf(e.xpx)+'</code>   '+tgPct(pnl)+'</blockquote>',sym)}}
+  if(C.tg&&fresh)k7Send('🚪 <b>ÇIKIŞ · '+htmlEsc(sym)+'</b>   <i>EMA Katman</i>\n<blockquote>Çıkış   <code>'+nf(e.xpx)+'</code></blockquote>'+(e.why==='stop'?'Takip stopunun altında kapandı.':'Son hedef alındı.'),sym)}}
 /* kt5 ön süzgeç: BIST Tüm 5 dk EMA50/EMA200 (yalnız kapanmış mumlar, artımlı). Aday = son 75 dk'da yukarı kesişen ya da kesişmeye %0,3 kalan. */
 function k7Uni(){return (S.uni||[]).filter(o=>o&&o.name&&/^[A-Z0-9]{3,6}$/.test(o.name)&&o.voltl>0).sort((a,b)=>(b.voltl||0)-(a.voltl||0)).map(o=>o.name)}
 async function k7Prefilter(){if(K7.pfBusy)return;K7.pfBusy=1;try{

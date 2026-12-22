@@ -596,3 +596,4 @@ Fatih her yeni oturumun ilk mesajında rolü söyler: "Rolün: GELİŞTİRİCİ"
   Ekran: Sinyaller → EMA Katman (t-kat7). Eski 'EMA Katman' (t-katman, src 'katman') çiplerden, Bugün akışından ve Canlı takipten kalktı; sessiz kaydı sürüyor. Bugün akışında kat3 hisse başına tek satır.
   ÖNCEKİ SÜRÜMÜN KARNESİ (01–22.12, og, maliyetsiz): kt1 652 işlem ort −%0,12 (110 artı), kt5 371 işlem ort −%0,185 (91 artı). Yeni motor gerçek mumla geçmişte TEST EDİLMEDİ → 2 hafta sonra kat3 og ortalamasına bak.
   22.12 seans içinde yayınlandı (Fatih: 'hemen yayınla önemli değil'). Motor 18:25'e kadar eski sürümde: kat7Set kart=null yazar, ekran k7Eski ile pos'tan hisse başına tek kart kurar.
+- v15.29 (22.12, Fatih: 'sadece sinyaller gitsin gruba, zararı işe katma') EMA KATMAN TELEGRAM'A GİDER (K7_TG=true; v15.23/v14.37 kararının yerine): hisse başına günün ilk kartı (günde ≤25) + o kartın çıkışı. Grup mesajında kâr/zarar yüzdesi YOK. sig meta.tg 1/0. Hedef alındı mesajı yok.
