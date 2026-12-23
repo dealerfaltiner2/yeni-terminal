@@ -38,6 +38,7 @@ function install(page, opt = {}) {
     if (u.includes('/owner-check')) { const own = /[?&]own=sahipkodu/.test(u); return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, claimed: true, owner: own }) }); }
     if (u.includes('/hello')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, blocked: false, wait: false, bot: !!opt.bot }) });
     if (u.includes('/pair-create')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, code: 'ABCDE-FGH23', exp: Date.now() + 9e5 }) });
+    if (/\/sor-key(\?|$)/.test(u)) { const m = r.request().method(); if (m === 'POST') globalThis.__SORK = { u, b: JSON.parse(r.request().postData() || '{}') }; return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, gemini: !!globalThis.__SORK, groq: false }) }); }
     if (/\/sor(\?|$)/.test(u)) { let b = {}; try { b = JSON.parse(r.request().postData() || '{}'); } catch (e) {} globalThis.__SOR = b;
       return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, ad: 'Gemini', cut: 0, at: Date.now(), txt: 'THYAO için bugün <b>1</b> sinyal var patron.\n- 10:42 Algı sinyali hâlâ açık.\n- Haber yok.' }) }); }
     if (u.includes('/aiyorum')) { let b = {}; try { b = JSON.parse(r.request().postData() || '{}'); } catch (e) {} globalThis.__AI_REQ = b;
