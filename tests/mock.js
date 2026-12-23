@@ -38,6 +38,8 @@ function install(page, opt = {}) {
     if (u.includes('/owner-check')) { const own = /[?&]own=sahipkodu/.test(u); return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, claimed: true, owner: own }) }); }
     if (u.includes('/hello')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, blocked: false, wait: false, bot: !!opt.bot }) });
     if (u.includes('/pair-create')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, code: 'ABCDE-FGH23', exp: Date.now() + 9e5 }) });
+    if (/\/sor(\?|$)/.test(u)) { let b = {}; try { b = JSON.parse(r.request().postData() || '{}'); } catch (e) {} globalThis.__SOR = b;
+      return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, ad: 'Gemini', cut: 0, at: Date.now(), txt: 'THYAO için bugün <b>1</b> sinyal var patron.\n- 10:42 Algı sinyali hâlâ açık.\n- Haber yok.' }) }); }
     if (u.includes('/aiyorum')) { let b = {}; try { b = JSON.parse(r.request().postData() || '{}'); } catch (e) {} globalThis.__AI_REQ = b;
       return r.fulfill({ contentType: 'application/json', body: JSON.stringify(b.f && b.f.px > 0 ? { ok: true, txt: b.s + ' yükseliş düzeninde, fiyat günün ortalamasının üstünde. Direnç aşılırsa hareket hızlanabilir.', at: Date.now() } : { ok: false, err: 'yorum için yeterli veri yok' }) }); }
     if (u.includes('/lab-karar')) { let b = {}; try { b = JSON.parse(r.request().postData() || '{}'); } catch (e) {} globalThis.__LAB_KARAR = b; return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, karar: b.karar }) }); }

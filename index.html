@@ -3739,7 +3739,7 @@ function tvReconnectReport(){
  }catch(e){}
  // ---- surum kontrolu ----
  try{
-  const APP_VER="15.30";window.APPV=APP_VER;
+  const APP_VER="15.31";window.APPV=APP_VER;
   const UPD={last:0,remote:'',err:''};
   const base=()=>location.href.split('#')[0].split('?')[0];
   const bar=document.getElementById('updbar');
@@ -9336,6 +9336,53 @@ function grpDeco(t){try{const tb=document.getElementById('t-'+t);if(!tb||t==='no
  const _st=window.showTab;window.showTab=function(t){const r=_st.apply(this,arguments);try{if(S.tab==='bugun'){bgLoad();renderBugun()}else if(S.tab==='derin'){dsLoad(DSD.day);renderDerin()}}catch(e){}return r};
  setInterval(()=>{try{if(document.hidden)return;if(S.tab==='bugun'){bgLoad();if(!BG.day)renderBugun()}else if(S.tab==='derin'){dsLoad(DSD.day);if(!DSD.day)renderDerin()}}catch(e){}},10000);
 }catch(e){}})();
+</script>
+<style>
+/* v15.31 PUSULA'YA SOR */
+.sorb{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0 2px;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,122,26,.45);background:#0E0E0E;color:#B8B8B8;font-size:15px;text-align:left}
+.sorb i{font-style:normal;color:#FF8A2A}
+#sorsheet .sh{height:82vh}#sorsheet .psb{flex:1;display:flex;flex-direction:column;overflow:hidden;height:auto;border-radius:0;background:none;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+#sorl{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.sorq{margin:10px 0 6px auto;max-width:85%;width:fit-content;padding:9px 13px;border-radius:14px 14px 4px 14px;background:rgba(255,122,26,.18);color:var(--txt,#fff);font-size:15px}
+.sora{max-width:94%;padding:11px 13px;border-radius:14px 14px 14px 4px;background:rgba(255,255,255,.06);color:var(--txt,#fff);font-size:15px;line-height:1.5}
+.sora small{display:block;margin-top:7px;color:var(--dim,#8e8e93);font-size:12px;line-height:1.35}
+.sorc{display:flex;flex-direction:column;gap:8px;margin-top:10px}.sorc button{text-align:left;padding:11px 13px;border-radius:12px;border:1px solid var(--line2,#2C2C2E);background:transparent;color:var(--txt,#fff);font-size:14px}
+.sorf{display:flex;gap:8px;padding-top:10px}.sorf input{flex:1;min-width:0;font-size:16px;padding:11px 13px;border-radius:12px;border:1px solid var(--line2,#2C2C2E);background:rgba(255,255,255,.05);color:var(--txt,#fff)}
+.sorf button{flex:none;padding:0 18px;border-radius:12px;border:0;background:#FF6A00;color:#000;font-weight:700;font-size:15px}.sorf button:disabled{opacity:.4}
+</style>
+<script>
+/* v15.31 (23.12, Fatih: 'yapay zekâ ajanı koyalım, Gemini olsun') PUSULA'YA SOR — herkeste (onaylı cihaz; üyede yok); yalnız bilgi okur, hiçbir şeyi değiştirmez. Sunucu worker/src/sor.js.
+   Sorular dış yapay zekâlara (Gemini/Groq) gider → pozisyon/para GÖNDERİLMEZ (yalnız soru, piyasa, sorulan hissenin teknik verisi). */
+var SOR={h:LS.get('sorh',[])||[],busy:0};
+const SOR_EX=['Bugün hangi sinyaller geldi, sonuçları ne?','Açık EMA Katman kartları ne durumda?','Hangi sinyal kaynağı son haftalarda daha iyi?','Bugünün önemli haberleri neler?'];
+function sorOk(){return !isUye()&&!BOTMODE&&/^https:\/\//.test(srvBase(S.tvproxy)||'')}
+// sorudaki hisse kodları: büyük/küçük harf ve ek ('thyao'da') fark etmez; günlük kelimeyle aynı kodlar yalnız BÜYÜK yazılınca
+function sorSyms(q){const U=new Set((S.uni||[]).map(o=>o.name)),o=[];String(q).split(/[^A-Za-zÇĞİÖŞÜçğıöşü0-9]+/).forEach(w=>{if(w.length<4)return;const k=w.replace(/i/g,'I').replace(/ı/g,'I').replace(/İ/g,'I').toUpperCase();
+ if(U.has(k)&&(k.length>=5||w===w.toUpperCase())&&o.indexOf(k)<0)o.push(k)});return o.slice(0,3)}
+function sorMkt(){const m=S.mkt||{},P=[],x=(n,k)=>{const v=m[k];if(v&&v.c!=null)P.push(n+': '+nf(v.c)+(v.ch!=null?' (günlük '+pct(v.ch)+')':''))};
+ x('BIST 100','XU100');x('BIST 30','XU030');x('Bankalar','BANKA');x('Dolar/TL','USD');x('Euro/TL','EUR');x('Ons altın dolar','ALTIN');
+ try{const Y=pusYon();if(Y&&isFinite(Y.sc))P.push('Pusula yön puanı (-100 ile +100 arası): '+Math.round(Y.sc));if(Y&&Y.b1u!=null)P.push('BIST 100 içinde yükselen '+Y.b1u+', düşen '+Y.b1d)}catch(e){}
+ try{P.push(nowSess().open?'Seans açık':'Seans kapalı, fiyatlar son kapanıştan')}catch(e){}return P}
+async function sorFacts(L){const f={};await Promise.all(L.map(async s=>{try{const k='b:'+s+':15min',c=S.ccache[k];if(!c||Date.now()-c.t>300000||!S.wsig[s]||S.wsig[s].err){const cs=await getBars(s,'15min',true);S.ccache[k]={t:Date.now(),d:cs};S.wsig[s]=analyze(cs,s)}
+  const a=aiFacts(s);if(a)f[s]=a}catch(e){}}));return f}
+function sorDraw(end){const l=document.getElementById('sorl');if(!l)return;const T=t=>htmlEsc(t).replace(/\n/g,'<br>');
+ l.innerHTML=(SOR.h.length?SOR.h.map(o=>'<div class="sorq">'+T(o.q)+'</div><div class="sora">'+(o.a?T(o.a):o.err?'⚠️ '+T(o.err):'⏳ Pusula verisine bakıyor…')+
+   (o.a?'<small>'+hhmm(o.at)+' · '+htmlEsc(o.ad||'')+(o.cut?' · '+o.cut+' cümle veriyle doğrulanamadığı için çıkarıldı':'')+' · yatırım tavsiyesi değildir</small>':'')+'</div>').join('')+(SOR.busy?'':'<div class="sorc"><button onclick="sorTemiz()">Sohbeti temizle</button></div>')
+  :'<div class="sora">'+(LS.get('ownTok','')?'Merhaba patron. ':'Merhaba. ')+'Sinyalleri, haberleri, karneyi ve sorduğun hissenin teknik durumunu okuyup cevaplarım. Hisse kodunu yaz, örneğin: THYAO nasıl görünüyor?<small>Yazdıkların Google gibi dış yapay zekâlara gider ve incelenebilir; kişisel bilgi ve para tutarı yazma.</small></div><div class="sorc">'+SOR_EX.map((x,i)=>'<button onclick="sorAsk(SOR_EX['+i+'])">'+x+'</button>').join('')+'</div>');
+ const b=document.getElementById('sorgo');if(b)b.disabled=!!SOR.busy;if(end)l.scrollTop=l.scrollHeight}
+function hhmm(t){const d=new Date((t||Date.now())+3*3600e3);return d.toISOString().slice(11,16)}
+function sorTemiz(){SOR.h=[];LS.set('sorh',[]);sorDraw()}
+function sorOpen(){if(!sorOk())return;const b=psOpen('sorsheet','Pusula\'ya Sor');if(!document.getElementById('sorl')){b.innerHTML='<div id="sorl"></div><form class="sorf"><input id="sorin" maxlength="400" autocomplete="off" enterkeyhint="send" placeholder="Sorunu yaz"><button id="sorgo">Sor</button></form>';
+  b.querySelector('form').onsubmit=e=>{e.preventDefault();const i=document.getElementById('sorin'),q=i.value.trim();if(!q||SOR.busy)return;i.value='';i.blur();sorAsk(q)}}sorDraw(1)}
+async function sorAsk(q){if(SOR.busy||!sorOk())return;const b=srvBase(S.tvproxy);if(!/^https:\/\//.test(b))return;
+ const old=SOR.h.filter(o=>o.a).slice(-3).map(o=>({q:o.q,a:o.a})),X={q};SOR.busy=1;SOR.h.push(X);SOR.h=SOR.h.slice(-12);sorDraw(1);
+ try{let s=sorSyms(q);if(!s.length&&old.length&&q.length<60)s=sorSyms(old[old.length-1].q);const f=await sorFacts(s),ac=new AbortController(),tm=setTimeout(()=>ac.abort(),70e3);
+  const r=await fetch(qAdd(dq(b+'/sor'),ownQ()),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({q,h:old,s,f,m:sorMkt()}),signal:ac.signal});clearTimeout(tm);const j=await r.json();
+  if(j&&j.ok&&j.txt)Object.assign(X,{a:j.txt,at:j.at,ad:j.ad,cut:j.cut||0});else X.err=(j&&(j.err||j.error))||'Cevap alınamadı'}
+ catch(e){X.err=e.name==='AbortError'?'Zaman aşımı, tekrar dene':'Sunucuya ulaşılamadı'}
+ SOR.busy=0;LS.set('sorh',SOR.h.filter(o=>o.a));sorDraw(1)}
+(function(){const _g=goBack,_c=canBack;goBack=window.goBack=function(){if(ovOpen('sorsheet')){psClose('sorsheet');return 'sor'}return _g.apply(this,arguments)};canBack=window.canBack=function(){return ovOpen('sorsheet')||_c.apply(this,arguments)};
+ const _l=kokLow;kokLow=window.kokLow=function(o){const h=_l.apply(this,arguments);return (sorOk()?'<button class="sorb" onclick="sorOpen()"><i>✦</i> Pusula\'ya sor…</button>':'')+h}})();
 </script>
 </body>
 </html>
