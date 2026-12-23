@@ -3739,7 +3739,7 @@ function tvReconnectReport(){
  }catch(e){}
  // ---- surum kontrolu ----
  try{
-  const APP_VER="15.32";window.APPV=APP_VER;
+  const APP_VER="15.33";window.APPV=APP_VER;
   const UPD={last:0,remote:'',err:''};
   const base=()=>location.href.split('#')[0].split('?')[0];
   const bar=document.getElementById('updbar');
@@ -8054,7 +8054,7 @@ function kokLow(o){const {Y,ch,ok,bk,VI}=o,s=nowSess(),ms=mktSt(),uy=isUye();let
  return h}
 function kokRender(el){try{habLoad(false)}catch(e){}try{yorumLoad()}catch(e){}
  document.documentElement.classList.toggle('onnow',S.tab==='now');
- if(!el.querySelector(':scope>.kp')){el.innerHTML='<div class="brf kp">'+kokTop()+'<div id="kpl"></div></div>';KOK.l=KOK.sp=KOK.q=''}
+ if(!el.querySelector(':scope>.kp')){el.innerHTML='<div class="brf kp">'+kokTop()+'<div id="kpsor"></div><div id="kpl"></div></div>';KOK.l=KOK.sp=KOK.q=''}
  const o=kokPatch(),L=kokLow(o);
  if(L!==KOK.l){const lo=document.getElementById('kpl');if(lo){lo.innerHTML=L;KOK.l=L}}}
 renderNowCam=function(){const el=document.getElementById('nowbody');if(el)kokRender(el);return el?el.innerHTML:''};
@@ -9339,8 +9339,30 @@ function grpDeco(t){try{const tb=document.getElementById('t-'+t);if(!tb||t==='no
 </script>
 <style>
 /* v15.31 PUSULA'YA SOR */
-.sorb{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0 2px;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,122,26,.45);background:#0E0E0E;color:#B8B8B8;font-size:15px;text-align:left}
-.sorb i{font-style:normal;color:#FF8A2A}
+/* v15.33 göz alıcı kart: dönen turuncu ışık çerçevesi, pusula simgesi, değişen örnek soru, hazır soru çipleri */
+@property --sa{syntax:'<angle>';initial-value:0deg;inherits:false}
+.sork1{position:relative;margin:14px 0 4px;border-radius:20px;padding:1.5px;background:conic-gradient(from var(--sa),#3A1C08 0deg,#FF6A00 70deg,#FFC48A 95deg,#FF6A00 120deg,#3A1C08 200deg,#7A3405 290deg,#3A1C08 360deg);box-shadow:0 6px 28px rgba(255,106,0,.22);animation:sorspin 7s linear infinite}
+@keyframes sorspin{to{--sa:360deg}}
+.sork2{border-radius:18.5px;padding:15px 14px 13px;background:radial-gradient(120% 130% at 0% 0%,#2B1504 0%,#120A05 48%,#0B0B0C 100%)}
+.sorb{display:flex;align-items:center;gap:13px;width:100%;padding:0!important;border:0!important;background:none!important;text-align:left;color:#fff;min-height:0}
+.soric{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#FF9A4D,#FF5C00);box-shadow:0 4px 16px rgba(255,106,0,.45),inset 0 1px 0 rgba(255,255,255,.45)}
+.soric svg{width:28px;height:28px;display:block}.soric .ib{transform-origin:14px 14px;animation:soribre 5s ease-in-out infinite}
+@keyframes soribre{0%,100%{transform:rotate(28deg)}35%{transform:rotate(58deg)}60%{transform:rotate(40deg)}80%{transform:rotate(50deg)}}
+.sort{flex:1;min-width:0}.sort b{display:block;font-size:18px;font-weight:700;line-height:1.25;letter-spacing:-.2px;color:#fff}.sort span{display:block;margin-top:2px;font-size:13px;color:#C9B8AA;line-height:1.3}
+.sorbox{display:flex;align-items:center;gap:8px;width:100%;margin-top:13px;padding:5px 5px 5px 14px!important;min-height:48px;border-radius:14px!important;border:1px solid rgba(255,255,255,.12)!important;background:rgba(255,255,255,.06)!important;text-align:left}
+.sorro{position:relative;flex:1;height:20px;overflow:hidden;font-size:15px;line-height:20px;color:#B9B2AC}
+.sorro i{position:absolute;left:0;right:0;top:0;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;animation:sorro 12s infinite}
+.sorro i:nth-child(2){animation-delay:4s}.sorro i:nth-child(3){animation-delay:8s}
+@keyframes sorro{0%{opacity:0;transform:translateY(9px)}4%,30%{opacity:1;transform:none}34%,100%{opacity:0;transform:translateY(-9px)}}
+.sorok{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#FF6A00}
+.sorcp{display:flex;gap:8px;margin:11px -14px 0;padding:0 14px;overflow-x:auto;scrollbar-width:none}.sorcp::-webkit-scrollbar{display:none}
+.sorcp button{flex:none;padding:8px 13px!important;min-height:36px;border-radius:18px!important;border:1px solid rgba(255,138,42,.35)!important;background:rgba(255,106,0,.1)!important;color:#FFC79A!important;font-size:13px;font-weight:600}
+.sork1 button:active{opacity:.75}
+.sorhi{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 12px 6px}.sorhi .soric{width:62px;height:62px;border-radius:19px}.sorhi .soric svg{width:38px;height:38px}.sorhi b{margin-top:13px;font-size:21px;color:var(--txt,#fff)}.sorhi p{margin:6px 0 4px;font-size:14px;line-height:1.5;color:#B9B2AC;max-width:320px}.sorhi small{font-size:12px;line-height:1.4;color:#8e8e93;max-width:320px}
+.sordt{display:inline-flex;gap:5px;margin-right:9px;vertical-align:1px}.sordt i{width:7px;height:7px;border-radius:50%;background:#FF8A2A;animation:sordt 1.2s infinite}.sordt i:nth-child(2){animation-delay:.15s}.sordt i:nth-child(3){animation-delay:.3s}
+@keyframes sordt{0%,60%,100%{opacity:.25;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+#sorl .sorq{background:linear-gradient(145deg,#FF7A1A,#E85A00);color:#fff}
+@media (prefers-reduced-motion:reduce){.sork1,.soric .ib,.sordt i,.sorro i{animation:none}.sorro i:first-child{opacity:1}}
 #sorsheet .sh{height:82vh}#sorsheet .psb{flex:1;display:flex;flex-direction:column;overflow:hidden;height:auto;border-radius:0;background:none;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 #sorl{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .sorq{margin:10px 0 6px auto;max-width:85%;width:fit-content;padding:9px 13px;border-radius:14px 14px 4px 14px;background:rgba(255,122,26,.18);color:var(--txt,#fff);font-size:15px}
@@ -9357,6 +9379,11 @@ function grpDeco(t){try{const tb=document.getElementById('t-'+t);if(!tb||t==='no
    Sorular dış yapay zekâlara (Gemini/Groq) gider → pozisyon/para GÖNDERİLMEZ (yalnız soru, piyasa, sorulan hissenin teknik verisi). */
 var SOR={h:LS.get('sorh',[])||[],busy:0};
 const SOR_EX=['Bugün hangi sinyaller geldi, sonuçları ne?','Açık EMA Katman kartları ne durumda?','Hangi sinyal kaynağı son haftalarda daha iyi?','Bugünün önemli haberleri neler?'];
+const SOR_IC='<span class="soric" aria-hidden="true"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="11" fill="none" stroke="#fff" stroke-width="2"/><g class="ib"><path d="M14 5.5 16.8 14h-5.6z" fill="#fff"/><path d="M14 22.5 11.2 14h5.6z" fill="#7A2C00"/></g><circle cx="14" cy="14" r="1.5" fill="#FF6A00"/></svg></span>';
+const SOR_CP=[['Bugünün sinyalleri',0],['Açık kartlar',1],['En iyi kaynak',2],['Günün haberleri',3]];
+function sorKart(){return '<div class="sork1"><div class="sork2"><button class="sorb" onclick="sorOpen()">'+SOR_IC+'<span class="sort"><b>Pusula\'ya Sor</b><span>Yapay zekâ, sinyallere ve haberlere bakıp cevaplar</span></span></button>'+
+ '<button class="sorbox" aria-label="Soru yaz" onclick="sorOpen(1)"><span class="sorro"><i>THYAO nasıl görünüyor?</i><i>Bugün hangi sinyaller geldi?</i><i>Bu hissenin olumsuz yanı ne?</i></span><span class="sorok"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#160800" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15V3M4 8l5-5 5 5"/></svg></span></button>'+
+ '<div class="sorcp">'+SOR_CP.map(c=>'<button onclick="sorOpen();sorAsk(SOR_EX['+c[1]+'])">'+c[0]+'</button>').join('')+'</div></div></div>'}
 function sorOk(){return !isUye()&&!BOTMODE&&/^https:\/\//.test(srvBase(S.tvproxy)||'')}
 // sorudaki hisse kodları: büyük/küçük harf ve ek ('thyao'da') fark etmez; günlük kelimeyle aynı kodlar yalnız BÜYÜK yazılınca
 function sorSyms(q){const U=new Set((S.uni||[]).map(o=>o.name)),o=[];String(q).split(/[^A-Za-zÇĞİÖŞÜçğıöşü0-9]+/).forEach(w=>{if(w.length<4)return;const k=w.replace(/i/g,'I').replace(/ı/g,'I').replace(/İ/g,'I').toUpperCase();
@@ -9368,14 +9395,14 @@ function sorMkt(){const m=S.mkt||{},P=[],x=(n,k)=>{const v=m[k];if(v&&v.c!=null)
 async function sorFacts(L){const f={};await Promise.all(L.map(async s=>{try{const k='b:'+s+':15min',c=S.ccache[k];if(!c||Date.now()-c.t>300000||!S.wsig[s]||S.wsig[s].err){const cs=await getBars(s,'15min',true);S.ccache[k]={t:Date.now(),d:cs};S.wsig[s]=analyze(cs,s)}
   const a=aiFacts(s);if(a)f[s]=a}catch(e){}}));return f}
 function sorDraw(end){const l=document.getElementById('sorl');if(!l)return;const T=t=>htmlEsc(t).replace(/\n/g,'<br>'),KB=LS.get('ownTok','')?'<button onclick="sorKeys()">🔑 Yapay zekâ anahtarları (yalnız sende görünür)</button>':'';
- l.innerHTML=(SOR.h.length?SOR.h.map(o=>'<div class="sorq">'+T(o.q)+'</div><div class="sora">'+(o.a?T(o.a):o.err?'⚠️ '+T(o.err):'⏳ Pusula verisine bakıyor…')+
+ l.innerHTML=(SOR.h.length?SOR.h.map(o=>'<div class="sorq">'+T(o.q)+'</div><div class="sora">'+(o.a?T(o.a):o.err?'⚠️ '+T(o.err):'<span class="sordt"><i></i><i></i><i></i></span>Pusula verisine bakıyor')+
    (o.a?'<small>'+hhmm(o.at)+' · '+htmlEsc(o.ad||'')+(o.cut?' · '+o.cut+' cümle veriyle doğrulanamadığı için çıkarıldı':'')+' · yatırım tavsiyesi değildir</small>':'')+'</div>').join('')+(SOR.busy?'':'<div class="sorc"><button onclick="sorTemiz()">Sohbeti temizle</button>'+KB+'</div>')
-  :'<div class="sora">'+(LS.get('ownTok','')?'Merhaba patron. ':'Merhaba. ')+'Sinyalleri, haberleri, karneyi ve sorduğun hissenin teknik durumunu okuyup cevaplarım. Hisse kodunu yaz, örneğin: THYAO nasıl görünüyor?<small>Yazdıkların Google gibi dış yapay zekâlara gider ve incelenebilir; kişisel bilgi ve para tutarı yazma.</small></div><div class="sorc">'+SOR_EX.map((x,i)=>'<button onclick="sorAsk(SOR_EX['+i+'])">'+x+'</button>').join('')+KB+'</div>');
+  :'<div class="sorhi">'+SOR_IC+'<b>'+(LS.get('ownTok','')?'Merhaba patron':'Merhaba')+'</b><p>Sinyalleri, haberleri, karneyi ve sorduğun hissenin durumunu okuyup cevaplarım. Hisse kodunu yazman yeter.</p><small>Yazdıkların Google gibi dış yapay zekâlara gider ve incelenebilir; kişisel bilgi ve para tutarı yazma.</small></div><div class="sorc">'+SOR_EX.map((x,i)=>'<button onclick="sorAsk(SOR_EX['+i+'])">'+x+'</button>').join('')+KB+'</div>');
  const b=document.getElementById('sorgo');if(b)b.disabled=!!SOR.busy;if(end)l.scrollTop=l.scrollHeight}
 function hhmm(t){const d=new Date((t||Date.now())+3*3600e3);return d.toISOString().slice(11,16)}
 function sorTemiz(){SOR.h=[];LS.set('sorh',[]);sorDraw()}
-function sorOpen(){if(!sorOk())return;const b=psOpen('sorsheet','Pusula\'ya Sor');if(!document.getElementById('sorl')){b.innerHTML='<div id="sorl"></div><form class="sorf"><input id="sorin" maxlength="400" autocomplete="off" enterkeyhint="send" placeholder="Sorunu yaz"><button id="sorgo">Sor</button></form>';
-  b.querySelector('form').onsubmit=e=>{e.preventDefault();const i=document.getElementById('sorin'),q=i.value.trim();if(!q||SOR.busy)return;i.value='';i.blur();sorAsk(q)}}sorDraw(1)}
+function sorOpen(yaz){if(!sorOk())return;const b=psOpen('sorsheet','Pusula\'ya Sor');if(!document.getElementById('sorl')){b.innerHTML='<div id="sorl"></div><form class="sorf"><input id="sorin" maxlength="400" autocomplete="off" enterkeyhint="send" placeholder="Sorunu yaz"><button id="sorgo">Sor</button></form>';
+  b.querySelector('form').onsubmit=e=>{e.preventDefault();const i=document.getElementById('sorin'),q=i.value.trim();if(!q||SOR.busy)return;i.value='';i.blur();sorAsk(q)}}sorDraw(1);if(yaz)try{document.getElementById('sorin').focus({preventScroll:true})}catch(e){}}
 /* v15.32 (1) 'Pusula ne diyor?' düğmesi: bugünün sinyal kartlarında (sgCard, k7Card). (2) anahtar kutusu: yalnız sahip; anahtar telefonda SAKLANMAZ, sunucuya gider, orada şifrelenir (/sor-key). */
 function sorBtn(sym,src){return sorOk()?'<button class="sorn" data-ss="'+htmlEsc(sym)+'" data-sk="'+htmlEsc(src||'')+'">✦ Pusula ne diyor?</button>':''}
 function sorSig(sym,src){sorOpen();if(SOR.busy)return;
@@ -9399,7 +9426,7 @@ async function sorAsk(q,o){o=o||{};if(SOR.busy||!sorOk())return;const b=srvBase(
  catch(e){X.err=e.name==='AbortError'?'Zaman aşımı, tekrar dene':'Sunucuya ulaşılamadı'}
  SOR.busy=0;LS.set('sorh',SOR.h.filter(o=>o.a));sorDraw(1)}
 (function(){const _g=goBack,_c=canBack;goBack=window.goBack=function(){if(ovOpen('sorsheet')){psClose('sorsheet');return 'sor'}return _g.apply(this,arguments)};canBack=window.canBack=function(){return ovOpen('sorsheet')||_c.apply(this,arguments)};
- const _l=kokLow;kokLow=window.kokLow=function(o){const h=_l.apply(this,arguments);return (sorOk()?'<button class="sorb" onclick="sorOpen()"><i>✦</i> Pusula\'ya sor…</button>':'')+h}})();
+ const _l=kokLow;kokLow=window.kokLow=function(o){const e=document.getElementById('kpsor'),v=sorOk()?'1':'0';if(e&&e.dataset.v!==v){e.dataset.v=v;e.innerHTML=v==='1'?sorKart():''}return _l.apply(this,arguments)}})();   // v15.33: kart ayrı kutuda, bir kez çizilir (kokLow sık yeniden yazılır → animasyon baştan başlardı)
 </script>
 </body>
 </html>
