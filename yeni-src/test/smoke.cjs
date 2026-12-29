@@ -1,0 +1,67 @@
+// Yeni Pusula duman testi (jsdom, sahte sunucu). Kullanım: node smoke.cjs <dist klasörü>
+const { JSDOM } = require('jsdom');
+const fs = require('fs'), path = require('path');
+const dist = process.argv[2];
+const js = fs.readFileSync(path.join(dist, 'assets', fs.readdirSync(path.join(dist, 'assets')).find(f => f.endsWith('.js'))), 'utf8');
+const now = Date.now();
+const sig = (sym, src, mins, px, done = 0, o31 = null, rc = null) => ({ t: now - mins * 60e3, src, sym, dir: 'AL', px, done, o31, rc, og: null, m: {} });
+function mkFetch(mode) {
+  const calls = [];
+  const f = async (url, opt = {}) => {
+    calls.push(url);
+    if (mode === 'fail') throw new Error('ağ yok');
+    const u = new URL(url); const p = u.pathname.split('/').pop();
+    const J = o => ({ ok: true, status: 200, json: async () => o });
+    if (p === 'sigtoday') {
+      const d = u.searchParams.get('d');
+      if (mode === 'empty' && !d) return J({ ok: true, list: [] });
+      if (mode === 'empty' && d) return J({ ok: true, d, list: [sig('THYAO', 'algi', 300, 300, 1, 1, null)] });
+      return J({ ok: true, list: [sig('ASELS', 'kat3', 50, 160), sig('THYAO', 'algi', 30, 310), sig('THYAO', 'algi', 20, 311), sig('KCHOL', 'firsat-A', 90, 200, 1, 2, null)] });
+    }
+    if (p === 'scan') { const b = JSON.parse(opt.body); return J({ data: b.symbols.tickers.map((t, i) => ({ s: t, d: [t.includes('XU') ? 10500 : 100 + i * 50 + 5, 0.8 - i * 0.3, 1000] })) }); }
+    if (p === 'bars') return J({ ok: true, data: { [u.searchParams.get('s')]: { bars: Array.from({ length: 80 }, (_, i) => [now / 1000 - (80 - i) * 300, 1, 1, 1, 160 + Math.sin(i / 6), 1]) } } });
+    if (p === 'sigstats') return J({ ok: true, src: { algi: { n: 40, h: 8, s: 20, r0: 3.2 }, kat3: { n: 12, h: 4, s: 6, r0: 1 }, 'kap-geri': { n: 30, h: 5, s: 5, r0: 0 } } });
+    if (p === 'sor') return J({ ok: true, txt: 'Bu örnek bir yanıttır, sinyal açık.' });
+    return J({ ok: false });
+  };
+  f.calls = calls; return f;
+}
+async function run(name, mode, proxy) {
+  const errs = [];
+  const dom = new JSDOM('<!DOCTYPE html><body><div id="app"></div></body>', { url: 'https://dealerfaltiner2.github.io/yeni-terminal/yeni/', runScripts: 'outside-only', pretendToBeVisual: true });
+  const w = dom.window;
+  w.addEventListener('error', e => errs.push(e.message));
+  w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+  w.IntersectionObserver = class { constructor() {} observe() {} disconnect() {} };
+  w.ResizeObserver = class { constructor() {} observe() {} disconnect() {} };
+  w.HTMLCanvasElement.prototype.getContext = () => null;
+  w.fetch = mkFetch(mode);
+  if (proxy) w.localStorage.setItem('tvproxy', JSON.stringify('wss://bist-tv.example.workers.dev/ANAHTAR'));
+  try { w.eval(js); } catch (e) { errs.push('çalıştırma: ' + e.message); }
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  await wait(600);
+  const d = w.document, txt = () => d.body.textContent;
+  const res = { name, errs };
+  if (!proxy) { res.kurulum = !!d.querySelector('.setup'); }
+  else {
+    res.tabs = d.querySelectorAll('.tabbar button').length;
+    res.blips = d.querySelectorAll('.blip').length;
+    res.rows = d.querySelectorAll('.pos').length;
+    res.karne = d.querySelectorAll('.bars div').length;
+    res.fallbackNote = /son işlem gününün|sinyalleri gösteriliyor/.test(txt());
+    res.anahtarUrlde = w.fetch.calls.every(u => u.startsWith('https://bist-tv.example.workers.dev/ANAHTAR/'));
+    const first = d.querySelector('.pos'); if (first) { first.click(); await wait(400); res.kartlar = d.querySelectorAll('.card').length; }
+    const yes = d.querySelector('.act .yes'); if (yes) { yes.click(); await wait(100); res.takip = JSON.parse(w.localStorage.getItem('yeniTakip') || '[]').length; }
+    const askTab = [...d.querySelectorAll('.tabbar button')].find(b => /Sor/.test(b.textContent)); askTab && askTab.click(); await wait(200);
+    const inp = d.querySelector('#soru'); if (inp) { inp.value = 'ASELS ne durumda?'; inp.dispatchEvent(new w.Event('input')); d.querySelector('form.ask').dispatchEvent(new w.Event('submit', { cancelable: true })); await wait(1500); res.sorYanit = /örnek bir yanıttır/.test(txt()); }
+    const menuTab = [...d.querySelectorAll('.tabbar button')].find(b => /Menü/.test(b.textContent)); menuTab && menuTab.click(); await wait(200); res.menuEskiLink = !!d.querySelector('a[href="../"]');
+  }
+  console.log(JSON.stringify(res));
+  w.close();
+  return res;
+}
+(async () => {
+  const a = await run('normal', 'ok', true), b = await run('bugün boş', 'empty', true), c = await run('sunucu yok', 'fail', true), e = await run('adres yok', 'ok', false);
+  const ok = !a.errs.length && !b.errs.length && !c.errs.length && !e.errs.length && a.tabs === 4 && a.blips >= 3 && a.rows === 3 && a.karne === 2 && a.kartlar === 3 && a.takip === 1 && a.sorYanit && a.menuEskiLink && a.anahtarUrlde && b.fallbackNote && e.kurulum;
+  console.log(ok ? 'HEPSİ GEÇTİ' : 'HATA VAR'); process.exit(ok ? 0 : 1);
+})();

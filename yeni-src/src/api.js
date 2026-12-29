@@ -1,0 +1,127 @@
+// Yeni Pusula — sunucu bağlantısı. Eski Pusula ile aynı sunucuyu ve aynı ayarı (localStorage 'tvproxy') kullanır.
+// Sunucu adresi ve anahtar koda YAZILMAZ; cihazda kayıtlı olandan okunur.
+
+export const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+export function srvBase(u) { return String(u || '').trim().replace(/^ws/i, 'http').replace(/\?.*$/, '').replace(/\/+$/, ''); }
+export const base = () => srvBase(LS.get('tvproxy', ''));
+export const hasBase = () => /^https:\/\//.test(base());
+
+function devId() {
+  let d = LS.get('devId', '');
+  if (!/^[a-z0-9]{12,32}$/.test(d)) {
+    d = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => (b % 36).toString(36)).join('');
+    LS.set('devId', d);
+  }
+  return d;
+}
+export const qAdd = (u, q) => q ? u + (u.indexOf('?') < 0 ? '?' : '&') + q : u;
+const dq = u => qAdd(u, 'dev=' + devId());
+const ownQ = () => { const t = LS.get('ownTok', ''); return t ? 'own=' + encodeURIComponent(t) : ''; };
+
+async function call(path, opt = {}, ms = 15000) {
+  if (!hasBase()) throw new Error('Sunucu adresi ayarlı değil');
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), ms);
+  try {
+    const r = await fetch(dq(base() + path), { ...opt, signal: ac.signal });
+    const j = await r.json().catch(() => null);
+    if (!r.ok && !(j && j.err)) throw new Error('Sunucu hatası ' + r.status);
+    return j;
+  } catch (e) {
+    throw new Error(e && e.name === 'AbortError' ? 'Zaman aşımı' : (e && e.message) || 'Sunucuya ulaşılamadı');
+  } finally { clearTimeout(to); }
+}
+
+// Türkiye saati
+const TRMS = 3 * 3600e3;
+export const trDay = (t = Date.now()) => new Date(t + TRMS).toISOString().slice(0, 10);
+export function trClock(t = Date.now()) { return new Date(t + TRMS).toISOString().slice(11, 16); }
+export function inSession(t = Date.now()) {
+  const d = new Date(t + TRMS), wd = d.getUTCDay(), m = d.getUTCHours() * 60 + d.getUTCMinutes();
+  return wd >= 1 && wd <= 5 && m >= 595 && m <= 1095;   // 09:55–18:15
+}
+
+// Bugünün sinyal akışı; bugün boşsa son 7 günden sinyal olan en yakın gün
+export async function feed() {
+  const today = trDay();
+  const j = await call('/sigtoday?src=feed');
+  if (j && j.ok && j.list && j.list.length) return { day: today, today: true, list: j.list };
+  for (let k = 1; k <= 7; k++) {
+    const d = trDay(Date.now() - k * 86400e3), wd = new Date(d + 'T12:00:00Z').getUTCDay();
+    if (wd === 0 || wd === 6) continue;
+    const x = await call('/sigtoday?src=feed&d=' + d);
+    if (x && x.ok && x.list && x.list.length) return { day: d, today: false, list: x.list };
+  }
+  return { day: today, today: true, list: [] };
+}
+
+export const stats = () => call('/sigstats');
+
+// Canlı fiyat: TradingView tarayıcısı sunucu üzerinden (gerçek zamanlı)
+export async function quotes(syms) {
+  const tickers = [...new Set(syms)].filter(s => /^[A-Z0-9]{2,12}$/.test(s)).map(s => 'BIST:' + s);
+  if (!tickers.length) return {};
+  const body = JSON.stringify({ symbols: { tickers, query: { types: [] } }, columns: ['close', 'change', 'volume'] });
+  const j = await call('/scan?market=turkey', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body });
+  const out = {};
+  for (const r of (j && j.data) || []) { const s = String(r.s || '').replace(/^BIST:/, ''); if (r.d) out[s] = { px: +r.d[0], ch: +r.d[1], vol: +r.d[2] }; }
+  return out;
+}
+
+const barMemo = new Map();
+export async function bars(sym, tf = '5', n = 80) {
+  const k = sym + tf + n, c = barMemo.get(k);
+  if (c && Date.now() - c.t < 60e3) return c.v;
+  const j = await call('/bars?s=' + encodeURIComponent(sym) + '&tf=' + tf + '&n=' + n);
+  const v = (j && j.data && j.data[sym] && j.data[sym].bars) || [];
+  barMemo.set(k, { t: Date.now(), v });
+  return v;
+}
+
+// Pusula'ya Sor (sunucudaki ücretsiz yapay zekâ zinciri). Soru hakkı sunucuda sayılır.
+export async function sor(q, h, s) {
+  const body = JSON.stringify({ q, h: (h || []).slice(-3), s: (s || []).slice(0, 3), f: {}, m: [] });
+  const j = await call(qAdd('/sor', ownQ()), { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body }, 70000);
+  if (j && j.ok && j.txt) return j.txt;
+  throw new Error((j && (j.err || j.error)) || 'Cevap alınamadı');
+}
+
+// Kaynak adları (eski Pusula ile aynı)
+export const SRC = {
+  algi: 'Algı', yildiz: 'Yıldızlı Algı', 'firsat-A': 'Fırsat A', 'firsat-B': 'Fırsat B', derinlik: 'Derinlik', mikro: 'Derinlik (saniyelik)',
+  kat3: 'EMA Katman', kt1: 'EMA Katman (eski)', kt5: 'EMA Katman (eski)', katman: 'EMA Katman', aisec: 'AI Seçtikleri',
+  momentum: 'Momentum', radar: 'Radar', gece: 'Gece Kuşu', rsi2: 'RSI2 Dönüş', vdpm: 'vdpm'
+};
+export const srcName = k => SRC[k] || (String(k).startsWith('kap-') ? 'KAP' : k);
+
+// Sinyal sonucu (karne ölçüsü +%3 hedef / −%1 stop)
+export function outcome(x) {
+  if (!x.done) return null;
+  if (x.o31 === 1) return { lab: 'Hedef', p: 3 };
+  if (x.o31 === 2) return { lab: 'Stop', p: -1 };
+  if (x.rc != null) return { lab: 'Gün sonu', p: +x.rc };
+  return { lab: 'Kapandı', p: null };
+}
+
+// Karne: kaynak başına işlem başı ortalama (brüt, +%3/−%1 kuralı): (3·hedef − stop + gün sonu toplamı) / işlem
+export function karne(st) {
+  const out = [];
+  for (const [k, v] of Object.entries((st && st.src) || {})) {
+    if (k.startsWith('kap-') || !v || v.n < 5) continue;
+    out.push({ k, ad: srcName(k), n: v.n, avg: (3 * v.h - v.s + (v.r0 || 0)) / v.n, hit: v.h / v.n });
+  }
+  return out.sort((a, b) => b.avg - a.avg).slice(0, 7);
+}
+
+// Sinyalleri hisse + kaynak başına ilk sinyale indir, en yeni üstte
+export function firstPerSym(list) {
+  const seen = new Map();
+  for (const x of [...list].sort((a, b) => a.t - b.t)) { const k = x.sym + '|' + x.src; if (!seen.has(k)) seen.set(k, x); }
+  return [...seen.values()].sort((a, b) => b.t - a.t);
+}
+
+export const tr = (v, d = 2) => (v == null || !isFinite(v)) ? '–' : Number(v).toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
+export const sgn = (v, d = 2) => (v == null || !isFinite(v)) ? '–' : (v >= 0 ? '+' : '−') + '%' + tr(Math.abs(v), d);

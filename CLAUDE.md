@@ -29,6 +29,10 @@ Fatih her yeni oturumun ilk mesajında rolü söyler: "Rolün: GELİŞTİRİCİ"
   - Cron her dakika: alarm, sunucu radarı, KAP haberleri, bağlantı sağlığı, Pine senkronu.
   - Yollar (hepsi `/<ACCESS_KEY>/...`): test, status, bars, news, sync, prefs,
     tv-token, WebSocket `?direct=1` (doğrudan boru — CPU limiti için), pine-test, pine-sync.
+- `yeni/` + `yeni-src/` (v16 önizleme, 29.12, Fatih onayıyla) — YENİ PUSULA arayüzü, eskisinin yanında ayrı adres: https://dealerfaltiner2.github.io/yeni-terminal/yeni/ .
+  Kaynak `yeni-src/` (Svelte 5 + Vite), derlenmiş hali `yeni/` (elle düzenleme; `cd yeni-src && npm run build`, test `npm test`). Eski `index.html`, sunucu ve sinyal kuralları DEĞİŞMEDİ.
+  Sunucu adresini eskisiyle aynı cihazda `localStorage.tvproxy`'den okur (aynı kaynak), adres/anahtar koda yazılmaz. Okuduğu yollar: sigtoday?src=feed, sigstats, scan, bars, sor (soru hakkı sayılır).
+  Sekmeler: Pusula (WebGL sonar + kutular + karne), Sinyaller (kaydırılan kartlar, takip localStorage `yeniTakip`), Sor, Menü (eski ekranlara bağlantı). Henüz yok: sektör ısısı, emir akışı ısısı, kendi servis çalışanı, Telegram mini app girişi.
 - `pine/` — Pine v6 göstergeleri. Sunucu 5 dk'da bir değişenleri derleyip kullanıcının
   TradingView "Göstergelerim"ine kaydeder (başarıda mesaj yok, hatada Telegram).
   NABIZ testte başarısız oldu (30 hisse, 6 ayar, hepsi eksi) ve silindi. Yeni göstergeler ÖNCE worker/src/strat.js aday yarışında test edilir, sonra Pine yazılır.
