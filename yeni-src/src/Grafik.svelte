@@ -1,7 +1,7 @@
 <script>
   import { onMount } from 'svelte';
   import { S } from './store.svelte.js';
-  import { bars, LS, tr, sgn, trClock, srcName } from './api.js';
+  import { bars, LS, tr, sgn, trClock, srcName, inSession } from './api.js';
   import { ema, vwap, rsi, macd } from './ind.js';
 
   // v16.16 (29.12, Fatih: 'grafik bakabilmek için göstergeler de olsun', alt sekmede)
@@ -28,7 +28,7 @@
       const b = await bars(sym, t.k, t.n);
       if (!b.length) { if (!sessiz) msg = sym + ' için veri gelmedi.'; }
       else { B = b; son = b[b.length - 1]; }
-    } catch (e) { if (!sessiz) msg = 'Veri alınamadı: ' + e.message; }
+    } catch (e) { if (!sessiz) msg = sym + ' için veri alınamadı (' + e.message + ').'; }
     busy = false;
     if (sessiz && chart) doldur(); else kur();
   }
@@ -109,7 +109,7 @@
   });
 </script>
 
-<header class="hd"><b>Grafik</b><span class="live">{busy ? 'yükleniyor…' : son ? 'son ' + trClock(son[0] * 1000) : ''}</span></header>
+<header class="hd"><b>Grafik</b><span class="live">{#if busy}yükleniyor…{:else if inSession()}<i></i>canlı{:else}Seans kapalı{#if son && tf !== 'D'} · son mum {trClock(son[0] * 1000)}{/if}{/if}</span></header>
 <div class="gr">
   <form class="ara" onsubmit={e => { e.preventDefault(); sec(giris); }}>
     <label class="vh" for="gsym">Hisse kodu</label>

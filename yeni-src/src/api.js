@@ -44,7 +44,7 @@ export async function hello() {
   // eski Pusula'dan gelen cihazın (devId zaten kayıtlı) sunucudaki adı korunur: boş ad gönderilir
   const eski = /^[a-z0-9]{12,32}$/.test(LS.get('devId', ''));
   const name = LS.get('devName', '') || (eski ? '' : 'Yeni Pusula');
-  const j = await call('/hello?name=' + encodeURIComponent(name) + '&v=16.16&app=' + app);
+  const j = await call('/hello?name=' + encodeURIComponent(name) + '&v=16.17&app=' + app);
   return { wait: !!(j && j.wait), blocked: !!(j && j.blocked), bot: !!(j && j.bot) };
 }
 
@@ -139,7 +139,10 @@ export async function bars(sym, tf = '5', n = 80) {
   const k = sym + tf + n, c = barMemo.get(k);
   if (c && Date.now() - c.t < 60e3) return c.v;
   const j = await call('/bars?s=' + encodeURIComponent(sym) + '&tf=' + tf + '&n=' + n);
-  const v = (j && j.data && j.data[sym] && j.data[sym].bars) || [];
+  // v16.17: sunucu yanıtı 'BIST:THYAO' anahtarıyla döner (normSym); düz kodu da kabul et
+  const d = j && j.data ? (j.data['BIST:' + sym] || j.data[sym] || Object.values(j.data)[0]) : null;
+  const v = (d && d.bars) || [];
+  if (!v.length && d && d.err) throw new Error(d.err);
   barMemo.set(k, { t: Date.now(), v });
   return v;
 }

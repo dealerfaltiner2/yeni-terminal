@@ -25,8 +25,8 @@ function mkFetch(mode) {
       return J({ ok: true, list: [sig('ASELS', 'kat3', 50, 160), sig('THYAO', 'algi', 30, 310), sig('THYAO', 'algi', 20, 311), sig('KCHOL', 'firsat-A', 90, 200, 1, 2, null)] });
     }
     if (p === 'scan') { const b = JSON.parse(opt.body); return J({ data: b.symbols.tickers.map((t, i) => ({ s: t, d: [t.includes('XU') ? 10500 : 100 + i * 50 + 5, 0.8 - i * 0.3, 1000] })) }); }
-    if (p === 'bars' && u.searchParams.get('tf') === 'D') return J({ ok: true, data: { [u.searchParams.get('s')]: { bars: Array.from({ length: 10 }, (_, i) => [Math.floor((now - (9 - i) * 864e5) / 1000), 1, 1, 1, 100 + i, 1]) } } });
-    if (p === 'bars') return J({ ok: true, data: { [u.searchParams.get('s')]: { bars: Array.from({ length: 80 }, (_, i) => [now / 1000 - (80 - i) * 300, 1, 1, 1, 160 + Math.sin(i / 6), 1]) } } });
+    if (p === 'bars' && u.searchParams.get('tf') === 'D') return J({ ok: true, data: { ['BIST:' + u.searchParams.get('s')]: { bars: Array.from({ length: 10 }, (_, i) => [Math.floor((now - (9 - i) * 864e5) / 1000), 1, 1, 1, 100 + i, 1]) } } });
+    if (p === 'bars') return J({ ok: true, data: { ['BIST:' + u.searchParams.get('s')]: { bars: Array.from({ length: 80 }, (_, i) => [now / 1000 - (80 - i) * 300, 1, 1, 1, 160 + Math.sin(i / 6), 1]) } } });
     if (p === 'sigstats') return J({ ok: true, src: { algi: { n: 40, h: 8, s: 20, r0: 3.2 }, kat3: { n: 12, h: 4, s: 6, r0: 1 }, 'kap-geri': { n: 30, h: 5, s: 5, r0: 0 } } });
     if (p === 'owner-check') return J({ ok: true, claimed: true, owner: u.searchParams.get('own') === 'abcdef0123456789abcdef0123456789abcdef01' });
     if (p === 'devices') return J({ ok: true, now, list: [{ id: 'motor1', name: 'Ana sunucu', ver: '15.34', ok: 1, blocked: 0, last: now - 60e3 }, { id: 'bekleyen1', name: 'Yeni telefon', ok: 0, blocked: 0, last: now - 120e3, city: 'Istanbul', app: 1 }, { id: 'nihat1', name: 'Nihat iPhone', ok: 1, blocked: 0, last: now - 86400e3 }] });
