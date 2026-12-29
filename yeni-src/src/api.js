@@ -29,7 +29,7 @@ async function call(path, opt = {}, ms = 15000) {
     const r = await fetch(dq(base() + path), { ...opt, signal: ac.signal });
     const j = await r.json().catch(() => null);
     // sunucunun kendi açıklaması (ör. bu cihaz ana cihazdan onay bekliyor) olduğu gibi gösterilir
-    if (j && j.ok === false && (j.error || j.err) && !/sor$/.test(path.split('?')[0])) throw new Error(String(j.error || j.err));
+    if (j && (j.ok === false || !r.ok) && (j.error || j.err) && !/sor$/.test(path.split('?')[0])) throw new Error(String(j.error || j.err));
     if (!r.ok && !(j && j.err)) throw new Error('Sunucu hatası ' + r.status);
     return j;
   } catch (e) {
