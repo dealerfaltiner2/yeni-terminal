@@ -23,6 +23,8 @@
   {/if}
   {#if sahip}
     <a class="row glass" href="../?eski=1&tab=set">Ayarlar<span class="sub">Yalnız ana cihazda görünür: bağlı cihazlar ve onay, sunucu, Telegram, sinyal ayarları</span></a>
+  {:else}
+    <a class="row glass" href="../?eski=1&tab=set&ayar=1">Ana cihaz kodunu gir<span class="sub">Ana cihaz sahibi için: kodu girince Ayarlar burada açılır</span></a>
   {/if}
   <button class="row glass" type="button" onclick={() => setTab('karne')}>Karne<span class="sub">Her sinyal kaynağının işlem başı sonucu: kalanlar ve çıkanlar</span></button>
   <a class="row glass" href="../?eski=1">Eski Pusula'yı aç<span class="sub">Grafik, Alarm, İşlemlerim, Haberler, Ayarlar ve tüm eski ekranlar orada</span></a>
