@@ -326,6 +326,14 @@ async function sync(request, env) {
     opt: Object.assign({}, DEF_OPT, typeof b.opt === 'object' && b.opt ? b.opt : {}),
     at: Date.now()
   };
+  // v16.11 (29.12): Telegram bilgisi boş gelirse (ör. ayarları hiç yüklenmemiş bir pencerede açılan ana cihaz) sunucudaki
+  // Telegram ayarı SİLİNMEZ, eskisi korunur. Hiçbir bilgi taşımayan (Telegram/alarm/izleme boş) istek hiç yazılmaz.
+  const old = await kvGet(env, 'cfg', null);
+  if (old) {
+    if (!cfg.tgTok && !cfg.chat && !cfg.alarms.length && !cfg.watch.length) return json({ ok: true, alarms: (old.alarms || []).length, watch: (old.watch || []).length, telegram: !!(old.tgTok && old.chat), korundu: 1, hit: ((await kvGet(env, 'st', {})).hit) || [] });
+    if (!cfg.tgTok && old.tgTok) cfg.tgTok = old.tgTok;
+    if (!cfg.chat && old.chat) cfg.chat = old.chat;
+  }
   await kvPut(env, 'cfg', cfg);
   const st = await kvGet(env, 'st', {});
   return json({ ok: true, alarms: cfg.alarms.length, watch: cfg.watch.length, telegram: !!(cfg.tgTok && cfg.chat), hit: st.hit || [] });

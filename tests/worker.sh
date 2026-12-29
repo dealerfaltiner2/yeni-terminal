@@ -36,6 +36,9 @@ chk "motor nabzı sonrası hello: bot=true" "$(curl -s -m 10 "$B/hello?dev=eskic
 chk "emir akışı sahipsiz yazılamaz" "$(curl -s -m 10 -X POST -d '{"v":1}' "$B/flow?d=2026-10-12&m=600&n=1&dev=eskicihaz0001")" "ana cihaz"
 chk "emir akışı kaydı (sahip)" "$(curl -s -m 10 -X POST -d '{"v":1,"s":{"ZZT":[[600,1,2,0,3,10,9.9,10]]}}' "$B/flow?d=2026-10-12&m=600&n=1&dev=eskicihaz0001&own=$OWN")" '"ok": ?true'
 chk "emir akışı bozuk gün reddedilir" "$(curl -s -m 10 -X POST -d '{"v":1}' "$B/flow?d=x&m=600&dev=eskicihaz0001&own=$OWN")" 'eksik'
+chk "sunucu ayarı yazılır (Telegram dolu)" "$(curl -s -m 10 -X POST -d '{"tgTok":"12345:ABCDEFGHIJKLMNOPQRSTUVWXYZ","chat":"-100123","alarms":[{"id":"a1","s":"THYAO","l":300,"dir":"up"}],"watch":["ASELS"]}' "$B/sync?own=$OWN")" '"telegram": ?true'
+chk "boş pencereden gelen ayar sunucuyu silmez" "$(curl -s -m 10 -X POST -d '{"tgTok":"","chat":"","alarms":[],"watch":[]}' "$B/sync?own=$OWN")" '"korundu": ?1'
+chk "Telegram'sız ayar gelince Telegram korunur" "$(curl -s -m 10 -X POST -d '{"tgTok":"","chat":"","alarms":[],"watch":["THYAO"]}' "$B/sync?own=$OWN")" '"telegram": ?true'
 chk "Pusula yorumu: AI yokken anlaşılır hata" "$(curl -s -m 10 -X POST -d '{"s":"THYAO","tf":"15m","f":{"px":300,"ch":1,"idx":0.5,"rsi":55,"sup":295,"res":310}}' "$B/aiyorum?dev=eskicihaz0001")" "AI bağlantısı yok"
 chk "Pusula yorumu: onaysız cihaza kapalı" "$(curl -s -m 10 -X POST -d '{"s":"THYAO"}' "$B/aiyorum?dev=yabanci000002")" "onayını bekliyor"
 chk "hata defterine yazma" "$(curl -s -m 10 -X POST -d '{"items":[{"k":"hata","m":"test hatası","w":"x.js:1","tab":"now","v":"7.2"}]}' "$B/errlog?dev=eskicihaz0001")" '"n": ?1'

@@ -3817,6 +3817,8 @@ function tvReconnectReport(){
   window.srvSync=async function(manual){
    // v6.0: sunucu ayarlarını yalnız ana cihaz (kodu olan) değiştirir; misafir cihaz hiç göndermez
    if(!LS.get('ownTok','')){if(manual)alert(OWN_MSG);return}
+   // v16.11 (29.12): Telegram bilgisi olmayan pencere (ör. ana ekran uygulamasının açtığı ayrı depolu pencere) sunucuya kendiliğinden yazmaz
+   if(!manual&&!S.tgTok)return;
    if(!base()||SRV.busy)return;SRV.busy=true;
    const p=payload(),sig=JSON.stringify(p);
    try{
