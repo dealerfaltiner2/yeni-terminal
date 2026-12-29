@@ -14,6 +14,7 @@ function mkFetch(mode) {
     if (mode === 'fail') throw new Error('ağ yok');
     const u = new URL(url, 'https://dealerfaltiner2.github.io/yeni-terminal/yeni/'); const p = u.pathname.split('/').pop();
     const J = o => ({ ok: true, status: 200, json: async () => o });
+    if (mode === 'yuk' && p === 'sigtoday') throw new TypeError('Load failed');
     if (p === 'index.html') return { ok: true, status: 200, text: async () => fs.readFileSync(path.join(dist, 'index.html'), 'utf8') };
     if (p === 'karne.json') return { ok: true, status: 200, json: async () => JSON.parse(fs.readFileSync(path.join(dist, 'karne.json'), 'utf8')) };
     if (p === 'hello') return J({ ok: true, wait: mode === 'wait', blocked: false });
@@ -42,7 +43,7 @@ function mkFetch(mode) {
   };
   f.calls = calls; return f;
 }
-async function run(name, mode, proxy, hash = '', devId = '', own = '') {
+async function run(name, mode, proxy, hash = '', devId = '', own = '', onceki = null) {
   const errs = [];
   const dom = new JSDOM('<!DOCTYPE html><body><div id="app"></div></body>', { url: 'https://dealerfaltiner2.github.io/yeni-terminal/yeni/' + hash, runScripts: 'outside-only', pretendToBeVisual: true });
   const w = dom.window;
@@ -60,12 +61,13 @@ async function run(name, mode, proxy, hash = '', devId = '', own = '') {
   w.fetch = mkFetch(mode); w.confirm = () => { w.__onay = (w.__onay || 0) + 1; return true; };
   if (own) w.localStorage.setItem('ownTok', JSON.stringify(own));
   if (devId) w.localStorage.setItem('devId', JSON.stringify(devId));
+  if (onceki) w.localStorage.setItem('sonFeed', JSON.stringify(onceki));
   if (proxy) w.localStorage.setItem('tvproxy', JSON.stringify('wss://bist-tv.example.workers.dev/ANAHTAR'));
   try { w.eval(js); } catch (e) { errs.push('çalıştırma: ' + e.message); }
   const wait = ms => new Promise(r => setTimeout(r, ms));
   await wait(600);
   const d = w.document, txt = () => d.body.textContent;
-  const res = { name, errs };
+  const res = { name, errs }; await wait(2200); res.metin = txt();
   if (hash) { res.tasindi = JSON.parse(w.localStorage.getItem('tvproxy') || '""').startsWith('wss://') && w.localStorage.getItem('devId') === JSON.stringify('abcdefabcdef12') && !w.location.hash && !w.location.search && d.querySelectorAll('.tabbar button').length === 5; }
   else if (!proxy) { res.kurulum = !!d.querySelector('.setup'); }
   else if (mode === 'wait') { res.onay = /Onay bekleniyor/.test(txt()); res.helloAdli = w.fetch.calls.some(u => /\/hello\?.*name=Yeni/.test(u)); res.helloAdsiz = w.fetch.calls.some(u => /\/hello\?name=&/.test(u)); }
@@ -96,7 +98,7 @@ async function run(name, mode, proxy, hash = '', devId = '', own = '') {
           await arac('Çizgiler', 'Trend çizgisi'); ev(ov, 'pointerdown', 60, 150); ev(ov, 'pointermove', 160, 100); ev(ov, 'pointerup', 160, 100); await wait(100);
           const c1 = cz(); res.cizildi = c1.length === n0 + 1 && c1[c1.length - 1].k === 'trend';
           res.aracKapandi = !grup('Çizgiler').classList.contains('on') && !!d.querySelector('.smenu');
-          [...d.querySelectorAll('.smenu button')].find(b => b.textContent === 'Kapat').click(); await wait(50);
+          [...d.querySelectorAll('.smenu button')].find(b => b.textContent === 'Kapat')?.click(); await wait(50);
           // gövdeye dokun → seçilir ve taşınır
           const a0 = JSON.stringify(c1[c1.length - 1]);
           ev(ov.parentElement.querySelector('.cv'), 'pointerdown', 110, 125); await wait(30); res.secildi = !!d.querySelector('.smenu');
@@ -106,10 +108,10 @@ async function run(name, mode, proxy, hash = '', devId = '', own = '') {
           const d2 = c2[c2.length - 1]; ev(ov.parentElement.querySelector('.cv'), 'pointerdown', 190, 100); ev(w.document.body, 'pointermove', 220, 60); ev(w.document.body, 'pointerup', 220, 60); await wait(50);
           const c3 = cz(), d3 = c3[c3.length - 1]; res.uzatildi = JSON.stringify(d3.a) === JSON.stringify(d2.a) && JSON.stringify(d3.b) !== JSON.stringify(d2.b);
           // kilitle → taşınmaz; sil → gider
-          [...d.querySelectorAll('.smenu button')].find(b => b.textContent === 'Kilitle').click(); await wait(30);
+          [...d.querySelectorAll('.smenu button')].find(b => b.textContent === 'Kilitle')?.click(); await wait(30);
           const k0 = JSON.stringify(cz()[cz().length - 1]); ev(ov.parentElement.querySelector('.cv'), 'pointerdown', 140, 125); ev(w.document.body, 'pointermove', 100, 125); ev(w.document.body, 'pointerup', 100, 125); await wait(50);
           res.kilitli = JSON.stringify(cz()[cz().length - 1]) === k0 && cz()[cz().length - 1].kilit === 1;
-          [...d.querySelectorAll('.smenu button')].find(b => b.textContent === 'Sil').click(); await wait(30); res.silindi = cz().length === n0 && !d.querySelector('.smenu');
+          [...d.querySelectorAll('.smenu button')].find(b => b.textContent === 'Sil')?.click(); await wait(30); res.silindi = cz().length === n0 && !d.querySelector('.smenu');
           // diğer araçlar: hepsi çizilir, hata vermez
           w.prompt = () => 'Destek'; const tum = [['Çizgiler', 'Işın'], ['Çizgiler', 'Yatay ışın'], ['Çizgiler', 'Dikey çizgi'], ['Çizgiler', 'Paralel kanal'], ['Fibonacci', 'Fibonacci uzatma'], ['Fibonacci', 'Pitchfork'], ['Şekiller', 'Ok'], ['Pozisyon', 'Uzun pozisyon'], ['Pozisyon', 'Kısa pozisyon'], ['Not', 'Metin notu']];
           const m0 = cz().length; for (const [g, ad] of tum) { await arac(g, ad); ev(ov, 'pointerdown', 80, 300); ev(ov, 'pointermove', 180, 250); ev(ov, 'pointerup', 180, 250); await wait(30); const sm = [...d.querySelectorAll('.smenu button')].find(b => b.textContent === 'Kapat'); sm && sm.click(); }
@@ -142,7 +144,7 @@ async function run(name, mode, proxy, hash = '', devId = '', own = '') {
 (async () => {
   const kur = '#kur=' + Buffer.from(JSON.stringify({ p: 'wss://bist-tv.example.workers.dev/ANAHTAR', d: 'abcdefabcdef12', o: '', n: '' })).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const h = await run('ana ekran ayar taşıma', 'ok', false, kur), h2 = await run('ana ekran ayar taşıma (sorgu)', 'ok', false, kur.replace('#', '?'));
-  const g = await run('onay bekliyor', 'wait', true), g2 = await run('eski Pusula cihazı', 'wait', true, '', 'b3ff40b19e284e6e96e4022d'), a = await run('normal', 'ok', true), a2 = await run('ana cihaz', 'ok', true, '', '', 'SAHIPKOD'), a4 = await run('Telegram silinmiş', 'tgyok', true, '', '', 'SAHIPKOD'), b = await run('bugün boş', 'empty', true), c = await run('sunucu yok', 'fail', true), e = await run('adres yok', 'ok', false);
-  const ok = b.eskiGunN && h.tasindi && h2.tasindi && !h2.errs.length && !h.errs.length && !g.errs.length && g.onay && g.helloAdli && !g2.errs.length && g2.helloAdsiz && !g2.helloAdli && a.karneSatir >= 15 && a.karneKalir && a.karneGrup === 4 && !a.ayar && a.kodGir && a.kodKayit && a2.ayar && !a2.kodGir && !a2.errs.length && !a.errs.length && !b.errs.length && !c.errs.length && !e.errs.length && a.tabs === 5 && a.kartGrafikBtn && a.grafikSinyal && a.grafikCizildi && a.grafikTf && a.grafikGst && a.grafikGun && a.grafikHisse && a.grafikTumGst && a.cizimArac && a.cizimIpucu && a.tvLink && a.kodGrafik && a.sorKod && a.cizildi && a.aracKapandi && a.secildi && a.tasindi && a.uzatildi && a.kilitli && a.silindi && a.bosDokunma && a.tumAraclar && a.pozDogru && a.adlaArama && a.yazimOneri && a.hamHataYok && a.blips >= 3 && a.rows === 3 && a.karne === 2 && a.kartlar === 3 && a.takip === 1 && a.sorYanit && a.menuEskiLink && a.anahtarUrlde && b.fallbackNote && e.kurulum;
+  const g = await run('onay bekliyor', 'wait', true), g2 = await run('eski Pusula cihazı', 'wait', true, '', 'b3ff40b19e284e6e96e4022d'), a = await run('normal', 'ok', true), a2 = await run('ana cihaz', 'ok', true, '', '', 'SAHIPKOD'), a4 = await run('Telegram silinmiş', 'tgyok', true, '', '', 'SAHIPKOD'), y1 = await run('sinyal isteği kesildi', 'yuk', true), y2 = await run('sinyal isteği kesildi, önceki liste var', 'yuk', true, '', '', '', { at: now - 600e3, day: new Date(now + 3 * 3600e3).toISOString().slice(0, 10), today: true, list: [sig('ASELS', 'kat3', 50, 160)] }), b = await run('bugün boş', 'empty', true), c = await run('sunucu yok', 'fail', true), e = await run('adres yok', 'ok', false);
+  const ok = !/Load failed/.test(y1.metin) && /Sunucuya ulaşılamadı/.test(y1.metin) && /Tekrar dene/.test(y1.metin) && !y1.errs.length && y2.rows >= 1 && /yenilenemedi/.test(y2.metin) && !/Load failed/.test(y2.metin) && b.eskiGunN && h.tasindi && h2.tasindi && !h2.errs.length && !h.errs.length && !g.errs.length && g.onay && g.helloAdli && !g2.errs.length && g2.helloAdsiz && !g2.helloAdli && a.karneSatir >= 15 && a.karneKalir && a.karneGrup === 4 && !a.ayar && a.kodGir && a.kodKayit && a2.ayar && !a2.kodGir && !a2.errs.length && !a.errs.length && !b.errs.length && !c.errs.length && !e.errs.length && a.tabs === 5 && a.kartGrafikBtn && a.grafikSinyal && a.grafikCizildi && a.grafikTf && a.grafikGst && a.grafikGun && a.grafikHisse && a.grafikTumGst && a.cizimArac && a.cizimIpucu && a.tvLink && a.kodGrafik && a.sorKod && a.cizildi && a.aracKapandi && a.secildi && a.tasindi && a.uzatildi && a.kilitli && a.silindi && a.bosDokunma && a.tumAraclar && a.pozDogru && a.adlaArama && a.yazimOneri && a.hamHataYok && a.blips >= 3 && a.rows === 3 && a.karne === 2 && a.kartlar === 3 && a.takip === 1 && a.sorYanit && a.menuEskiLink && a.anahtarUrlde && b.fallbackNote && e.kurulum;
   console.log(ok ? 'HEPSİ GEÇTİ' : 'HATA VAR'); process.exit(ok ? 0 : 1);
 })();

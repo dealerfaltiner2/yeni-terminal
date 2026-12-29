@@ -3,12 +3,12 @@ const FS = `precision mediump float;uniform vec2 r;uniform float t;uniform float
 float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
 void main(){vec2 uv=(gl_FragCoord.xy-.5*r)/(min(r.x,r.y)*.5)*(170./160.);float d=length(uv);float a=atan(uv.y,uv.x);
 float inside=1.-smoothstep(.985,1.,d);
-float s=mod(-t*.9,6.2832);float da=mod(a-s+6.2832,6.2832);float tr=exp(-da*2.2)*inside;
+float s=mod(-t*.9,6.2832);float da=mod(a-s+6.2832,6.2832);float tr=exp(-da*1.6)*(1.-exp(-da*10.))*inside;
 float g=abs(fract(d*3.)-.5);float ring=smoothstep(.47,.5,g)*inside;
 float sp=(1.-smoothstep(0.,.008,abs(sin(a*2.))))*.3*inside;
 vec3 base=mix(vec3(.02,.075,.09),vec3(.05,.2,.22),1.-smoothstep(0.,1.05,d))*inside;
 vec3 hot=mix(vec3(1.,.55,.4),vec3(.24,.9,.7),pr);
-vec3 c=base+hot*tr*.55+vec3(.1,.35,.33)*ring*.5+vec3(.1,.3,.3)*sp;
+vec3 c=base+hot*tr*.34+vec3(.1,.35,.33)*ring*.5+vec3(.1,.3,.3)*sp;
 c+=vec3(.15,.5,.45)*(1.-smoothstep(0.,.025,abs(d-1.)))*.9;
 c+=(h(gl_FragCoord.xy+t)-.5)*.02*inside;
 gl_FragColor=vec4(c,1.);}`;

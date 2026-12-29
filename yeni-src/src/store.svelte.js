@@ -1,5 +1,5 @@
 // Uygulamanın ortak durumu (Svelte 5 runes)
-import { feed, quotes, stats, hello, firstPerSym, outcome, hasBase, inSession, LS, srcName } from './api.js';
+import { feed, quotes, stats, hello, firstPerSym, outcome, hasBase, inSession, LS, srcName, trDay } from './api.js';
 
 export const S = $state({
   ready: hasBase(),
@@ -14,6 +14,8 @@ export const S = $state({
   focus: null,       // Sinyaller'de açılacak kart anahtarı
   chart: null,       // Grafik'te açılacak sinyal { sym, px, t, src }
   takip: LS.get('yeniTakip', []),
+  qerr: '',          // fiyat hatası (sinyal listesinden ayrı)
+  feedAt: 0,         // sinyal listesinin son başarılı alındığı an
   toast: null
 });
 
@@ -64,7 +66,8 @@ export async function loadFeed() {
       }
     }
     known = new Set(list.map(key));
-    S.list = list; S.day = f.day; S.today = f.today; S.err = '';
+    S.list = list; S.day = f.day; S.today = f.today; S.err = ''; S.feedAt = Date.now();
+    try { LS.set('sonFeed', { at: S.feedAt, day: f.day, today: f.today, list: f.list.slice(0, 300) }); } catch (e) {}
   } catch (e) { S.err = e.message; }
 }
 
@@ -72,8 +75,8 @@ export async function loadQuotes() {
   try {
     const syms = ['XU100', 'XU030', ...S.list.slice(0, 40).map(x => x.sym)];
     const q = await quotes(syms);
-    if (Object.keys(q).length) { S.q = { ...S.q, ...q }; S.updated = Date.now(); }
-  } catch (e) { S.err = e.message; }
+    if (Object.keys(q).length) { S.q = { ...S.q, ...q }; S.updated = Date.now(); S.qerr = ''; }
+  } catch (e) { S.qerr = e.message; }
 }
 
 export async function loadStats() { try { S.st = await stats(); } catch (e) {} }
@@ -86,7 +89,10 @@ export async function start() {
   try { const h = await hello(); S.gate = h.blocked ? 'blocked' : h.wait ? 'wait' : ''; S.bot = h.bot; }
   catch (e) { S.gate = ''; S.err = e.message; }
   if (S.gate) return;
+  // v16.22: son başarılı liste hemen gösterilir (bugünün listesi ise), sunucu yanıtı gelince yenilenir
+  try { const c = LS.get('sonFeed', null); if (c && c.list && c.list.length && !S.list.length && c.day === trDay() && Date.now() - c.at < 12 * 3600e3) { S.list = firstPerSym(c.list); S.day = c.day; S.today = c.today; S.feedAt = c.at; } } catch (e) {}
   loadFeed().then(loadQuotes); loadStats();
+  try { document.addEventListener('visibilitychange', () => { if (!document.hidden) { loadFeed(); loadQuotes(); } }); } catch (e) {}
   const fast = () => !document.hidden && inSession();
   timers.push(setInterval(() => { if (fast()) loadQuotes(); }, 10e3));
   timers.push(setInterval(() => { if (!document.hidden && !fast()) loadQuotes(); }, 60e3));

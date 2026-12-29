@@ -514,7 +514,8 @@ export function otoPick(rs) {
 let algiDayCache = new Map();
 export const FEED_SRCS = ['algi', 'yildiz', 'firsat-A', 'derinlik', 'mikro', 'kat3', 'kt1', 'kt5', 'aisec'];   // v15.28: kat3 = EMA Katman tek kart; eski 'katman' akışta gösterilmez (karneye yazılır)
 const feedCache = new Map();
-export function feedMeta(m) { const o = {}; for (const k of ['tg', 'star', 'fc', 'sc', 'gst', 'anda', 'o5', 'sis', 'pu']) if (m && m[k] != null) o[k] = m[k]; return o; }
+const FEED_META = ['tg', 'star', 'fc', 'sc', 'gst', 'anda', 'o5', 'sis', 'pu'];
+export function feedMeta(m) { const o = {}; for (const k of FEED_META) if (m && m[k] != null) o[k] = m[k]; return o; }
 export async function sigToday(env, src, day) {
   if (!env.BT) return { ok: false, error: 'D1 yok' };
   // v14.11 (24.10, Fatih: 'dünkü sinyaller nerede'): src=algi&d=YYYY-MM-DD → o günün Algı ateşlemeleri (sig_d indeksi, son 60 gün, 5 dk önbellek)
@@ -548,9 +549,13 @@ export async function sigToday(env, src, day) {
     if (c && Date.now() - c.at < (d ? 5 * 60e3 : 20e3)) return c.v;
     await sigEnsure(env);
     const IN = "('" + FEED_SRCS.join("','") + "')";
-    const rs = d ? (await env.BT.prepare("SELECT t, src, sym, dir, px, meta, done, o31, rc, og FROM sig INDEXED BY sig_d WHERE d = ? AND src IN " + IN + " ORDER BY t DESC LIMIT 500").bind(d).all()).results || []
-      : (await env.BT.prepare("SELECT t, src, sym, dir, px, meta, done, o31, rc, og FROM sig INDEXED BY sig_t WHERE t >= ? AND src IN " + IN + " ORDER BY t DESC LIMIT 500").bind(Date.parse(today + 'T00:00:00Z') - TRMS).all()).results || [];
-    const v = { ok: true, at: Date.now(), d, list: rs.map(r => { let m = {}; try { m = r.meta ? JSON.parse(r.meta) : {}; } catch (e) {} return { t: r.t, src: r.src, sym: r.sym, dir: r.dir, px: r.px, done: r.done, o31: r.o31, rc: r.rc, og: r.og, m: feedMeta(m) }; }) };
+    // v16.22 (29.12): ücretsiz planda istek başına 10 ms işlemci. Gün içinde sinyal sayısı artınca her satırın meta'sını JS'te çözmek
+    // sınırı aşıyor, Cloudflare isteği CORS'suz keserek telefonda 'Load failed' gösteriyordu. Gereken alanlar artık SQL'de (json_object) seçilir.
+    const MK = FEED_META.map(k => "'" + k + "', json(meta -> '$." + k + "')").join(', ');
+    const COLS = "t, src, sym, dir, px, done, o31, rc, og, CASE WHEN json_valid(meta) THEN json_object(" + MK + ") ELSE '{}' END mm";
+    const rs = d ? (await env.BT.prepare("SELECT " + COLS + " FROM sig INDEXED BY sig_d WHERE d = ? AND src IN " + IN + " ORDER BY t DESC LIMIT 500").bind(d).all()).results || []
+      : (await env.BT.prepare("SELECT " + COLS + " FROM sig INDEXED BY sig_t WHERE t >= ? AND src IN " + IN + " ORDER BY t DESC LIMIT 500").bind(Date.parse(today + 'T00:00:00Z') - TRMS).all()).results || [];
+    const v = { ok: true, at: Date.now(), d, list: rs.map(r => { let m = {}; try { m = r.mm ? JSON.parse(r.mm) : {}; } catch (e) {} return { t: r.t, src: r.src, sym: r.sym, dir: r.dir, px: r.px, done: r.done, o31: r.o31, rc: r.rc, og: r.og, m: feedMeta(m) }; }) };
     if (feedCache.size > 12) feedCache.clear();
     feedCache.set(ck, { at: Date.now(), v });
     return v;

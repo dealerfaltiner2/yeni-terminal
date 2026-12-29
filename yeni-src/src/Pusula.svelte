@@ -1,6 +1,6 @@
 <script>
   import { onMount } from 'svelte';
-  import { S, live, openSignal, openChart } from './store.svelte.js';
+  import { S, live, openSignal, openChart, loadFeed } from './store.svelte.js';
   import { sonar, SWEEP } from './sonar.js';
   import { karne, srcName, sgn, tr, trClock, trDay } from './api.js';
   import { setTab } from './store.svelte.js';
@@ -94,7 +94,7 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" /></svg>{voice}
   </button></div>
 
-  {#if S.err}<p class="warn">{S.err}</p>{/if}
+  {#if S.err}<p class="warn">{S.list.length ? 'Sinyaller şu an yenilenemedi, ' + trClock(S.feedAt) + ' itibarıyla gösteriliyor.' : 'Sinyaller şu an alınamadı (' + S.err + ').'} <button class="yenile" type="button" onclick={() => loadFeed()}>Tekrar dene</button></p>{/if}
   {#if !S.today && S.list.length}<p class="note">Bugün henüz sinyal yok; {dayLab} sinyalleri gösteriliyor.</p>{/if}
 
   {#if S.list.length}
@@ -129,7 +129,7 @@
           </div>
         {/each}
         {#if rows.length > 6}<button class="more" type="button" onclick={() => openSignal(rows[6].x)}>Tümü ({rows.length})</button>{/if}
-      {:else}<p class="sub">{S.err ? 'Sinyaller alınamadı.' : 'Henüz sinyal yok.'}</p>{/if}
+      {:else}<p class="sub">{S.err ? 'Sinyaller alınamadı, birazdan kendiliğinden yeniden denenecek.' : 'Henüz sinyal yok.'}</p>{/if}
     </div>
 
     <div class="w wide glass">

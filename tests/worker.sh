@@ -29,6 +29,22 @@ chk "KAP listesi onaysız cihaza kapalı" "$(curl -s -m 10 "$B/kap?f=onemli&dev=
 chk "kâğıt bot sonuçları (onaylı cihaz)" "$(curl -s -m 10 "$B/paper?dev=eskicihaz0001")" '"tot"'
 chk "kâğıt bot ayarı sahipsiz değişmez" "$(curl -s -m 10 -X POST -d '{"amt":5000}' "$B/paper-set?dev=eskicihaz0001")" "ana cihaz"
 chk "kâğıt bot ayarı kaydedilir (sahip)" "$(curl -s -m 10 -X POST -d '{"amt":5000,"max":3}' "$B/paper-set?dev=eskicihaz0001&own=$OWN")" '"amt": ?5000'
+curl -s -m 10 "$B/sigtoday?src=feed&dev=eskicihaz0001" >/dev/null
+DUN=$(TZ=Europe/Istanbul date -d 'yesterday' +%F); T0=$(( $(date -d "$DUN 10:00" +%s) * 1000 ))
+python3 - "$DUN" "$T0" > ins.sql <<'PY'
+import sys, json
+d, t0 = sys.argv[1], int(sys.argv[2])
+rows = []
+for i in range(300):
+    meta = json.dumps({"tg": 1 if i % 2 else 0, "star": i % 3, "anda": {"a": i, "b": [1, 2]}, "uzun": "x" * 200}) if i % 50 else '{"tg":1,"kesik'
+    rows.append("('%s',%d,'algi','S%03d','AL',%s,'%s',1,1)" % (d, t0 + i * 60000, i, 10 + i / 100, meta.replace("'", "''")))
+print("INSERT INTO sig (d,t,src,sym,dir,px,meta,done,o31) VALUES " + ",".join(rows) + ";")
+PY
+npx -y wrangler@3 d1 execute bist_bt --local --file ins.sql >/dev/null 2>&1
+FD=$(curl -s -m 15 "$B/sigtoday?src=feed&d=$DUN&dev=eskicihaz0001")
+chk "geçmiş gün akışı 300 sinyalin hepsini verir" "$(echo "$FD" | python3 -c "import json,sys;print(len(json.load(sys.stdin)['list']))")" "^300$"
+chk "akışta gereken alanlar SQL'den gelir (tg, iç içe nesne)" "$(echo "$FD" | python3 -c "import json,sys;l=json.load(sys.stdin)['list'];x=[r for r in l if r['sym']=='S001'][0]['m'];print(x.get('tg'), x.get('anda',{}).get('b'), 'uzun' in x)")" "^1 \[1, 2\] False$"
+chk "bozuk meta akışı bozmaz" "$(echo "$FD" | python3 -c "import json,sys;l=json.load(sys.stdin)['list'];print([r for r in l if r['sym']=='S050'][0]['m'])")" "^\{\}$"
 chk "hisse karnesi (röntgen)" "$(curl -s -m 10 "$B/sigsym?s=THYAO&dev=eskicihaz0001")" '"sym": ?"THYAO"'
 chk "KAP listesi (indeksli sorgu, hisse filtresi) çalışır" "$(curl -s -m 10 "$B/kap?f=hepsi&s=ASELS,THYAO&dev=eskicihaz0001")" '"ok": ?true'
 chk "motor kapalıyken hello: bot=false" "$(curl -s -m 10 "$B/hello?dev=eskicihaz0001")" '"bot": ?false'

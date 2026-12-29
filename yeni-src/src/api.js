@@ -34,7 +34,9 @@ async function call(path, opt = {}, ms = 15000) {
     if (!r.ok && !(j && j.err)) throw new Error('Sunucu hatası ' + r.status);
     return j;
   } catch (e) {
-    throw new Error(e && e.name === 'AbortError' ? 'Zaman aşımı' : (e && e.message) || 'Sunucuya ulaşılamadı');
+    // v16.22: tarayıcının İngilizce ağ hataları ('Load failed', 'Failed to fetch') sade Türkçe gösterilir
+    const m = e && e.message || '';
+    throw new Error(e && e.name === 'AbortError' ? 'Sunucu geç yanıt verdi' : (!m || e instanceof TypeError || /load failed|failed to fetch|networkerror|network connection|internet/i.test(m)) ? 'Sunucuya ulaşılamadı' : m);
   } finally { clearTimeout(to); }
 }
 
@@ -44,7 +46,7 @@ export async function hello() {
   // eski Pusula'dan gelen cihazın (devId zaten kayıtlı) sunucudaki adı korunur: boş ad gönderilir
   const eski = /^[a-z0-9]{12,32}$/.test(LS.get('devId', ''));
   const name = LS.get('devName', '') || (eski ? '' : 'Yeni Pusula');
-  const j = await call('/hello?name=' + encodeURIComponent(name) + '&v=16.21&app=' + app);
+  const j = await call('/hello?name=' + encodeURIComponent(name) + '&v=16.22&app=' + app);
   return { wait: !!(j && j.wait), blocked: !!(j && j.blocked), bot: !!(j && j.bot) };
 }
 
@@ -117,12 +119,14 @@ export function inSession(t = Date.now()) {
 // Bugünün sinyal akışı; bugün boşsa son 7 günden sinyal olan en yakın gün
 export async function feed() {
   const today = trDay();
-  const j = await call('/sigtoday?src=feed');
+  // v16.22: ağ ya da sunucu bir anlık hata verirse bir kez daha dene
+  const tekrar = async p => { try { return await call(p); } catch (e) { await new Promise(r => setTimeout(r, 1500)); return call(p); } };
+  const j = await tekrar('/sigtoday?src=feed');
   if (j && j.ok && j.list && j.list.length) return { day: today, today: true, list: j.list };
   for (let k = 1; k <= 7; k++) {
     const d = trDay(Date.now() - k * 86400e3), wd = new Date(d + 'T12:00:00Z').getUTCDay();
     if (wd === 0 || wd === 6) continue;
-    const x = await call('/sigtoday?src=feed&d=' + d);
+    const x = await tekrar('/sigtoday?src=feed&d=' + d);
     if (x && x.ok && x.list && x.list.length) return { day: d, today: false, list: x.list };
   }
   return { day: today, today: true, list: [] };
