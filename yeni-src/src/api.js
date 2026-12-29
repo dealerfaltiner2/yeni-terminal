@@ -46,7 +46,7 @@ export async function hello() {
   // eski Pusula'dan gelen cihazın (devId zaten kayıtlı) sunucudaki adı korunur: boş ad gönderilir
   const eski = /^[a-z0-9]{12,32}$/.test(LS.get('devId', ''));
   const name = LS.get('devName', '') || (eski ? '' : 'Yeni Pusula');
-  const j = await call('/hello?name=' + encodeURIComponent(name) + '&v=16.22&app=' + app);
+  const j = await call('/hello?name=' + encodeURIComponent(name) + '&v=16.23&app=' + app);
   return { wait: !!(j && j.wait), blocked: !!(j && j.blocked), bot: !!(j && j.bot) };
 }
 
@@ -117,6 +117,13 @@ export function inSession(t = Date.now()) {
 }
 
 // Bugünün sinyal akışı; bugün boşsa son 7 günden sinyal olan en yakın gün
+// v16.23: belirli bir günün sinyalleri (tarih seçici)
+export async function feedGun(d) {
+  const today = trDay();
+  if (!d || d === today) { const j = await call('/sigtoday?src=feed'); return { day: today, today: true, secili: true, list: (j && j.list) || [] }; }
+  const x = await call('/sigtoday?src=feed&d=' + d);
+  return { day: d, today: false, secili: true, list: (x && x.list) || [] };
+}
 export async function feed() {
   const today = trDay();
   // v16.22: ağ ya da sunucu bir anlık hata verirse bir kez daha dene

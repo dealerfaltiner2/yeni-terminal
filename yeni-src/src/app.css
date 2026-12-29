@@ -12,6 +12,10 @@ p{margin:0}
 .sub{font-size:13px;color:var(--mut)}
 .note{font-size:13px;color:var(--mut);padding:4px 14px}
 .warn{font-size:13px;color:#ffd27a;padding:4px 14px}
+.gunler{margin-top:-2px}
+.tarih{position:relative;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.16);font-size:14px;overflow:hidden;white-space:nowrap}
+.tarih.on{background:#e8f6f4;color:#04161a;border-color:#e8f6f4}
+.tarih input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .yenile{background:none;border:1px solid rgba(255,210,122,.5);color:#ffd27a;border-radius:999px;min-height:32px;padding:0 10px;margin-left:6px;font-size:13px}
 .app{height:100%;display:flex;flex-direction:column;position:relative;max-width:560px;margin:0 auto;padding-top:env(safe-area-inset-top,0px)}
 .scr{flex:1;display:flex;flex-direction:column;min-height:0}

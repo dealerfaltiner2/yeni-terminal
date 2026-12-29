@@ -1,5 +1,5 @@
 // Uygulamanın ortak durumu (Svelte 5 runes)
-import { feed, quotes, stats, hello, firstPerSym, outcome, hasBase, inSession, LS, srcName, trDay } from './api.js';
+import { feed, feedGun, quotes, stats, hello, firstPerSym, outcome, hasBase, inSession, LS, srcName, trDay } from './api.js';
 
 export const S = $state({
   ready: hasBase(),
@@ -16,6 +16,8 @@ export const S = $state({
   takip: LS.get('yeniTakip', []),
   qerr: '',          // fiyat hatası (sinyal listesinden ayrı)
   feedAt: 0,         // sinyal listesinin son başarılı alındığı an
+  gun: '',           // Sinyaller'de seçili gün ('' = bugün ya da son işlem günü)
+  gunYuk: false,
   toast: null
 });
 
@@ -54,10 +56,12 @@ export function toast(msg, sub = '', act = null) {
 let known = null;
 export async function loadFeed() {
   try {
-    const f = await feed();
+    const istek = S.gun; S.gunYuk = !!istek;
+    const f = istek ? await feedGun(istek) : await feed();
+    if (istek !== S.gun) return;   // bu arada başka gün seçildi
     const list = firstPerSym(f.list);
     // yeni sinyal geldiyse üstten uyarı
-    if (known && f.today) {
+    if (known && f.today && !istek) {
       const fresh = list.filter(x => !known.has(key(x)));
       if (fresh.length) {
         const x = fresh[0];
@@ -67,9 +71,11 @@ export async function loadFeed() {
     }
     known = new Set(list.map(key));
     S.list = list; S.day = f.day; S.today = f.today; S.err = ''; S.feedAt = Date.now();
-    try { LS.set('sonFeed', { at: S.feedAt, day: f.day, today: f.today, list: f.list.slice(0, 300) }); } catch (e) {}
+    if (!istek) try { LS.set('sonFeed', { at: S.feedAt, day: f.day, today: f.today, list: f.list.slice(0, 300) }); } catch (e) {}
   } catch (e) { S.err = e.message; }
+  S.gunYuk = false;
 }
+export function gunSec(d) { S.gun = d; S.list = []; S.err = ''; loadFeed().then(loadQuotes); }
 
 export async function loadQuotes() {
   try {
@@ -96,7 +102,7 @@ export async function start() {
   const fast = () => !document.hidden && inSession();
   timers.push(setInterval(() => { if (fast()) loadQuotes(); }, 10e3));
   timers.push(setInterval(() => { if (!document.hidden && !fast()) loadQuotes(); }, 60e3));
-  timers.push(setInterval(() => { if (!document.hidden) loadFeed(); }, 30e3));
+  timers.push(setInterval(() => { if (!document.hidden && !S.gun) loadFeed(); }, 30e3));   // geçmiş gün seçiliyken sunucu yorulmasın
   timers.push(setInterval(() => { if (!document.hidden) loadStats(); }, 10 * 60e3));
   document.addEventListener('visibilitychange', onVis);
 }
