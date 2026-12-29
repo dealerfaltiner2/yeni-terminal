@@ -54,6 +54,9 @@ async function run(name, mode, proxy, hash = '', devId = '', own = '') {
     return new Proxy(t, { get: (o, k) => k in o ? o[k] : () => undefined, set: (o, k, v) => { o[k] = v; return true; } }); };
   w.HTMLCanvasElement.prototype.getContext = function () { return this.__c || (this.__c = ctx2d()); };
   try { w.eval(LWC); } catch (e) { errs.push('grafik kitaplığı: ' + e.message); }
+  Object.defineProperty(w.HTMLElement.prototype, 'clientWidth', { configurable: true, get() { return 360; } });
+  Object.defineProperty(w.HTMLElement.prototype, 'clientHeight', { configurable: true, get() { return 480; } });
+  w.HTMLElement.prototype.getBoundingClientRect = function () { return { left: 0, top: 0, x: 0, y: 0, width: 360, height: 480, right: 360, bottom: 480 }; };
   w.fetch = mkFetch(mode); w.confirm = () => { w.__onay = (w.__onay || 0) + 1; return true; };
   if (own) w.localStorage.setItem('ownTok', JSON.stringify(own));
   if (devId) w.localStorage.setItem('devId', JSON.stringify(devId));
@@ -82,8 +85,30 @@ async function run(name, mode, proxy, hash = '', devId = '', own = '') {
         btn(/^15 dk$/).click(); await wait(500); res.grafikTf = w.fetch.calls.some(u => new RegExp('/bars\\?s=' + cs + '&tf=15&n=400').test(u));
         btn(/^Göstergeler/).click(); await wait(100); for (const ad of ['RSI', 'MACD', 'Stokastik RSI', 'ATR', 'OBV', 'Bollinger', 'Supertrend', 'Ichimoku', 'EMA şeridi', 'Pivot seviyeleri', 'Hacim profili', 'EMA 200']) { const b = [...d.querySelectorAll('.panel button')].find(x => x.textContent.trim() === ad); if (b) { b.click(); await wait(60); } else res.eksikGst = ad; } await wait(300);
         res.grafikTumGst = !/Grafik açılamadı/.test(txt()) && !res.eksikGst; btn(/^Tamam$/).click(); await wait(100);
-        res.cizimArac = ['Trend', 'Yatay', 'Kutu', 'Fibonacci', 'Ölç'].every(a => btn(new RegExp('^' + a + '$'))); btn(/^Trend$/).click(); await wait(100); res.cizimIpucu = /Çizmek için sürükle/.test(txt()); btn(/^Trend$/).click();
+        res.cizimArac = ['Trend', 'Yatay', 'Kutu', 'Fibonacci', 'Ölç'].every(a => btn(new RegExp('^' + a + '$'))); btn(/^Trend$/).click(); await wait(100); res.cizimIpucu = /Çizmek için başlangıçtan bitişe sürükle/.test(txt()); btn(/^Trend$/).click();
         res.tvLink = !!d.querySelector('a.tvb[href*="tradingview.com/chart/?symbol=BIST%3A"]');
+        { const ev = (el, t, x, y) => { const e = new w.MouseEvent(t, { bubbles: true, cancelable: true, clientX: x, clientY: y }); Object.defineProperty(e, 'pointerId', { value: 1 }); el.dispatchEvent(e); };
+          const ov = d.querySelector('.ov'), cz = () => (JSON.parse(w.localStorage.getItem('grafikCiz') || '{}')[d.querySelector('.bas b').textContent] || []);
+          const n0 = cz().length;
+          btn(/^Trend$/).click(); await wait(50); ev(ov, 'pointerdown', 60, 150); ev(ov, 'pointermove', 160, 100); ev(ov, 'pointerup', 160, 100); await wait(100);
+          const c1 = cz(); res.cizildi = c1.length === n0 + 1 && c1[c1.length - 1].k === 'trend';
+          res.aracKapandi = !btn(/^Trend$/).classList.contains('on') && !!d.querySelector('.smenu');
+          [...d.querySelectorAll('.smenu button')].find(b => b.textContent === 'Kapat').click(); await wait(50);
+          // gövdeye dokun → seçilir ve taşınır
+          const a0 = JSON.stringify(c1[c1.length - 1]);
+          ev(ov.parentElement.querySelector('.cv'), 'pointerdown', 110, 125); await wait(30); res.secildi = !!d.querySelector('.smenu');
+          ev(w.document.body, 'pointermove', 140, 125); ev(w.document.body, 'pointerup', 140, 125); await wait(50);
+          const c2 = cz(); res.tasindi = JSON.stringify(c2[c2.length - 1]) !== a0 && c2.length === c1.length;
+          // uçtan uzat
+          const d2 = c2[c2.length - 1]; ev(ov.parentElement.querySelector('.cv'), 'pointerdown', 190, 100); ev(w.document.body, 'pointermove', 220, 60); ev(w.document.body, 'pointerup', 220, 60); await wait(50);
+          const c3 = cz(), d3 = c3[c3.length - 1]; res.uzatildi = JSON.stringify(d3.a) === JSON.stringify(d2.a) && JSON.stringify(d3.b) !== JSON.stringify(d2.b);
+          // kilitle → taşınmaz; sil → gider
+          [...d.querySelectorAll('.smenu button')].find(b => b.textContent === 'Kilitle').click(); await wait(30);
+          const k0 = JSON.stringify(cz()[cz().length - 1]); ev(ov.parentElement.querySelector('.cv'), 'pointerdown', 140, 125); ev(w.document.body, 'pointermove', 100, 125); ev(w.document.body, 'pointerup', 100, 125); await wait(50);
+          res.kilitli = JSON.stringify(cz()[cz().length - 1]) === k0 && cz()[cz().length - 1].kilit === 1;
+          [...d.querySelectorAll('.smenu button')].find(b => b.textContent === 'Sil').click(); await wait(30); res.silindi = cz().length === n0 && !d.querySelector('.smenu');
+          // boşa dokununca seçim kalkar
+          ev(ov.parentElement.querySelector('.cv'), 'pointerdown', 20, 400); res.bosDokunma = !d.querySelector('.smenu'); }
         res.grafikGst = (JSON.parse(w.localStorage.getItem('grafikGst') || '{}').rsi === 1) && !/Grafik açılamadı/.test(txt());
         res.grafikPane = d.querySelectorAll('.cv table tr').length;
         btn(/^Günlük$/).click(); await wait(500); res.grafikGun = w.fetch.calls.some(u => new RegExp('/bars\\?s=' + cs + '&tf=D&n=400').test(u)) && !/Grafik açılamadı/.test(txt());
@@ -109,6 +134,6 @@ async function run(name, mode, proxy, hash = '', devId = '', own = '') {
   const kur = '#kur=' + Buffer.from(JSON.stringify({ p: 'wss://bist-tv.example.workers.dev/ANAHTAR', d: 'abcdefabcdef12', o: '', n: '' })).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const h = await run('ana ekran ayar taşıma', 'ok', false, kur), h2 = await run('ana ekran ayar taşıma (sorgu)', 'ok', false, kur.replace('#', '?'));
   const g = await run('onay bekliyor', 'wait', true), g2 = await run('eski Pusula cihazı', 'wait', true, '', 'b3ff40b19e284e6e96e4022d'), a = await run('normal', 'ok', true), a2 = await run('ana cihaz', 'ok', true, '', '', 'SAHIPKOD'), a4 = await run('Telegram silinmiş', 'tgyok', true, '', '', 'SAHIPKOD'), b = await run('bugün boş', 'empty', true), c = await run('sunucu yok', 'fail', true), e = await run('adres yok', 'ok', false);
-  const ok = h.tasindi && h2.tasindi && !h2.errs.length && !h.errs.length && !g.errs.length && g.onay && g.helloAdli && !g2.errs.length && g2.helloAdsiz && !g2.helloAdli && a.karneSatir >= 15 && a.karneKalir && a.karneGrup === 4 && !a.ayar && a.kodGir && a.kodKayit && a2.ayar && !a2.kodGir && !a2.errs.length && !a.errs.length && !b.errs.length && !c.errs.length && !e.errs.length && a.tabs === 5 && a.kartGrafikBtn && a.grafikSinyal && a.grafikCizildi && a.grafikTf && a.grafikGst && a.grafikGun && a.grafikHisse && a.grafikTumGst && a.cizimArac && a.cizimIpucu && a.tvLink && a.adlaArama && a.yazimOneri && a.hamHataYok && a.blips >= 3 && a.rows === 3 && a.karne === 2 && a.kartlar === 3 && a.takip === 1 && a.sorYanit && a.menuEskiLink && a.anahtarUrlde && b.fallbackNote && e.kurulum;
+  const ok = h.tasindi && h2.tasindi && !h2.errs.length && !h.errs.length && !g.errs.length && g.onay && g.helloAdli && !g2.errs.length && g2.helloAdsiz && !g2.helloAdli && a.karneSatir >= 15 && a.karneKalir && a.karneGrup === 4 && !a.ayar && a.kodGir && a.kodKayit && a2.ayar && !a2.kodGir && !a2.errs.length && !a.errs.length && !b.errs.length && !c.errs.length && !e.errs.length && a.tabs === 5 && a.kartGrafikBtn && a.grafikSinyal && a.grafikCizildi && a.grafikTf && a.grafikGst && a.grafikGun && a.grafikHisse && a.grafikTumGst && a.cizimArac && a.cizimIpucu && a.tvLink && a.cizildi && a.aracKapandi && a.secildi && a.tasindi && a.uzatildi && a.kilitli && a.silindi && a.bosDokunma && a.adlaArama && a.yazimOneri && a.hamHataYok && a.blips >= 3 && a.rows === 3 && a.karne === 2 && a.kartlar === 3 && a.takip === 1 && a.sorYanit && a.menuEskiLink && a.anahtarUrlde && b.fallbackNote && e.kurulum;
   console.log(ok ? 'HEPSİ GEÇTİ' : 'HATA VAR'); process.exit(ok ? 0 : 1);
 })();

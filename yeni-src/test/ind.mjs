@@ -1,4 +1,5 @@
 // Gösterge hesapları: bilinen değerlerle denetim
+import { isabet, dogruMesafe } from '../src/cizim.js';
 import { ema, vwap, rsi, macd, sma, boll, stochRsi, atr, supertrend, ichimoku, obv, pivot, vprofile } from '../src/ind.js';
 let bad = 0; const ok = (ad, c) => { console.log((c ? '✓ ' : '✗ ') + ad); if (!c) bad++; };
 const near = (a, b, e = 1e-6) => Math.abs(a - b) < e;
@@ -26,4 +27,12 @@ const ic = ichimoku(ub); ok('Ichimoku bulut 26 mum ileride', ic.A.length === 86 
 ok('OBV yükselişte artar', obv(ub)[59] === 5900);
 const pb = [[day + 25200, 10, 12, 8, 11, 1], [day + 86400 + 25200, 11, 13, 10, 12, 1]]; const pv = pivot(pb); ok('Pivot önceki günden', Math.abs(pv.P - 31 / 3) < 1e-9 && Math.abs(pv.R1 - (2 * 31 / 3 - 8)) < 1e-9);
 const vp = vprofile([[0, 1, 11, 10, 10.5, 1000], [60, 1, 15, 14, 14.5, 10]], 10); ok('Hacim profili POC en çok işlem gören fiyatta', vp.pocPx < 11.5 && vp.val <= vp.pocPx && vp.vah >= vp.pocPx);
+ok('Doğruya uzaklık', Math.abs(dogruMesafe(5, 5, 0, 0, 10, 0) - 5) < 1e-9 && Math.abs(dogruMesafe(15, 0, 0, 0, 10, 0) - 5) < 1e-9);
+const tr0 = { k: 'trend', ax: 100, ay: 200, bx: 200, by: 100, pw: 300 };
+ok('Trend: uçtan tutulur', isabet(tr0, 205, 104) === 'b' && isabet(tr0, 96, 198) === 'a');
+ok('Trend: gövdeden tutulur, uzakta tutulmaz', isabet(tr0, 150, 152) === 'govde' && isabet(tr0, 150, 80) === null);
+ok('Yatay çizgi', isabet({ k: 'hline', ax: 0, ay: 120, pw: 300 }, 250, 130) === 'a' && isabet({ k: 'hline', ax: 0, ay: 120, pw: 300 }, 250, 160) === null);
+const fb0 = { k: 'fib', ax: 50, ay: 100, bx: 150, by: 300, pw: 300 };
+ok('Fibonacci: bant içi ve sağa uzanan seviye', isabet(fb0, 100, 200) === 'govde' && isabet(fb0, 280, 300 + (100 - 300) * 0.618) === 'govde' && isabet(fb0, 20, 200) === null);
+ok('Kutu', isabet({ k: 'rect', ax: 10, ay: 10, bx: 100, by: 80, pw: 300 }, 50, 50) === 'govde');
 if (bad) { console.log('HATA: ' + bad); process.exit(1); } else console.log('GÖSTERGELER GEÇTİ');

@@ -44,7 +44,7 @@ export async function hello() {
   // eski Pusula'dan gelen cihazın (devId zaten kayıtlı) sunucudaki adı korunur: boş ad gönderilir
   const eski = /^[a-z0-9]{12,32}$/.test(LS.get('devId', ''));
   const name = LS.get('devName', '') || (eski ? '' : 'Yeni Pusula');
-  const j = await call('/hello?name=' + encodeURIComponent(name) + '&v=16.18&app=' + app);
+  const j = await call('/hello?name=' + encodeURIComponent(name) + '&v=16.19&app=' + app);
   return { wait: !!(j && j.wait), blocked: !!(j && j.blocked), bot: !!(j && j.bot) };
 }
 

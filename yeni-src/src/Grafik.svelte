@@ -3,6 +3,7 @@
   import { S } from './store.svelte.js';
   import { bars, LS, tr, sgn, trClock, srcName, inSession, hisseListe, hisseAra } from './api.js';
   import { ema, vwap, rsi, macd, boll, stochRsi, atr, supertrend, ichimoku, obv, pivot, vprofile } from './ind.js';
+  import { isabet, TUT } from './cizim.js';
 
   // v16.16–16.18 (29.12, Fatih: göstergeli grafik, alt sekmede; 'daha detaylı yap, çizim araçları da olsun')
   const TFS = [{ k: '1', ad: '1 dk' }, { k: '5', ad: '5 dk' }, { k: '15', ad: '15 dk' }, { k: '60', ad: '1 saat' }, { k: 'D', ad: 'Günlük' }];
@@ -28,7 +29,7 @@
   let B = $state([]), msg = $state(''), busy = $state(false), son = $state(null), oner = $state([]);
   let panel = $state(false), tam = $state(false), arac = $state(''), leg = $state(null), olcY = $state('');
   let cizim = $state(LS.get('grafikCiz', {}));
-  let liste = $state([]), odak = $state(false);
+  let liste = $state([]), odak = $state(false), secili = $state(-1);
   const benim = $derived(cizim[sym] || []);
   let el, cvs, L = null, chart = null, ser = {}, times = [], dt = 300, ichiV = null;
 
@@ -221,10 +222,19 @@
     }
     // çizimler
     c.font = '11px Inter,sans-serif'; c.lineWidth = 1.5;
-    for (const d of [...benim, ...(gecici ? [gecici] : [])]) cizBir(c, d, pw);
+    benim.forEach((d, i) => cizBir(c, d, pw, i === secili));
+    if (gecici) cizBir(c, gecici, pw, false);
     c.restore();
   }
-  function cizBir(c, d, pw) {
+  function ekran(d, pw) { return { k: d.k, ax: X(d.a[0]), ay: Y(d.a[1]), bx: d.b ? X(d.b[0]) : null, by: d.b ? Y(d.b[1]) : null, pw }; }
+  function cizBir(c, d, pw, sec) {
+    cizSekil(c, d, pw);
+    if (!sec) return;
+    const e = ekran(d, pw), pts = d.k === 'hline' ? [[Math.min(pw - 30, 40), e.ay]] : [[e.ax, e.ay], [e.bx, e.by]];
+    for (const [x, y] of pts) { if (x == null || y == null) continue; c.beginPath(); c.arc(x, y, 9, 0, 7); c.fillStyle = d.kilit ? '#a6d6cf' : '#04161a'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = d.kilit ? '#a6d6cf' : '#e8f6f4'; c.stroke(); }
+    c.lineWidth = 1.5;
+  }
+  function cizSekil(c, d, pw) {
     const ax = X(d.a[0]), ay = Y(d.a[1]); if (ax == null || ay == null) return;
     const bx = d.b ? X(d.b[0]) : null, by = d.b ? Y(d.b[1]) : null;
     if (d.k === 'hline') { c.strokeStyle = '#ffd27a'; c.beginPath(); c.moveTo(0, ay); c.lineTo(pw, ay); c.stroke(); c.fillStyle = '#ffd27a'; c.fillText(tr(d.a[1]), 6, ay - 4); return; }
@@ -245,27 +255,69 @@
   }
   function kaydet(l) { const n = { ...cizim }; if (l.length) n[sym] = l.slice(-60); else delete n[sym]; cizim = n; LS.set('grafikCiz', n); }
 
-  let basla = null, akis = 0;
+  // ---- dokunma: araçla çiz (tek kullanımlık), dokununca seç, tutamaçtan uzat, gövdeden taşı ----
+  let basla = null, akis = 0, tut = null;
+  const dl = p => [t2l(p[0]), p[1]];
   function pdown(e) {
     if (!arac || !chart || !ser.mum) return; e.preventDefault();
     const p = nokta(e); if (!p) return;
     try { cvs.setPointerCapture(e.pointerId); } catch (x) {}
-    if (arac === 'hline') { kaydet([...benim, { k: 'hline', a: p }]); ciz(); return; }
+    if (arac === 'hline') { kaydet([...benim, { k: 'hline', a: p }]); secili = benim.length - 1; arac = ''; ciz(); return; }
     basla = p; gecici = { k: arac, a: p, b: p }; ciz();
   }
   function pmove(e) { if (!basla) return; const p = nokta(e); if (!p) return; gecici = { ...gecici, b: p }; if (gecici.k === 'olc') olcY = sgn((p[1] / basla[1] - 1) * 100); ciz(); }
   function pup() {
     if (!basla) return;
-    const d = gecici; basla = null;
-    if (d && d.k !== 'olc' && (d.a[0] !== d.b[0] || d.a[1] !== d.b[1])) { kaydet([...benim, d]); gecici = null; }
+    const d = gecici; basla = null; arac = '';
+    if (d && d.k !== 'olc' && (Math.abs(t2l(d.a[0]) - t2l(d.b[0])) > 0.2 || d.a[1] !== d.b[1])) { kaydet([...benim, d]); secili = benim.length - 1; gecici = null; }
+    else if (d && d.k !== 'olc') gecici = null;
     ciz();
   }
-  function geriAl() { gecici = null; olcY = ''; kaydet(benim.slice(0, -1)); ciz(); }
-  function hepsiniSil() { if (!benim.length || !confirm(sym + ' için tüm çizimler silinsin mi?')) return; gecici = null; kaydet([]); ciz(); }
-  function aracSec(k) { arac = arac === k ? '' : k; gecici = null; olcY = ''; ciz(); }
+  // araç kapalıyken: çizime dokunulduysa grafiğin kaymasını engelle ve çizimi tut
+  function yakala(e) {
+    if (arac || !chart || !ser.mum || !cvs) return;
+    const r = cvs.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    let pw = r.width; try { pw = r.width - chart.priceScale('right').width(); } catch (er) {}
+    if (x > pw) return;
+    let bul = -1, yer = null;
+    const sira = benim.map((_, i) => i).sort((a, b) => (b === secili) - (a === secili));
+    for (const i of sira) { const h = isabet(ekran(benim[i], pw), x, y); if (h) { bul = i; yer = h; break; } }
+    if (gecici && gecici.k === 'olc' && bul < 0) { gecici = null; olcY = ''; }
+    if (bul < 0) { if (secili >= 0) { secili = -1; ciz(); } return; }
+    e.stopPropagation(); e.preventDefault();
+    secili = bul;
+    const p = nokta(e);
+    if (!benim[bul].kilit && p) tut = { i: bul, yer, p0: dl(p), d0: JSON.parse(JSON.stringify(benim[bul])), id: e.pointerId };
+    ciz();
+  }
+  function surukle(e) {
+    if (!tut || e.pointerId !== tut.id) return;
+    e.preventDefault(); tasi(e);
+  }
+  function tasi(e) {
+    const p = nokta(e); if (!p) return;
+    const q = dl(p), d = JSON.parse(JSON.stringify(tut.d0));
+    if (d.k === 'hline') d.a = [d.a[0], p[1]];
+    else if (tut.yer === 'a') d.a = p;
+    else if (tut.yer === 'b') d.b = p;
+    else { const ddl = q[0] - tut.p0[0], ddp = q[1] - tut.p0[1]; d.a = [l2t(t2l(d.a[0]) + ddl), d.a[1] + ddp]; d.b = [l2t(t2l(d.b[0]) + ddl), d.b[1] + ddp]; }
+    const l = [...benim]; l[tut.i] = d; cizim = { ...cizim, [sym]: l }; ciz();
+  }
+  function birak(e) { if (!tut || (e && e.pointerId != null && e.pointerId !== tut.id)) return; tut = null; kaydet(benim); ciz(); }
+  // dokunmatikte tarayıcı işaretçi olayını keserse dokunma olaylarıyla sürdür
+  function engelle(e) {
+    if (!tut) return; e.stopPropagation(); if (e.cancelable) e.preventDefault();
+    if (e.type === 'touchmove' && e.touches && e.touches[0]) tasi(e.touches[0]);
+  }
+  function seciliSil() { if (secili < 0) return; const l = benim.filter((_, i) => i !== secili); secili = -1; kaydet(l); ciz(); }
+  function seciliKilit() { if (secili < 0) return; const l = [...benim]; l[secili] = { ...l[secili], kilit: l[secili].kilit ? 0 : 1 }; kaydet(l); ciz(); }
+  function geriAl() { gecici = null; olcY = ''; secili = -1; kaydet(benim.slice(0, -1)); ciz(); }
+  function hepsiniSil() { if (!benim.length || !confirm(sym + ' için tüm çizimler silinsin mi?')) return; gecici = null; secili = -1; kaydet([]); ciz(); }
+  function aracSec(k) { arac = arac === k ? '' : k; gecici = null; olcY = ''; secili = -1; ciz(); }
   // grafik sürüklenirken çizimleri birlikte taşı
   function canli() { cancelAnimationFrame(akis); const f = () => { ciz(); akis = requestAnimationFrame(f); }; f(); }
   function dur() { cancelAnimationFrame(akis); ciz(); }
+  const ADLAR = { trend: 'Trend çizgisi', hline: 'Yatay çizgi', rect: 'Kutu', fib: 'Fibonacci' };
 
   // hisse seçimi: kod, şirket adı ya da yazım hatası
   function sec(s, dogrudan = false) {
@@ -278,7 +330,7 @@
     }
     if (!/^[A-Z0-9]{2,12}$/.test(k)) { msg = 'Hisse kodu ya da şirket adı yaz, ör. THYAO ya da Aselsan.'; return; }
     if (sig && sig.sym !== k) sig = null;
-    sym = k; giris = k; LS.set('grafikSym', k); B = []; gecici = null; msg = ''; yukle();
+    sym = k; giris = k; LS.set('grafikSym', k); B = []; gecici = null; secili = -1; msg = ''; yukle();
   }
   // tek ve açık eşleşme (kod başı ya da şirket adı başı) varsa doğrudan aç
   function sadeBas(x, q) {
@@ -296,7 +348,10 @@
     hisseListe().then(l => { liste = l; }).catch(() => {});
     const id = setInterval(() => { if (!document.hidden && tf !== 'D' && inSession() && B.length) yukle(true); }, 20000);
     const ro = new ResizeObserver(() => requestAnimationFrame(ciz)); ro.observe(el);
-    return () => { clearInterval(id); ro.disconnect(); cancelAnimationFrame(akis); try { chart && chart.remove(); } catch (e) {} chart = null; };
+    const kap = el.parentElement, o = { capture: true, passive: false };
+    kap.addEventListener('pointerdown', yakala, o); ['mousedown', 'touchstart', 'touchmove'].forEach(t => kap.addEventListener(t, engelle, o)); kap.addEventListener('touchend', () => birak(), o);
+    addEventListener('pointermove', surukle, { passive: false }); addEventListener('pointerup', birak);
+    return () => { removeEventListener('pointermove', surukle); removeEventListener('pointerup', birak); clearInterval(id); ro.disconnect(); cancelAnimationFrame(akis); try { chart && chart.remove(); } catch (e) {} chart = null; };
   });
   $effect(() => { tam; requestAnimationFrame(() => requestAnimationFrame(ciz)); });
 </script>
@@ -344,7 +399,16 @@
         <b class={leg.ch >= 0 ? 'up' : 'dn'}>{sgn(leg.ch)}</b> <span>Hacim {hac(leg.v)}</span>
       </div>
     {/if}
-    {#if arac}<div class="ipucu">{arac === 'hline' ? 'Çizgi için grafiğe dokun' : arac === 'olc' ? (olcY ? 'Ölçüm ' + olcY : 'Ölçmek için sürükle') : 'Çizmek için sürükle'} · kaydırmak için aracı kapat</div>{/if}
+    {#if arac}<div class="ipucu">{arac === 'hline' ? 'Çizgi için grafiğe dokun' : arac === 'olc' ? 'Ölçmek için sürükle' : 'Çizmek için başlangıçtan bitişe sürükle'}</div>
+    {:else if olcY}<div class="ipucu">Ölçüm {olcY} · kapatmak için grafiğe dokun</div>{/if}
+    {#if secili >= 0 && benim[secili]}
+      <div class="smenu glass" role="toolbar" aria-label="Seçili çizim">
+        <span>{ADLAR[benim[secili].k] || 'Çizim'}{benim[secili].kilit ? ' · kilitli' : ''}</span>
+        <button type="button" onclick={seciliKilit}>{benim[secili].kilit ? 'Kilidi aç' : 'Kilitle'}</button>
+        <button type="button" class="dng" onclick={seciliSil}>Sil</button>
+        <button type="button" onclick={() => { secili = -1; ciz(); }}>Kapat</button>
+      </div>
+    {/if}
   </div>
   <div class="cips arac" role="group" aria-label="Çizim araçları">
     {#each ARAC as a}<button type="button" class={{on: arac === a.k}} aria-pressed={arac === a.k} onclick={() => aracSec(a.k)}>{a.ad}</button>{/each}
@@ -392,6 +456,9 @@
   .ov.aktif{pointer-events:auto;touch-action:none;cursor:crosshair}
   .leg{position:absolute;left:8px;top:6px;z-index:4;font-size:12px;color:var(--mut);pointer-events:none;font-variant-numeric:tabular-nums;background:rgba(4,22,26,.6);border-radius:8px;padding:2px 6px;max-width:calc(100% - 80px)}
   .leg b{color:var(--ink);font-weight:600}
+  .smenu{position:absolute;left:50%;top:34px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-radius:14px;background-color:rgba(6,30,34,.95);font-size:13px;white-space:nowrap}
+  .smenu button{min-height:36px;padding:0 10px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:transparent;font-size:13px}
+  .smenu .dng{color:var(--dn);border-color:rgba(255,138,148,.45)}
   .ipucu{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);z-index:4;font-size:12px;background:rgba(4,22,26,.85);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:4px 10px;pointer-events:none;white-space:nowrap}
   .panel{position:absolute;left:10px;right:10px;bottom:56px;z-index:70;border-radius:18px;padding:12px;max-height:60vh;overflow-y:auto;background-color:rgba(6,30,34,.97)}
   .panel small{display:block;color:var(--mut);font-size:13px;margin:6px 2px 4px}
