@@ -51,11 +51,15 @@ export async function hello() {
 
 // Ana cihaz kodu (eski Pusula Ayarlar > 'Ana cihaz kodunu kopyala'): sunucuya sorulur, doğruysa bu cihazda saklanır
 export async function sahipKodGir(kod) {
-  kod = String(kod || '').trim();
-  if (!kod) return 'Kod boş.';
+  // kod 40 harf/rakam (0-9, a-f); yapıştırılan metnin içinden çıkarılır (boşluk, tırnak, 'PUSULA|adres|kod' biçimi olsa da)
+  const t = String(kod || '').trim();
+  if (!t) return "Kutu boş. Kodu yapıştırıp Kaydet'e bas.";
+  const m = t.match(/[0-9a-f]{40}/i);
+  if (!m) return "Yapıştırılan metinde ana cihaz kodu yok (" + t.length + " karakter). Kod 40 harf ve rakamdan oluşur. Telegram'daki Pusula'da kodu yeniden kopyala; kutu açılırsa içindeki yazının tamamını seçip kopyala.";
+  kod = m[0].toLowerCase();
   try {
     const j = await call('/owner-check?own=' + encodeURIComponent(kod));
-    if (!j || !j.owner) return 'Kod yanlış.';
+    if (!j || !j.owner) return "Bu kod sunucudaki ana cihaz koduyla eşleşmedi. Telegram'daki Pusula'da kodu yeniden kopyalayıp dene.";
     LS.set('ownTok', kod); LS.set('ownClaimed', 1);
     return '';
   } catch (e) { return e.message || 'Sunucuya ulaşılamadı.'; }

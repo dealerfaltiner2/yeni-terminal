@@ -25,7 +25,7 @@ function mkFetch(mode) {
     if (p === 'scan') { const b = JSON.parse(opt.body); return J({ data: b.symbols.tickers.map((t, i) => ({ s: t, d: [t.includes('XU') ? 10500 : 100 + i * 50 + 5, 0.8 - i * 0.3, 1000] })) }); }
     if (p === 'bars') return J({ ok: true, data: { [u.searchParams.get('s')]: { bars: Array.from({ length: 80 }, (_, i) => [now / 1000 - (80 - i) * 300, 1, 1, 1, 160 + Math.sin(i / 6), 1]) } } });
     if (p === 'sigstats') return J({ ok: true, src: { algi: { n: 40, h: 8, s: 20, r0: 3.2 }, kat3: { n: 12, h: 4, s: 6, r0: 1 }, 'kap-geri': { n: 30, h: 5, s: 5, r0: 0 } } });
-    if (p === 'owner-check') return J({ ok: true, claimed: true, owner: u.searchParams.get('own') === 'SAHIPKOD' });
+    if (p === 'owner-check') return J({ ok: true, claimed: true, owner: u.searchParams.get('own') === 'abcdef0123456789abcdef0123456789abcdef01' });
     if (p === 'sor') return J({ ok: true, txt: 'Bu örnek bir yanıttır, sinyal açık.' });
     return J({ ok: false });
   };
@@ -64,7 +64,7 @@ async function run(name, mode, proxy, hash = '', devId = '', own = '') {
     const askTab = [...d.querySelectorAll('.tabbar button')].find(b => /Sor/.test(b.textContent)); askTab && askTab.click(); await wait(200);
     const inp = d.querySelector('#soru'); if (inp) { inp.value = 'ASELS ne durumda?'; inp.dispatchEvent(new w.Event('input')); d.querySelector('form.ask').dispatchEvent(new w.Event('submit', { cancelable: true })); await wait(1500); res.sorYanit = /örnek bir yanıttır/.test(txt()); }
     const menuTab = [...d.querySelectorAll('.tabbar button')].find(b => /Menü/.test(b.textContent)); menuTab && menuTab.click(); await wait(200); res.menuEskiLink = !!d.querySelector('a[href="../?eski=1"]'); res.ayar = !!d.querySelector('a[href="../?eski=1&tab=set"]'); res.kodGir = !!d.querySelector('.kodbtn');
-    if (res.kodGir && mode === 'ok') { d.querySelector('.kodbtn').click(); await wait(100); const ki = d.querySelector('#sahipkod'); ki.value = 'SAHIPKOD'; ki.dispatchEvent(new w.Event('input')); d.querySelector('form.kodf').dispatchEvent(new w.Event('submit', { cancelable: true })); await wait(300); res.kodKayit = w.localStorage.getItem('ownTok') === JSON.stringify('SAHIPKOD') && !!d.querySelector('a[href="../?eski=1&tab=set"]'); }
+    if (res.kodGir && mode === 'ok') { d.querySelector('.kodbtn').click(); await wait(100); const ki = d.querySelector('#sahipkod'); ki.value = ' PUSULA|wss://x/y|AbCdef0123456789abcdef0123456789abcdef01 '; ki.dispatchEvent(new w.Event('input')); d.querySelector('form.kodf').dispatchEvent(new w.Event('submit', { cancelable: true })); await wait(300); res.kodKayit = w.localStorage.getItem('ownTok') === JSON.stringify('abcdef0123456789abcdef0123456789abcdef01') && !!d.querySelector('a[href="../?eski=1&tab=set"]'); }
     const kb = [...d.querySelectorAll('.menu .row')].find(b => /^Karne/.test(b.textContent)); kb && kb.click(); await wait(400); res.karneSatir = d.querySelectorAll('.karne .kr').length; res.karneKalir = [...d.querySelectorAll('.karne .kk')].some(x => x.textContent === 'Kalır'); res.karneGrup = d.querySelectorAll('.karne .kl').length;;
   }
   console.log(JSON.stringify(res));
