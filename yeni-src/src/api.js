@@ -49,6 +49,18 @@ export async function hello() {
 }
 
 
+// Ana cihaz kodu (eski Pusula Ayarlar > 'Ana cihaz kodunu kopyala'): sunucuya sorulur, doğruysa bu cihazda saklanır
+export async function sahipKodGir(kod) {
+  kod = String(kod || '').trim();
+  if (!kod) return 'Kod boş.';
+  try {
+    const j = await call('/owner-check?own=' + encodeURIComponent(kod));
+    if (!j || !j.owner) return 'Kod yanlış.';
+    LS.set('ownTok', kod); LS.set('ownClaimed', 1);
+    return '';
+  } catch (e) { return e.message || 'Sunucuya ulaşılamadı.'; }
+}
+
 // Ana ekrana eklerken ayarları taşımak için: iPhone'da ana ekran uygulamasının deposu Safari'den ayrıdır.
 // Menü'deki "hazırla" düğmesi adresin sonuna #kur=… ekler; ana ekran uygulaması ilk açılışta okur ve adresten siler.
 const b64 = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
