@@ -15,7 +15,19 @@
     if (loaded) return; loaded = true;
     try { const b = await bars(x.sym, '5', 80); pts = b.map(r => r[4]).filter(v => v > 0); } catch (e) { loaded = false; }
   }
-  $effect(() => { if (active) loadBars(); });
+  // v16.15: sinyal gelmeden önce hisse gün içinde ne kadar değişmişti (önceki gün kapanışına göre)
+  let once = $state(null), dLoaded = false;
+  const trDay = ms => new Date(ms + 3 * 3600e3).toISOString().slice(0, 10);
+  async function loadDay() {
+    if (dLoaded || !(x.px > 0) || !x.t) return; dLoaded = true;
+    try {
+      const b = await bars(x.sym, 'D', 10), gun = trDay(x.t);
+      const i = b.findIndex(r => trDay(r[0] > 1e12 ? r[0] : r[0] * 1000) === gun);
+      const prev = i > 0 ? b[i - 1][4] : null;
+      once = prev > 0 ? (x.px / prev - 1) * 100 : null;
+    } catch (e) { dLoaded = false; }
+  }
+  $effect(() => { if (active) { loadBars(); loadDay(); } });
   $effect(() => {
     // canlı fiyatı grafiğin son noktasına ekle
     const p = q && q.px; if (!p || !pts.length) return;
@@ -87,8 +99,8 @@
     {:else}<button class="askbtn" type="button" onclick={ask}>Pusula'ya sor</button>{#if werr}<span class="sub"> {werr}</span>{/if}{/if}
   </div>
   <div class="stat">
-    <div><small>Bugünkü değişim</small><b class={(q?.ch ?? 0) >= 0 ? 'up' : 'dn'}>{q ? sgn(q.ch) : '–'}</b></div>
-    <div><small>Durum</small><b>{l.lab}</b></div>
+    <div><small>Sinyal gelmeden önce</small><b class={once == null ? '' : once >= 0 ? 'up' : 'dn'}>{sgn(once)}</b></div>
+    <div><small>Sinyalden sonra · {l.lab}</small><b class={l.p == null ? '' : l.p >= 0 ? 'up' : 'dn'}>{sgn(l.p)}</b></div>
     <button class="fbtn" type="button" onclick={() => toggleTakip(x)}>{fav ? 'Takipten çıkar' : 'Takibe al'}</button>
   </div>
 </article>
