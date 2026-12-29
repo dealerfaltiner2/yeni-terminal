@@ -3,11 +3,17 @@
   "private": true,
   "type": "module",
   "description": "Yeni Pusula arayüzü (Svelte 5). Derleme: npm run build → ../yeni/. Test: npm test",
-  "scripts": { "build": "vite build", "test": "node test/smoke.cjs ../yeni && node test/guncel.cjs src/guncel.js" },
+  "scripts": {
+    "build": "vite build",
+    "test": "node test/ind.mjs && node test/smoke.cjs ../yeni && node test/guncel.cjs src/guncel.js"
+  },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "5.1.1",
     "jsdom": "24.1.3",
     "svelte": "5.63.0",
     "vite": "6.4.6"
+  },
+  "dependencies": {
+    "lightweight-charts": "5.4.0"
   }
 }

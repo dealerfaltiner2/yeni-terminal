@@ -1,6 +1,6 @@
 <script>
   import { onMount } from 'svelte';
-  import { S, live, toggleTakip, key } from './store.svelte.js';
+  import { S, live, toggleTakip, key, openChart } from './store.svelte.js';
   import { bars, sor, srcName, sgn, tr, trClock } from './api.js';
 
   let { x, active = false, onfling } = $props();
@@ -86,7 +86,7 @@
     <span class={["kind",{fav}]}>{fav ? 'Takipte' : l.lab}</span>
   </div>
   <div class="px">{q ? tr(q.px) : tr(x.px)}<small class={l.p == null ? '' : l.p >= 0 ? 'up' : 'dn'}>{l.p == null ? '' : sgn(l.p) + (l.closed ? ' sonuç' : ' girişten')}</small></div>
-  <canvas class="ch" bind:this={cv} aria-label="{x.sym} 5 dakikalık grafik"></canvas>
+  <div class="chw"><canvas class="ch" bind:this={cv} aria-label="{x.sym} 5 dakikalık grafik"></canvas><button class="gbtn" type="button" onclick={() => openChart(x)}>Grafikte aç</button></div>
   <div class="lv">
     <div>Giriş<b>{tr(x.px)}</b></div>
     <div>Hedef +%3<b>{tr(tgt)}</b></div>

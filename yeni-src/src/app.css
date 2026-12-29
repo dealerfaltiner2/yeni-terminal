@@ -68,6 +68,8 @@ p{margin:0}
 .px{font-family:"Space Grotesk",sans-serif;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
 .px small{font-size:15px;margin-left:8px}
 canvas.ch{width:100%;height:96px;display:block}
+.chw{position:relative}
+.gbtn{position:absolute;right:6px;top:4px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(4,22,26,.8);font-size:13px;font-weight:600}
 .lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:13px;color:var(--mut)}
 .lv div{background:rgba(0,0,0,.22);border-radius:12px;padding:8px}
 .lv b{display:block;font-size:16px;color:var(--ink);font-family:"Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
@@ -102,7 +104,7 @@ canvas.ch{width:100%;height:96px;display:block}
 .ask .mic{background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center}
 .ask .mic svg{width:20px;height:20px}
 .tabbar{display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));background:rgba(4,22,26,.96);border-top:1px solid rgba(255,255,255,.08)}
-.tabbar button{background:none;border:0;opacity:.6;font-size:13px;min-height:48px;padding:4px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.tabbar button{background:none;border:0;opacity:.6;font-size:13px;min-height:48px;padding:4px 6px;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
 .tabbar button.on{opacity:1;font-weight:700}
 .tabbar button.on::after{content:"";position:absolute;top:-6px;left:30%;right:30%;height:3px;border-radius:2px;background:var(--up);view-transition-name:tabmark}
 .tabbar svg{width:22px;height:22px}

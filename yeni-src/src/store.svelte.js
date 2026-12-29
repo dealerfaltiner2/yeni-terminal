@@ -12,6 +12,7 @@ export const S = $state({
   err: '',
   updated: 0,
   focus: null,       // Sinyaller'de açılacak kart anahtarı
+  chart: null,       // Grafik'te açılacak sinyal { sym, px, t, src }
   takip: LS.get('yeniTakip', []),
   toast: null
 });
@@ -31,6 +32,8 @@ export function setTab(t) {
   const go = () => { S.tab = t; };
   if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(go); else go();
 }
+
+export function openChart(x) { S.chart = x && x.sym ? { sym: x.sym, px: x.px, t: x.t, src: x.src } : null; setTab('chart'); }
 
 export function openSignal(x) { S.focus = key(x); setTab('sig'); }
 

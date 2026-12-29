@@ -2,7 +2,9 @@
 const { JSDOM } = require('jsdom');
 const fs = require('fs'), path = require('path');
 const dist = process.argv[2];
-const js = fs.readFileSync(path.join(dist, 'assets', fs.readdirSync(path.join(dist, 'assets')).find(f => f.endsWith('.js'))), 'utf8');
+const LWC = fs.readFileSync(path.join(__dirname, '..', 'node_modules', 'lightweight-charts', 'dist', 'lightweight-charts.standalone.production.js'), 'utf8');
+const js0 = fs.readFileSync(path.join(dist, 'assets', fs.readdirSync(path.join(dist, 'assets')).find(f => f.startsWith('index-') && f.endsWith('.js'))), 'utf8');
+const js = js0.replace(/import\("\.\/lightweight-charts[^"]+"\)/g, 'Promise.resolve(window.LightweightCharts)').replace(/import\.meta\.url/g, 'location.href');
 const now = Date.now();
 const sig = (sym, src, mins, px, done = 0, o31 = null, rc = null) => ({ t: now - mins * 60e3, src, sym, dir: 'AL', px, done, o31, rc, og: null, m: {} });
 function mkFetch(mode) {
@@ -46,7 +48,10 @@ async function run(name, mode, proxy, hash = '', devId = '', own = '') {
   w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
   w.IntersectionObserver = class { constructor() {} observe() {} disconnect() {} };
   w.ResizeObserver = class { constructor() {} observe() {} disconnect() {} };
-  w.HTMLCanvasElement.prototype.getContext = () => null;
+  const ctx2d = () => { const t = { createLinearGradient: () => ({ addColorStop() {} }), measureText: x => ({ width: String(x).length * 6, actualBoundingBoxAscent: 8, actualBoundingBoxDescent: 2 }), getImageData: () => ({ data: new Uint8ClampedArray(4) }) };
+    return new Proxy(t, { get: (o, k) => k in o ? o[k] : () => undefined, set: (o, k, v) => { o[k] = v; return true; } }); };
+  w.HTMLCanvasElement.prototype.getContext = function () { return this.__c || (this.__c = ctx2d()); };
+  try { w.eval(LWC); } catch (e) { errs.push('grafik kitaplığı: ' + e.message); }
   w.fetch = mkFetch(mode); w.confirm = () => { w.__onay = (w.__onay || 0) + 1; return true; };
   if (own) w.localStorage.setItem('ownTok', JSON.stringify(own));
   if (devId) w.localStorage.setItem('devId', JSON.stringify(devId));
@@ -56,7 +61,7 @@ async function run(name, mode, proxy, hash = '', devId = '', own = '') {
   await wait(600);
   const d = w.document, txt = () => d.body.textContent;
   const res = { name, errs };
-  if (hash) { res.tasindi = JSON.parse(w.localStorage.getItem('tvproxy') || '""').startsWith('wss://') && w.localStorage.getItem('devId') === JSON.stringify('abcdefabcdef12') && !w.location.hash && !w.location.search && d.querySelectorAll('.tabbar button').length === 4; }
+  if (hash) { res.tasindi = JSON.parse(w.localStorage.getItem('tvproxy') || '""').startsWith('wss://') && w.localStorage.getItem('devId') === JSON.stringify('abcdefabcdef12') && !w.location.hash && !w.location.search && d.querySelectorAll('.tabbar button').length === 5; }
   else if (!proxy) { res.kurulum = !!d.querySelector('.setup'); }
   else if (mode === 'wait') { res.onay = /Onay bekleniyor/.test(txt()); res.helloAdli = w.fetch.calls.some(u => /\/hello\?.*name=Yeni/.test(u)); res.helloAdsiz = w.fetch.calls.some(u => /\/hello\?name=&/.test(u)); }
   else {
@@ -68,6 +73,18 @@ async function run(name, mode, proxy, hash = '', devId = '', own = '') {
     res.anahtarUrlde = w.fetch.calls.filter(u => !/karne\.json$/.test(u)).every(u => u.startsWith('https://bist-tv.example.workers.dev/ANAHTAR/'));
     const first = d.querySelector('.pos'); if (first) { first.click(); await wait(400); res.kartlar = d.querySelectorAll('.card').length; await wait(300); const ct = (d.querySelector('.card') || {}).textContent || ''; res.onceDeger = /Sinyal gelmeden önce\s*[+−]%/.test(ct); res.sonraVar = /Sinyalden sonra/.test(ct) && !/Bugünkü değişim/.test(ct); }
     const yes = d.querySelector('.act .yes'); if (yes) { yes.click(); await wait(100); res.takip = JSON.parse(w.localStorage.getItem('yeniTakip') || '[]').length; }
+    { const gb = d.querySelector('.card .gbtn'); res.kartGrafikBtn = !!gb; if (gb) { const cs = gb.closest('.card').querySelector('h2').textContent.trim(); const n0 = w.fetch.calls.length; gb.click(); await wait(700);
+        const yeni = w.fetch.calls.slice(n0); res.grafikSinyal = !!d.querySelector('.cv') && yeni.some(u => new RegExp('/bars\\?s=' + cs + '&tf=5&n=400').test(u)) && /sinyali · giriş/.test(txt());
+        res.grafikCizildi = !!d.querySelector('.cv table, .cv canvas') && !/Grafik açılamadı|veri gelmedi/.test(txt());
+        const btn = re => [...d.querySelectorAll('.gr button')].find(b => re.test(b.textContent));
+        btn(/^15 dk$/).click(); await wait(500); res.grafikTf = w.fetch.calls.some(u => new RegExp('/bars\\?s=' + cs + '&tf=15&n=400').test(u));
+        btn(/^RSI$/).click(); btn(/^MACD$/).click(); await wait(400);
+        res.grafikGst = (JSON.parse(w.localStorage.getItem('grafikGst') || '{}').rsi === 1) && !/Grafik açılamadı/.test(txt());
+        res.grafikPane = d.querySelectorAll('.cv table tr').length;
+        btn(/^Günlük$/).click(); await wait(500); res.grafikGun = w.fetch.calls.some(u => new RegExp('/bars\\?s=' + cs + '&tf=D&n=400').test(u)) && !/Grafik açılamadı/.test(txt());
+        const inp = d.getElementById('gsym'); inp.value = cs === 'THYAO' ? 'eregl' : 'thyao'; const hs = cs === 'THYAO' ? 'EREGL' : 'THYAO'; inp.dispatchEvent(new w.Event('input', { bubbles: true })); d.querySelector('.ara').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); await wait(500);
+        res.grafikHisse = w.fetch.calls.some(u => new RegExp('/bars\\?s=' + hs + '&tf=D').test(u)) && !/sinyali · giriş/.test(txt()) && !/Grafik açılamadı/.test(txt());
+        const sigTab = [...d.querySelectorAll('.tabbar button')].find(b => /Sinyaller/.test(b.textContent)); sigTab && sigTab.click(); await wait(200); } }
     const askTab = [...d.querySelectorAll('.tabbar button')].find(b => /Sor/.test(b.textContent)); askTab && askTab.click(); await wait(200);
     const inp = d.querySelector('#soru'); if (inp) { inp.value = 'ASELS ne durumda?'; inp.dispatchEvent(new w.Event('input')); d.querySelector('form.ask').dispatchEvent(new w.Event('submit', { cancelable: true })); await wait(1500); res.sorYanit = /örnek bir yanıttır/.test(txt()); }
     const menuTab = [...d.querySelectorAll('.tabbar button')].find(b => /Menü/.test(b.textContent)); menuTab && menuTab.click(); await wait(200); res.menuEskiLink = !!d.querySelector('a[href="../?eski=1"]'); const ayb = () => [...d.querySelectorAll('.menu button.row')].find(b => /^Ayarlar/.test(b.textContent)); res.ayar = !!ayb(); res.kodGir = !!d.querySelector('.kodbtn');
@@ -83,6 +100,6 @@ async function run(name, mode, proxy, hash = '', devId = '', own = '') {
   const kur = '#kur=' + Buffer.from(JSON.stringify({ p: 'wss://bist-tv.example.workers.dev/ANAHTAR', d: 'abcdefabcdef12', o: '', n: '' })).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const h = await run('ana ekran ayar taşıma', 'ok', false, kur), h2 = await run('ana ekran ayar taşıma (sorgu)', 'ok', false, kur.replace('#', '?'));
   const g = await run('onay bekliyor', 'wait', true), g2 = await run('eski Pusula cihazı', 'wait', true, '', 'b3ff40b19e284e6e96e4022d'), a = await run('normal', 'ok', true), a2 = await run('ana cihaz', 'ok', true, '', '', 'SAHIPKOD'), a4 = await run('Telegram silinmiş', 'tgyok', true, '', '', 'SAHIPKOD'), b = await run('bugün boş', 'empty', true), c = await run('sunucu yok', 'fail', true), e = await run('adres yok', 'ok', false);
-  const ok = h.tasindi && h2.tasindi && !h2.errs.length && !h.errs.length && !g.errs.length && g.onay && g.helloAdli && !g2.errs.length && g2.helloAdsiz && !g2.helloAdli && a.karneSatir >= 15 && a.karneKalir && a.karneGrup === 4 && !a.ayar && a.kodGir && a.kodKayit && a2.ayar && !a2.kodGir && !a2.errs.length && !a.errs.length && !b.errs.length && !c.errs.length && !e.errs.length && a.tabs === 4 && a.blips >= 3 && a.rows === 3 && a.karne === 2 && a.kartlar === 3 && a.takip === 1 && a.sorYanit && a.menuEskiLink && a.anahtarUrlde && b.fallbackNote && e.kurulum;
+  const ok = h.tasindi && h2.tasindi && !h2.errs.length && !h.errs.length && !g.errs.length && g.onay && g.helloAdli && !g2.errs.length && g2.helloAdsiz && !g2.helloAdli && a.karneSatir >= 15 && a.karneKalir && a.karneGrup === 4 && !a.ayar && a.kodGir && a.kodKayit && a2.ayar && !a2.kodGir && !a2.errs.length && !a.errs.length && !b.errs.length && !c.errs.length && !e.errs.length && a.tabs === 5 && a.kartGrafikBtn && a.grafikSinyal && a.grafikCizildi && a.grafikTf && a.grafikGst && a.grafikGun && a.grafikHisse && a.blips >= 3 && a.rows === 3 && a.karne === 2 && a.kartlar === 3 && a.takip === 1 && a.sorYanit && a.menuEskiLink && a.anahtarUrlde && b.fallbackNote && e.kurulum;
   console.log(ok ? 'HEPSİ GEÇTİ' : 'HATA VAR'); process.exit(ok ? 0 : 1);
 })();
