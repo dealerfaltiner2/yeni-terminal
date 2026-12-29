@@ -3,9 +3,9 @@ import fs from 'node:fs'; import vm from 'node:vm';
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const m = html.match(/<script id="yeniYon">([\s\S]*?)<\/script>/); if (!m) { console.error('yönlendirme betiği yok'); process.exit(1); }
 function run(search, hash, ua = 'Mozilla/5.0 (iPhone) Safari', ss = {}, extra = {}, protocol = 'https:') {
-  let to = null; const store = { ...ss };
-  const ctx = { location: { protocol, search, hash, replace: u => { to = u; } }, navigator: { userAgent: ua }, sessionStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } }, window: {} };
-  Object.assign(ctx.window, extra); vm.runInNewContext(m[1], ctx); return { to, store };
+  let to = null; const store = { ...ss }; const ls = {}; let rep = null;
+  const ctx = { location: { protocol, search, hash, pathname: '/yeni-terminal/', replace: u => { to = u; } }, localStorage: { setItem: (k, v) => { ls[k] = v; } }, history: { replaceState: (a, b, u) => { rep = u; } }, navigator: { userAgent: ua }, sessionStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } }, window: {} };
+  Object.assign(ctx.window, extra); vm.runInNewContext(m[1], ctx); return { to, store, ls, rep };
 }
 let fail = 0; const ok = (c, ad) => { console.log((c ? '✓ ' : '✗ ') + ad); if (!c) fail++; };
 ok(run('', '').to === 'yeni/', 'düz açılış → yeni Pusula');
@@ -24,5 +24,7 @@ ok(run('?eski=1&tab=set', '').to === null, 'yeni Pusula Ayarlar bağlantısı es
 ok(run('', '', undefined, { eskiPusula: '1' }).to === null, 'aynı oturumda yeniden yükleme eski arayüzde kalır');
 ok(run('?app=1&x=1', '').to === null, 'başka sorgu eski arayüzde');
 ok(run('', '', undefined, {}, {}, 'file:').to === null, 'dosyadan açılış (arayüz testleri) eski arayüzde');
+{ const k = 'ab'.repeat(20); const r = run('?eski=1&tab=set', '#sahip=' + k); ok(r.to === null && r.ls.ownTok === JSON.stringify(k) && r.rep === '/yeni-terminal/?eski=1&tab=set', 'ana cihaz kodu çapadan alınır, çapa silinir, eski arayüz açılır'); }
+{ const r = run('', '#sahip=xyz'); ok(!r.ls.ownTok && r.to === null, 'bozuk kod alınmaz'); }
 ok(fs.existsSync(new URL('../yeni/index.html', import.meta.url)), 'yeni/index.html var');
 if (fail) { console.error(fail + ' hata'); process.exit(1); } console.log('yönlendirme: HEPSİ GEÇTİ');
