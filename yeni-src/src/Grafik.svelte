@@ -3,7 +3,7 @@
   import { S } from './store.svelte.js';
   import { bars, LS, tr, sgn, trClock, srcName, inSession, hisseListe, hisseAra } from './api.js';
   import { ema, vwap, rsi, macd, boll, stochRsi, atr, supertrend, ichimoku, obv, pivot, vprofile } from './ind.js';
-  import { isabet, TUT } from './cizim.js';
+  import { isabet, uzat, tirmik, GRUPLAR, ADI, TEK, FIB, FIBU } from './cizim.js';
 
   // v16.16–16.18 (29.12, Fatih: göstergeli grafik, alt sekmede; 'daha detaylı yap, çizim araçları da olsun')
   const TFS = [{ k: '1', ad: '1 dk' }, { k: '5', ad: '5 dk' }, { k: '15', ad: '15 dk' }, { k: '60', ad: '1 saat' }, { k: 'D', ad: 'Günlük' }];
@@ -18,8 +18,6 @@
     { ad: 'Alt panel', g: [{ k: 'hacim', ad: 'Hacim' }, { k: 'rsi', ad: 'RSI' }, { k: 'srsi', ad: 'Stokastik RSI' }, { k: 'macd', ad: 'MACD' }, { k: 'atr', ad: 'ATR' }, { k: 'obv', ad: 'OBV' }] }
   ];
   const TUM = GRUP.flatMap(x => x.g);
-  const ARAC = [{ k: 'trend', ad: 'Trend' }, { k: 'hline', ad: 'Yatay' }, { k: 'rect', ad: 'Kutu' }, { k: 'fib', ad: 'Fibonacci' }, { k: 'olc', ad: 'Ölç' }];
-  const FIB = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
 
   const ilk = S.chart && S.chart.sym;
   let sym = $state(ilk || LS.get('grafikSym', 'XU100')), giris = $state(ilk || LS.get('grafikSym', 'XU100'));
@@ -29,7 +27,8 @@
   let B = $state([]), msg = $state(''), busy = $state(false), son = $state(null), oner = $state([]);
   let panel = $state(false), tam = $state(false), arac = $state(''), leg = $state(null), olcY = $state('');
   let cizim = $state(LS.get('grafikCiz', {}));
-  let liste = $state([]), odak = $state(false), secili = $state(-1);
+  let liste = $state([]), odak = $state(false), secili = $state(-1), grupAc = $state('');
+  const IKON = { cizgi: 'M4 20L20 4M4 20h0', fib: 'M4 6h16M4 10h16M4 14h16M4 18h16', sekil: 'M5 6h14v12H5z', poz: 'M5 4v16M5 7h13v5H5M5 12h13v4H5', not: 'M6 5h12M12 5v14', olc: 'M4 16L16 4l4 4L8 20zM8 12l2 2M11 9l2 2' };
   const benim = $derived(cizim[sym] || []);
   let el, cvs, L = null, chart = null, ser = {}, times = [], dt = 300, ichiV = null;
 
@@ -226,31 +225,70 @@
     if (gecici) cizBir(c, gecici, pw, false);
     c.restore();
   }
-  function ekran(d, pw) { return { k: d.k, ax: X(d.a[0]), ay: Y(d.a[1]), bx: d.b ? X(d.b[0]) : null, by: d.b ? Y(d.b[1]) : null, pw }; }
+  function ekran(d, pw) {
+    const e = { k: d.k, ax: X(d.a[0]), ay: Y(d.a[1]), bx: d.b ? X(d.b[0]) : null, by: d.b ? Y(d.b[1]) : null, cx: null, cy: null, pw, tw: d.txt ? d.txt.length * 7.5 : 0 };
+    if (d.c) { e.cx = X(d.c[0]); e.cy = Y(d.c[1]); }
+    if ((d.k === 'uzun' || d.k === 'kisa') && d.c) e.cx = e.ax;
+    return e;
+  }
   function cizBir(c, d, pw, sec) {
-    cizSekil(c, d, pw);
+    const e = ekran(d, pw);
+    if (e.ax == null || e.ay == null) return;
+    cizSekil(c, d, e, pw);
     if (!sec) return;
-    const e = ekran(d, pw), pts = d.k === 'hline' ? [[Math.min(pw - 30, 40), e.ay]] : [[e.ax, e.ay], [e.bx, e.by]];
+    const pts = d.k === 'hline' ? [[Math.min(pw - 30, 40), e.ay]] : d.k === 'vline' ? [[e.ax, 40]] : d.k === 'metin' ? [] : [[e.ax, e.ay], [e.bx, e.by], [e.cx, e.cy]];
     for (const [x, y] of pts) { if (x == null || y == null) continue; c.beginPath(); c.arc(x, y, 9, 0, 7); c.fillStyle = d.kilit ? '#a6d6cf' : '#04161a'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = d.kilit ? '#a6d6cf' : '#e8f6f4'; c.stroke(); }
+    if (d.k === 'metin') { c.strokeStyle = '#e8f6f4'; c.setLineDash([3, 3]); c.strokeRect(e.ax - 4, e.ay - 18, e.tw + 8, 24); c.setLineDash([]); }
     c.lineWidth = 1.5;
   }
-  function cizSekil(c, d, pw) {
-    const ax = X(d.a[0]), ay = Y(d.a[1]); if (ax == null || ay == null) return;
-    const bx = d.b ? X(d.b[0]) : null, by = d.b ? Y(d.b[1]) : null;
-    if (d.k === 'hline') { c.strokeStyle = '#ffd27a'; c.beginPath(); c.moveTo(0, ay); c.lineTo(pw, ay); c.stroke(); c.fillStyle = '#ffd27a'; c.fillText(tr(d.a[1]), 6, ay - 4); return; }
+  const cizgi = (c, x0, y0, x1, y1) => { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); };
+  const yazi = (c, t, x, y, renk) => { c.fillStyle = renk; c.fillText(t, x, y); };
+  function cizSekil(c, d, e, pw) {
+    const { ax, ay, bx, by } = e;
+    if (d.k === 'hline') { c.strokeStyle = '#ffd27a'; cizgi(c, 0, ay, pw, ay); yazi(c, tr(d.a[1]), 6, ay - 4, '#ffd27a'); return; }
+    if (d.k === 'hisin') { c.strokeStyle = '#ffd27a'; cizgi(c, ax, ay, pw, ay); c.fillStyle = '#ffd27a'; c.beginPath(); c.arc(ax, ay, 3, 0, 7); c.fill(); yazi(c, tr(d.a[1]), ax + 6, ay - 4, '#ffd27a'); return; }
+    if (d.k === 'vline') { c.strokeStyle = '#9fd3ff'; cizgi(c, ax, 0, ax, 2000); return; }
+    if (d.k === 'metin') { c.font = '600 13px Inter,sans-serif'; yazi(c, d.txt || '', ax, ay, '#e8f6f4'); c.font = '11px Inter,sans-serif'; return; }
     if (bx == null || by == null) return;
-    if (d.k === 'trend') { c.strokeStyle = '#9fd3ff'; c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke(); [[ax, ay], [bx, by]].forEach(([x, y]) => { c.fillStyle = '#9fd3ff'; c.beginPath(); c.arc(x, y, 3, 0, 7); c.fill(); }); }
+    if (d.k === 'trend') { c.strokeStyle = '#9fd3ff'; cizgi(c, ax, ay, bx, by); }
+    else if (d.k === 'isin') { c.strokeStyle = '#9fd3ff'; const [ex, ey] = uzat(ax, ay, bx, by, pw); cizgi(c, ax, ay, ex, ey); }
+    else if (d.k === 'ok') {
+      c.strokeStyle = '#e8f6f4'; c.fillStyle = '#e8f6f4'; c.lineWidth = 2; cizgi(c, ax, ay, bx, by);
+      const an = Math.atan2(by - ay, bx - ax); c.beginPath(); c.moveTo(bx, by); c.lineTo(bx - 12 * Math.cos(an - 0.45), by - 12 * Math.sin(an - 0.45)); c.lineTo(bx - 12 * Math.cos(an + 0.45), by - 12 * Math.sin(an + 0.45)); c.closePath(); c.fill(); c.lineWidth = 1.5;
+    }
+    else if (d.k === 'kanal' && e.cx != null) {
+      const ox = e.cx - bx, oy = e.cy - by;
+      c.fillStyle = 'rgba(124,196,255,.10)'; c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.lineTo(bx + ox, by + oy); c.lineTo(ax + ox, ay + oy); c.closePath(); c.fill();
+      c.strokeStyle = '#7cc4ff'; cizgi(c, ax, ay, bx, by); cizgi(c, ax + ox, ay + oy, bx + ox, by + oy);
+      c.strokeStyle = 'rgba(124,196,255,.5)'; c.setLineDash([4, 4]); cizgi(c, ax + ox / 2, ay + oy / 2, bx + ox / 2, by + oy / 2); c.setLineDash([]);
+    }
+    else if (d.k === 'tirmik' && e.cx != null) {
+      const t = tirmik(e); c.strokeStyle = '#ffb36b'; cizgi(c, ...t.orta[0], ...t.orta[1]); c.strokeStyle = '#c79bff'; cizgi(c, ...t.ust[0], ...t.ust[1]); cizgi(c, ...t.alt[0], ...t.alt[1]);
+      c.strokeStyle = 'rgba(255,255,255,.35)'; c.setLineDash([3, 3]); cizgi(c, bx, by, e.cx, e.cy); c.setLineDash([]);
+    }
     else if (d.k === 'rect') { c.strokeStyle = '#c79bff'; c.fillStyle = 'rgba(199,155,255,.14)'; c.fillRect(Math.min(ax, bx), Math.min(ay, by), Math.abs(bx - ax), Math.abs(by - ay)); c.strokeRect(Math.min(ax, bx), Math.min(ay, by), Math.abs(bx - ax), Math.abs(by - ay)); }
-    else if (d.k === 'fib') {
-      const x0 = Math.min(ax, bx), x1 = Math.max(pw, Math.max(ax, bx));
-      FIB.forEach(f => { const p = d.b[1] + (d.a[1] - d.b[1]) * f, y = Y(p); if (y == null) return; c.strokeStyle = f === 0.618 || f === 0.5 ? '#ffd27a' : 'rgba(255,210,122,.6)'; c.beginPath(); c.moveTo(x0, y); c.lineTo(x1, y); c.stroke(); c.fillStyle = '#ffd27a'; c.fillText(tr(f * 100, 1) + '%  ' + tr(p), x0 + 4, y - 3); });
-      c.strokeStyle = 'rgba(255,210,122,.4)'; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke(); c.setLineDash([]);
+    else if (d.k === 'fib' || d.k === 'fibu') {
+      const x0 = Math.min(ax, bx), x1 = Math.max(pw, Math.max(ax, bx)), sv = d.k === 'fib' ? FIB : FIBU;
+      sv.forEach(f => { const p = d.k === 'fib' ? d.b[1] + (d.a[1] - d.b[1]) * f : d.a[1] + (d.b[1] - d.a[1]) * f, y = Y(p); if (y == null) return; c.strokeStyle = f === 0.618 || f === 0.5 || f === 1.618 ? '#ffd27a' : 'rgba(255,210,122,.6)'; cizgi(c, x0, y, x1, y); yazi(c, tr(f * 100, 1) + '%  ' + tr(p), x0 + 4, y - 3, '#ffd27a'); });
+      c.strokeStyle = 'rgba(255,210,122,.4)'; c.setLineDash([3, 3]); cizgi(c, ax, ay, bx, by); c.setLineDash([]);
+    }
+    else if ((d.k === 'uzun' || d.k === 'kisa') && e.cy != null) {
+      const x0 = Math.min(ax, bx), w = Math.abs(bx - ax), giris = d.a[1], hedef = d.b[1], stop = d.c[1];
+      c.fillStyle = 'rgba(62,230,180,.2)'; c.fillRect(x0, Math.min(ay, by), w, Math.abs(by - ay));
+      c.fillStyle = 'rgba(255,138,148,.2)'; c.fillRect(x0, Math.min(ay, e.cy), w, Math.abs(e.cy - ay));
+      c.strokeStyle = '#e8f6f4'; cizgi(c, x0, ay, x0 + w, ay);
+      const kz = Math.abs(hedef / giris - 1) * 100, zr = Math.abs(stop / giris - 1) * 100, ro = zr ? kz / zr : 0;
+      c.font = '600 12px Inter,sans-serif';
+      yazi(c, 'Hedef ' + tr(hedef) + ' (' + (d.k === 'uzun' ? '+' : '−') + '%' + tr(kz) + ')', x0 + 4, (d.k === 'uzun' ? Math.min(ay, by) : Math.max(ay, by)) + (d.k === 'uzun' ? 14 : -5), '#3ee6b4');
+      yazi(c, 'Stop ' + tr(stop) + ' (' + (d.k === 'uzun' ? '−' : '+') + '%' + tr(zr) + ')', x0 + 4, (d.k === 'uzun' ? Math.max(ay, e.cy) - 5 : Math.min(ay, e.cy) + 14), '#ff8a94');
+      yazi(c, (d.k === 'uzun' ? 'Uzun' : 'Kısa') + ' · giriş ' + tr(giris) + ' · R/Ö ' + tr(ro, 1), x0 + 4, ay - 5, '#e8f6f4');
+      c.font = '11px Inter,sans-serif';
     }
     else if (d.k === 'olc') {
       const up = d.b[1] >= d.a[1]; c.fillStyle = up ? 'rgba(62,230,180,.18)' : 'rgba(255,138,148,.18)'; c.strokeStyle = up ? '#3ee6b4' : '#ff8a94';
       c.fillRect(Math.min(ax, bx), Math.min(ay, by), Math.abs(bx - ax), Math.abs(by - ay)); c.strokeRect(Math.min(ax, bx), Math.min(ay, by), Math.abs(bx - ax), Math.abs(by - ay));
       const n = Math.round(Math.abs(t2l(d.b[0]) - t2l(d.a[0]))), txt = sgn((d.b[1] / d.a[1] - 1) * 100) + ' · ' + n + ' mum';
-      c.font = 'bold 12px Inter,sans-serif'; c.fillStyle = up ? '#3ee6b4' : '#ff8a94'; c.fillText(txt, Math.min(ax, bx) + 4, Math.max(14, Math.min(ay, by) - 6));
+      c.font = 'bold 12px Inter,sans-serif'; c.fillStyle = up ? '#3ee6b4' : '#ff8a94'; c.fillText(txt, Math.min(ax, bx) + 4, Math.max(14, Math.min(ay, by) - 6)); c.font = '11px Inter,sans-serif';
     }
   }
   function kaydet(l) { const n = { ...cizim }; if (l.length) n[sym] = l.slice(-60); else delete n[sym]; cizim = n; LS.set('grafikCiz', n); }
@@ -262,20 +300,35 @@
     if (!arac || !chart || !ser.mum) return; e.preventDefault();
     const p = nokta(e); if (!p) return;
     try { cvs.setPointerCapture(e.pointerId); } catch (x) {}
-    if (arac === 'hline') { kaydet([...benim, { k: 'hline', a: p }]); secili = benim.length - 1; arac = ''; ciz(); return; }
-    basla = p; gecici = { k: arac, a: p, b: p }; ciz();
+    if (TEK.has(arac)) {
+      const d = { k: arac, a: p };
+      if (arac === 'metin') { const t = (prompt('Not yaz') || '').trim().slice(0, 80); if (!t) { arac = ''; return; } d.txt = t; }
+      kaydet([...benim, d]); secili = benim.length - 1; arac = ''; ciz(); return;
+    }
+    basla = p; gecici = tamamla({ k: arac, a: p, b: p }); ciz();
   }
-  function pmove(e) { if (!basla) return; const p = nokta(e); if (!p) return; gecici = { ...gecici, b: p }; if (gecici.k === 'olc') olcY = sgn((p[1] / basla[1] - 1) * 100); ciz(); }
+  // üçüncü noktalı araçlar için varsayılan nokta (sonra tutamaçtan ayarlanır)
+  function tamamla(d) {
+    const [a, b] = [d.a, d.b], fark = b[1] - a[1] || a[1] * 0.01;
+    if (d.k === 'kanal') return { ...d, c: [b[0], b[1] - Math.abs(fark) * 0.5 - a[1] * 0.004] };
+    if (d.k === 'tirmik') return { ...d, c: [b[0], a[1] - fark * 0.4] };
+    if (d.k === 'uzun' || d.k === 'kisa') {
+      const yuk = d.k === 'uzun', h = Math.abs(fark) || a[1] * 0.02;
+      return { ...d, b: [b[0], a[1] + (yuk ? h : -h)], c: [a[0], a[1] + (yuk ? -h / 2 : h / 2)] };
+    }
+    return d;
+  }
+  function pmove(e) { if (!basla) return; const p = nokta(e); if (!p) return; gecici = tamamla({ ...gecici, b: p }); if (gecici.k === 'olc') olcY = sgn((p[1] / basla[1] - 1) * 100); ciz(); }
   function pup() {
     if (!basla) return;
-    const d = gecici; basla = null; arac = '';
-    if (d && d.k !== 'olc' && (Math.abs(t2l(d.a[0]) - t2l(d.b[0])) > 0.2 || d.a[1] !== d.b[1])) { kaydet([...benim, d]); secili = benim.length - 1; gecici = null; }
+    const d = gecici && { ...gecici }; if (d) { delete d.c; } basla = null; arac = '';
+    if (d && d.k !== 'olc' && (Math.abs(t2l(d.a[0]) - t2l(d.b[0])) > 0.2 || d.a[1] !== d.b[1])) { kaydet([...benim, tamamla(d)]); secili = benim.length - 1; gecici = null; }
     else if (d && d.k !== 'olc') gecici = null;
     ciz();
   }
   // araç kapalıyken: çizime dokunulduysa grafiğin kaymasını engelle ve çizimi tut
   function yakala(e) {
-    if (arac || !chart || !ser.mum || !cvs) return;
+    if (arac || !chart || !ser.mum || !cvs || (e.target.closest && e.target.closest('.cubuk, .acil, .smenu, .leg'))) return;
     const r = cvs.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     let pw = r.width; try { pw = r.width - chart.priceScale('right').width(); } catch (er) {}
     if (x > pw) return;
@@ -297,10 +350,14 @@
   function tasi(e) {
     const p = nokta(e); if (!p) return;
     const q = dl(p), d = JSON.parse(JSON.stringify(tut.d0));
+    const kay = (pt, ddl, ddp) => pt && [l2t(t2l(pt[0]) + ddl), pt[1] + ddp];
+    const poz = d.k === 'uzun' || d.k === 'kisa';
     if (d.k === 'hline') d.a = [d.a[0], p[1]];
-    else if (tut.yer === 'a') d.a = p;
-    else if (tut.yer === 'b') d.b = p;
-    else { const ddl = q[0] - tut.p0[0], ddp = q[1] - tut.p0[1]; d.a = [l2t(t2l(d.a[0]) + ddl), d.a[1] + ddp]; d.b = [l2t(t2l(d.b[0]) + ddl), d.b[1] + ddp]; }
+    else if (d.k === 'vline') d.a = [p[0], d.a[1]];
+    else if (tut.yer === 'a') { if (poz) { const dp = p[1] - d.a[1]; d.a = p; d.b = [d.b[0], d.b[1] + dp]; d.c = [p[0], d.c[1] + dp]; } else d.a = p; }
+    else if (tut.yer === 'b') d.b = poz ? [p[0], p[1]] : p;
+    else if (tut.yer === 'c') d.c = poz ? [d.a[0], p[1]] : p;
+    else { const ddl = q[0] - tut.p0[0], ddp = q[1] - tut.p0[1]; d.a = kay(d.a, ddl, ddp); if (d.b) d.b = kay(d.b, ddl, ddp); if (d.c) d.c = kay(d.c, ddl, ddp); }
     const l = [...benim]; l[tut.i] = d; cizim = { ...cizim, [sym]: l }; ciz();
   }
   function birak(e) { if (!tut || (e && e.pointerId != null && e.pointerId !== tut.id)) return; tut = null; kaydet(benim); ciz(); }
@@ -317,7 +374,6 @@
   // grafik sürüklenirken çizimleri birlikte taşı
   function canli() { cancelAnimationFrame(akis); const f = () => { ciz(); akis = requestAnimationFrame(f); }; f(); }
   function dur() { cancelAnimationFrame(akis); ciz(); }
-  const ADLAR = { trend: 'Trend çizgisi', hline: 'Yatay çizgi', rect: 'Kutu', fib: 'Fibonacci' };
 
   // hisse seçimi: kod, şirket adı ya da yazım hatası
   function sec(s, dogrudan = false) {
@@ -393,25 +449,39 @@
   <div class="cvw" style:min-height={(300 + altSay * 80) + 'px'}>
     <div class="cv" bind:this={el} aria-label="{sym} mum grafiği" onpointerdown={canli} onpointerup={dur} onpointercancel={dur} onpointerleave={dur}></div>
     <canvas class={['ov', { aktif: !!arac }]} bind:this={cvs} onpointerdown={pdown} onpointermove={pmove} onpointerup={pup} onpointercancel={pup} aria-hidden="true"></canvas>
+    <div class="cubuk" role="toolbar" aria-label="Çizim araçları" aria-orientation="vertical">
+      {#each GRUPLAR as g}
+        <button type="button" class={{on: grupAc === g.k || g.a.some(x => x[0] === arac)}} aria-label={g.ad} aria-expanded={g.a.length > 1 ? grupAc === g.k : undefined}
+          onclick={() => { if (g.a.length === 1) { grupAc = ''; aracSec(g.a[0][0]); } else grupAc = grupAc === g.k ? '' : g.k; }}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={IKON[g.k]} fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </button>
+      {/each}
+    </div>
+    {#if grupAc}
+      {@const g = GRUPLAR.find(x => x.k === grupAc)}
+      <div class="acil glass" role="menu" aria-label={g.ad} style:top={(8 + GRUPLAR.indexOf(g) * 42) + 'px'}>
+        {#each g.a as [k, ad]}<button type="button" role="menuitem" class={{on: arac === k}} onclick={() => { grupAc = ''; arac = ''; aracSec(k); }}>{ad}</button>{/each}
+      </div>
+    {/if}
     {#if leg}
       <div class="leg">
         <span>{zaman(leg.t)}</span> A <b>{tr(leg.o)}</b> Y <b>{tr(leg.h)}</b> D <b>{tr(leg.l)}</b> K <b>{tr(leg.c)}</b>
         <b class={leg.ch >= 0 ? 'up' : 'dn'}>{sgn(leg.ch)}</b> <span>Hacim {hac(leg.v)}</span>
       </div>
     {/if}
-    {#if arac}<div class="ipucu">{arac === 'hline' ? 'Çizgi için grafiğe dokun' : arac === 'olc' ? 'Ölçmek için sürükle' : 'Çizmek için başlangıçtan bitişe sürükle'}</div>
+    {#if arac}<div class="ipucu">{TEK.has(arac) ? (arac === 'metin' ? 'Notun yerine dokun' : 'Yerine dokun') : arac === 'olc' ? 'Ölçmek için sürükle' : 'Çizmek için başlangıçtan bitişe sürükle'}</div>
     {:else if olcY}<div class="ipucu">Ölçüm {olcY} · kapatmak için grafiğe dokun</div>{/if}
     {#if secili >= 0 && benim[secili]}
       <div class="smenu glass" role="toolbar" aria-label="Seçili çizim">
-        <span>{ADLAR[benim[secili].k] || 'Çizim'}{benim[secili].kilit ? ' · kilitli' : ''}</span>
+        <span>{ADI[benim[secili].k] || 'Çizim'}{benim[secili].kilit ? ' · kilitli' : ''}</span>
         <button type="button" onclick={seciliKilit}>{benim[secili].kilit ? 'Kilidi aç' : 'Kilitle'}</button>
         <button type="button" class="dng" onclick={seciliSil}>Sil</button>
         <button type="button" onclick={() => { secili = -1; ciz(); }}>Kapat</button>
       </div>
     {/if}
   </div>
-  <div class="cips arac" role="group" aria-label="Çizim araçları">
-    {#each ARAC as a}<button type="button" class={{on: arac === a.k}} aria-pressed={arac === a.k} onclick={() => aracSec(a.k)}>{a.ad}</button>{/each}
+  <div class="cips arac" role="group" aria-label="Çizim düzeni">
+    {#if arac}<span class="sub">Seçili araç: {ADI[arac]}</span><button type="button" onclick={() => aracSec(arac)}>Vazgeç</button>{/if}
     <button type="button" disabled={!benim.length} onclick={geriAl}>Geri al</button>
     <button type="button" class="dng" disabled={!benim.length} onclick={hepsiniSil}>Çizimleri sil</button>
   </div>
@@ -454,8 +524,15 @@
   .cv{position:absolute;inset:0}
   .ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
   .ov.aktif{pointer-events:auto;touch-action:none;cursor:crosshair}
-  .leg{position:absolute;left:8px;top:6px;z-index:4;font-size:12px;color:var(--mut);pointer-events:none;font-variant-numeric:tabular-nums;background:rgba(4,22,26,.6);border-radius:8px;padding:2px 6px;max-width:calc(100% - 80px)}
+  .leg{position:absolute;left:52px;top:6px;z-index:4;font-size:12px;color:var(--mut);pointer-events:none;font-variant-numeric:tabular-nums;background:rgba(4,22,26,.6);border-radius:8px;padding:2px 6px;max-width:calc(100% - 80px)}
   .leg b{color:var(--ink);font-weight:600}
+  .cubuk{position:absolute;left:4px;top:8px;z-index:6;display:flex;flex-direction:column;gap:2px;padding:3px;border-radius:12px;background:rgba(4,22,26,.78);border:1px solid rgba(255,255,255,.1)}
+  .cubuk button{width:38px;height:40px;border:0;border-radius:9px;background:none;display:grid;place-items:center;color:var(--ink)}
+  .cubuk button.on{background:#e8f6f4;color:#04161a}
+  .cubuk svg{width:20px;height:20px}
+  .acil{position:absolute;left:50px;z-index:7;display:flex;flex-direction:column;padding:4px;border-radius:12px;background-color:rgba(6,30,34,.97);min-width:170px}
+  .acil button{min-height:42px;text-align:left;padding:0 12px;border:0;border-radius:9px;background:none;font-size:14px}
+  .acil button.on{background:#e8f6f4;color:#04161a}
   .smenu{position:absolute;left:50%;top:34px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-radius:14px;background-color:rgba(6,30,34,.95);font-size:13px;white-space:nowrap}
   .smenu button{min-height:36px;padding:0 10px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:transparent;font-size:13px}
   .smenu .dng{color:var(--dn);border-color:rgba(255,138,148,.45)}

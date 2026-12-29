@@ -1,7 +1,17 @@
 <script>
   import { tick } from 'svelte';
-  import { S, toast } from './store.svelte.js';
-  import { sor, LS } from './api.js';
+  import { S, toast, openChart } from './store.svelte.js';
+  import { sor, LS, hisseListe } from './api.js';
+
+  // cevaptaki hisse kodlarına dokununca grafik açılır
+  let kodlar = $state(new Set());
+  hisseListe().then(l => { kodlar = new Set(l.map(x => x[0])); }).catch(() => {});
+  function parca(t) {
+    const set = new Set([...kodlar, ...S.list.map(x => x.sym)]), out = []; let son = 0;
+    for (const m of String(t).matchAll(/\b[A-Z][A-Z0-9]{2,5}\b/g)) { if (!set.has(m[0])) continue; if (m.index > son) out.push({ t: t.slice(son, m.index) }); out.push({ t: m[0], s: m[0] }); son = m.index + m[0].length; }
+    if (son < t.length) out.push({ t: t.slice(son) });
+    return out;
+  }
 
   let H = $state(LS.get('yeniSorH', []));
   let q = $state(''), busy = $state(false), chat;
@@ -44,7 +54,7 @@
   {#each H as m}
     <div class="msg me">{m.q}</div>
     {#if m.err}<div class="msg ai err"><b>Pusula</b>{m.err}</div>
-    {:else if m.a}<div class="msg ai"><b>Pusula</b>{m.shown || m.a}</div>
+    {:else if m.a}<div class="msg ai"><b>Pusula</b>{#each parca(m.shown || m.a) as pc}{#if pc.s}<button class="slink" type="button" aria-label="{pc.s} grafiğini aç" onclick={() => openChart(pc.s)}>{pc.t}</button>{:else}{pc.t}{/if}{/each}</div>
     {:else}<div class="msg ai"><b>Pusula</b><span class="sub">düşünüyor…</span></div>{/if}
   {/each}
 </div>

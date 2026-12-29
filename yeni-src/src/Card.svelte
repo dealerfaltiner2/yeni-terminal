@@ -82,7 +82,7 @@
   <span class="stamp l" style:opacity={Math.min(1, Math.max(0, -px / 90))}>GEÇ</span>
   <span class="stamp r" style:opacity={Math.min(1, Math.max(0, px / 90))}>TAKİP</span>
   <div class="sym">
-    <div><h2>{x.sym}</h2><span class="sub">{srcName(x.src)} · {trClock(x.t)}{x.dir && x.dir !== 'AL' ? ' · ' + x.dir : ''}</span></div>
+    <div><h2><button class="symb" type="button" aria-label="{x.sym} grafiğini aç" onclick={() => openChart(x)}>{x.sym}</button></h2><span class="sub">{srcName(x.src)} · {trClock(x.t)}{x.dir && x.dir !== 'AL' ? ' · ' + x.dir : ''}</span></div>
     <span class={["kind",{fav}]}>{fav ? 'Takipte' : l.lab}</span>
   </div>
   <div class="px">{q ? tr(q.px) : tr(x.px)}<small class={l.p == null ? '' : l.p >= 0 ? 'up' : 'dn'}>{l.p == null ? '' : sgn(l.p) + (l.closed ? ' sonuç' : ' girişten')}</small></div>

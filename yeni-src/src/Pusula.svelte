@@ -1,6 +1,6 @@
 <script>
   import { onMount } from 'svelte';
-  import { S, live, openSignal } from './store.svelte.js';
+  import { S, live, openSignal, openChart } from './store.svelte.js';
   import { sonar, SWEEP } from './sonar.js';
   import { karne, srcName, sgn, tr, trClock, trDay } from './api.js';
   import { setTab } from './store.svelte.js';
@@ -120,10 +120,13 @@
       <span class="t">Sinyaller · dokun, kartı aç</span>
       {#if rows.length}
         {#each rows.slice(0, 6) as r (r.x.sym + r.x.src + r.x.t)}
-          <button class="pos" type="button" onclick={() => openSignal(r.x)}>
-            <span><b>{r.x.sym}</b> <span class="sub">{srcName(r.x.src)} · {trClock(r.x.t)}</span></span>
-            <span class="r"><b class={r.l.p == null ? '' : r.l.p >= 0 ? 'up' : 'dn'}>{sgn(r.l.p)}</b><span class="sub">{r.l.lab}</span></span>
-          </button>
+          <div class="pos">
+            <button class="psym" type="button" aria-label="{r.x.sym} grafiğini aç" onclick={() => openChart(r.x)}>{r.x.sym}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v3M7 17v3M5 7h4v10H5zM17 3v5M17 15v4M15 8h4v7h-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+            <button class="pkart" type="button" onclick={() => openSignal(r.x)}>
+              <span class="sub">{srcName(r.x.src)} · {trClock(r.x.t)}</span>
+              <span class="r"><b class={r.l.p == null ? '' : r.l.p >= 0 ? 'up' : 'dn'}>{sgn(r.l.p)}</b><span class="sub">{r.l.lab}</span></span>
+            </button>
+          </div>
         {/each}
         {#if rows.length > 6}<button class="more" type="button" onclick={() => openSignal(rows[6].x)}>Tümü ({rows.length})</button>{/if}
       {:else}<p class="sub">{S.err ? 'Sinyaller alınamadı.' : 'Henüz sinyal yok.'}</p>{/if}

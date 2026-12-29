@@ -45,6 +45,11 @@ p{margin:0}
 .bsym{display:block;font-family:"Space Grotesk",sans-serif;font-size:22px}
 .pos{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border:0;border-top:1px solid rgba(255,255,255,.08);background:none;width:100%;text-align:left;min-height:48px;font-size:15px}
 .pos:first-of-type{border-top:0}
+.psym{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 10px 0 0;border:0;background:none;font-weight:700;font-size:15px}
+.psym svg{width:15px;height:15px;opacity:.6}
+.pkart{flex:1;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;border:0;background:none;text-align:left;padding:0}
+.symb{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);text-underline-offset:6px}
+.slink{background:none;border:0;padding:0;font:inherit;color:var(--ai);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .pos .r{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
 .more{margin-top:6px;width:100%;min-height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:none;font-size:14px}
 .bars div{display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0}
