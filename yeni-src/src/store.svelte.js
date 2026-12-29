@@ -1,8 +1,9 @@
 // Uygulamanın ortak durumu (Svelte 5 runes)
-import { feed, quotes, stats, firstPerSym, outcome, hasBase, inSession, LS, srcName } from './api.js';
+import { feed, quotes, stats, hello, firstPerSym, outcome, hasBase, inSession, LS, srcName } from './api.js';
 
 export const S = $state({
   ready: hasBase(),
+  gate: '',         // '' | 'wait' | 'blocked' | 'check'
   tab: 'home',
   day: '', today: true,
   list: [],          // hisse + kaynak başına ilk sinyal
@@ -75,10 +76,13 @@ export async function loadQuotes() {
 export async function loadStats() { try { S.st = await stats(); } catch (e) {} }
 
 let timers = [];
-export function start() {
+export async function start() {
   stop();
   if (!hasBase()) { S.ready = false; return; }
-  S.ready = true;
+  S.ready = true; S.gate = 'check';
+  try { const h = await hello(); S.gate = h.blocked ? 'blocked' : h.wait ? 'wait' : ''; }
+  catch (e) { S.gate = ''; S.err = e.message; }
+  if (S.gate) return;
   loadFeed().then(loadQuotes); loadStats();
   const fast = () => !document.hidden && inSession();
   timers.push(setInterval(() => { if (fast()) loadQuotes(); }, 10e3));

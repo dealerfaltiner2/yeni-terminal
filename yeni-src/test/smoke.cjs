@@ -12,6 +12,8 @@ function mkFetch(mode) {
     if (mode === 'fail') throw new Error('ağ yok');
     const u = new URL(url); const p = u.pathname.split('/').pop();
     const J = o => ({ ok: true, status: 200, json: async () => o });
+    if (p === 'hello') return J({ ok: true, wait: mode === 'wait', blocked: false });
+    if (mode === 'wait') return { ok: false, status: 403, json: async () => ({ ok: false, error: 'bu cihaz ana cihazın onayını bekliyor', wait: true }) };
     if (p === 'sigtoday') {
       const d = u.searchParams.get('d');
       if (mode === 'empty' && !d) return J({ ok: true, list: [] });
@@ -43,6 +45,7 @@ async function run(name, mode, proxy) {
   const d = w.document, txt = () => d.body.textContent;
   const res = { name, errs };
   if (!proxy) { res.kurulum = !!d.querySelector('.setup'); }
+  else if (mode === 'wait') { res.onay = /Onay bekleniyor/.test(txt()); res.helloAdli = w.fetch.calls.some(u => /\/hello\?.*name=Yeni/.test(u)); }
   else {
     res.tabs = d.querySelectorAll('.tabbar button').length;
     res.blips = d.querySelectorAll('.blip').length;
@@ -61,7 +64,7 @@ async function run(name, mode, proxy) {
   return res;
 }
 (async () => {
-  const a = await run('normal', 'ok', true), b = await run('bugün boş', 'empty', true), c = await run('sunucu yok', 'fail', true), e = await run('adres yok', 'ok', false);
-  const ok = !a.errs.length && !b.errs.length && !c.errs.length && !e.errs.length && a.tabs === 4 && a.blips >= 3 && a.rows === 3 && a.karne === 2 && a.kartlar === 3 && a.takip === 1 && a.sorYanit && a.menuEskiLink && a.anahtarUrlde && b.fallbackNote && e.kurulum;
+  const g = await run('onay bekliyor', 'wait', true), a = await run('normal', 'ok', true), b = await run('bugün boş', 'empty', true), c = await run('sunucu yok', 'fail', true), e = await run('adres yok', 'ok', false);
+  const ok = !g.errs.length && g.onay && g.helloAdli && !a.errs.length && !b.errs.length && !c.errs.length && !e.errs.length && a.tabs === 4 && a.blips >= 3 && a.rows === 3 && a.karne === 2 && a.kartlar === 3 && a.takip === 1 && a.sorYanit && a.menuEskiLink && a.anahtarUrlde && b.fallbackNote && e.kurulum;
   console.log(ok ? 'HEPSİ GEÇTİ' : 'HATA VAR'); process.exit(ok ? 0 : 1);
 })();

@@ -19,8 +19,9 @@ function devId() {
   return d;
 }
 export const qAdd = (u, q) => q ? u + (u.indexOf('?') < 0 ? '?' : '&') + q : u;
-const dq = u => qAdd(u, 'dev=' + devId());
 const ownQ = () => { const t = LS.get('ownTok', ''); return t ? 'own=' + encodeURIComponent(t) : ''; };
+// cihaz kimliği her istekte; ana cihazın kodu bu cihazda kayıtlıysa o da (sunucu ana cihazı onay sormadan tanır)
+const dq = u => qAdd(qAdd(u, 'dev=' + devId()), ownQ());
 
 async function call(path, opt = {}, ms = 15000) {
   if (!hasBase()) throw new Error('Sunucu adresi ayarlı değil');
@@ -35,6 +36,14 @@ async function call(path, opt = {}, ms = 15000) {
   } catch (e) {
     throw new Error(e && e.name === 'AbortError' ? 'Zaman aşımı' : (e && e.message) || 'Sunucuya ulaşılamadı');
   } finally { clearTimeout(to); }
+}
+
+// Cihazı sunucuya tanıt (eski Pusula'daki gibi). Yeni cihaz, ana cihaz onaylayana kadar veri alamaz.
+export async function hello() {
+  const app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone ? 1 : 0;
+  const name = LS.get('devName', '') || 'Yeni Pusula';
+  const j = await call('/hello?name=' + encodeURIComponent(name) + '&v=16.2&app=' + app);
+  return { wait: !!(j && j.wait), blocked: !!(j && j.blocked) };
 }
 
 // Türkiye saati
@@ -86,7 +95,7 @@ export async function bars(sym, tf = '5', n = 80) {
 // Pusula'ya Sor (sunucudaki ücretsiz yapay zekâ zinciri). Soru hakkı sunucuda sayılır.
 export async function sor(q, h, s) {
   const body = JSON.stringify({ q, h: (h || []).slice(-3), s: (s || []).slice(0, 3), f: {}, m: [] });
-  const j = await call(qAdd('/sor', ownQ()), { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body }, 70000);
+  const j = await call('/sor', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body }, 70000);
   if (j && j.ok && j.txt) return j.txt;
   throw new Error((j && (j.err || j.error)) || 'Cevap alınamadı');
 }

@@ -6,6 +6,7 @@
   import Sor from './Sor.svelte';
   import Menu from './Menu.svelte';
   import Kurulum from './Kurulum.svelte';
+  import Onay from './Onay.svelte';
 
   onMount(() => {
     try { const tg = window.Telegram?.WebApp; if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor?.('#04161a'); tg.setBackgroundColor?.('#04161a'); } } catch (e) {}
@@ -30,6 +31,8 @@
 
   {#if !S.ready}
     <Kurulum />
+  {:else if S.gate}
+    <Onay />
   {:else}
     <main class="scr">
       {#if S.tab === 'home'}<Pusula />
