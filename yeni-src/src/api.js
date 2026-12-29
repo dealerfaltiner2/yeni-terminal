@@ -46,6 +46,28 @@ export async function hello() {
   return { wait: !!(j && j.wait), blocked: !!(j && j.blocked) };
 }
 
+
+// Ana ekrana eklerken ayarları taşımak için: iPhone'da ana ekran uygulamasının deposu Safari'den ayrıdır.
+// Menü'deki "hazırla" düğmesi adresin sonuna #kur=… ekler; ana ekran uygulaması ilk açılışta okur ve adresten siler.
+const b64 = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64 = s => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
+export function kurLink() {
+  return '#kur=' + b64(JSON.stringify({ p: LS.get('tvproxy', ''), d: LS.get('devId', ''), o: LS.get('ownTok', ''), n: LS.get('devName', '') }));
+}
+export function kurAl() {
+  const m = /^#kur=([A-Za-z0-9_-]+)$/.exec(location.hash || '');
+  if (!m) return false;
+  try {
+    const c = JSON.parse(unb64(m[1]));
+    if (c.p && !LS.get('tvproxy', '')) LS.set('tvproxy', c.p);
+    if (/^[a-z0-9]{12,32}$/.test(c.d || '') && !LS.get('devId', '')) LS.set('devId', c.d);
+    if (c.o && !LS.get('ownTok', '')) LS.set('ownTok', c.o);
+    if (c.n && !LS.get('devName', '')) LS.set('devName', c.n);
+  } catch (e) {}
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  return true;
+}
+
 // Türkiye saati
 const TRMS = 3 * 3600e3;
 export const trDay = (t = Date.now()) => new Date(t + TRMS).toISOString().slice(0, 10);

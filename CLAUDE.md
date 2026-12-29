@@ -32,7 +32,7 @@ Fatih her yeni oturumun ilk mesajında rolü söyler: "Rolün: GELİŞTİRİCİ"
 - `yeni/` + `yeni-src/` (v16 önizleme, 29.12, Fatih onayıyla) — YENİ PUSULA arayüzü, eskisinin yanında ayrı adres: https://dealerfaltiner2.github.io/yeni-terminal/yeni/ .
   Kaynak `yeni-src/` (Svelte 5 + Vite), derlenmiş hali `yeni/` (elle düzenleme; `cd yeni-src && npm run build`, test `npm test`). Eski `index.html`, sunucu ve sinyal kuralları DEĞİŞMEDİ.
   Sunucu adresini eskisiyle aynı cihazda `localStorage.tvproxy`'den okur (aynı kaynak), adres/anahtar koda yazılmaz. Okuduğu yollar: hello (cihaz adı "Yeni Pusula"; yeni cihaz ana cihaz onayı bekler, ekranda anlatılır), sigtoday?src=feed, sigstats, scan, bars, sor (soru hakkı sayılır).
-  Sekmeler: Pusula (WebGL sonar + kutular + karne), Sinyaller (kaydırılan kartlar, takip localStorage `yeniTakip`), Sor, Menü (eski ekranlara bağlantı). Henüz yok: sektör ısısı, emir akışı ısısı, kendi servis çalışanı, Telegram mini app girişi.
+  Sekmeler: Pusula (WebGL sonar + kutular + karne), Sinyaller (kaydırılan kartlar, takip localStorage `yeniTakip`), Sor, Menü (eski ekranlara bağlantı). Kendi ikonu (yeni-src/public/icon-*.png) ve "Ana ekran için hazırla": iPhone ana ekran uygulamasının deposu Safari'den ayrı olduğu için ayarlar #kur=… ile taşınır (manifest bilerek yok; start_url adresteki #kur'u düşürebilir). Henüz yok: sektör ısısı, emir akışı ısısı, kendi servis çalışanı, Telegram mini app girişi.
 - `pine/` — Pine v6 göstergeleri. Sunucu 5 dk'da bir değişenleri derleyip kullanıcının
   TradingView "Göstergelerim"ine kaydeder (başarıda mesaj yok, hatada Telegram).
   NABIZ testte başarısız oldu (30 hisse, 6 ayar, hepsi eksi) ve silindi. Yeni göstergeler ÖNCE worker/src/strat.js aday yarışında test edilir, sonra Pine yazılır.

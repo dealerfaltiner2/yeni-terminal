@@ -28,9 +28,9 @@ function mkFetch(mode) {
   };
   f.calls = calls; return f;
 }
-async function run(name, mode, proxy) {
+async function run(name, mode, proxy, hash = '') {
   const errs = [];
-  const dom = new JSDOM('<!DOCTYPE html><body><div id="app"></div></body>', { url: 'https://dealerfaltiner2.github.io/yeni-terminal/yeni/', runScripts: 'outside-only', pretendToBeVisual: true });
+  const dom = new JSDOM('<!DOCTYPE html><body><div id="app"></div></body>', { url: 'https://dealerfaltiner2.github.io/yeni-terminal/yeni/' + hash, runScripts: 'outside-only', pretendToBeVisual: true });
   const w = dom.window;
   w.addEventListener('error', e => errs.push(e.message));
   w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
@@ -44,7 +44,8 @@ async function run(name, mode, proxy) {
   await wait(600);
   const d = w.document, txt = () => d.body.textContent;
   const res = { name, errs };
-  if (!proxy) { res.kurulum = !!d.querySelector('.setup'); }
+  if (hash) { res.tasindi = JSON.parse(w.localStorage.getItem('tvproxy') || '""').startsWith('wss://') && w.localStorage.getItem('devId') === JSON.stringify('abcdefabcdef12') && !w.location.hash && d.querySelectorAll('.tabbar button').length === 4; }
+  else if (!proxy) { res.kurulum = !!d.querySelector('.setup'); }
   else if (mode === 'wait') { res.onay = /Onay bekleniyor/.test(txt()); res.helloAdli = w.fetch.calls.some(u => /\/hello\?.*name=Yeni/.test(u)); }
   else {
     res.tabs = d.querySelectorAll('.tabbar button').length;
@@ -64,7 +65,9 @@ async function run(name, mode, proxy) {
   return res;
 }
 (async () => {
+  const kur = '#kur=' + Buffer.from(JSON.stringify({ p: 'wss://bist-tv.example.workers.dev/ANAHTAR', d: 'abcdefabcdef12', o: '', n: '' })).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const h = await run('ana ekran ayar taşıma', 'ok', false, kur);
   const g = await run('onay bekliyor', 'wait', true), a = await run('normal', 'ok', true), b = await run('bugün boş', 'empty', true), c = await run('sunucu yok', 'fail', true), e = await run('adres yok', 'ok', false);
-  const ok = !g.errs.length && g.onay && g.helloAdli && !a.errs.length && !b.errs.length && !c.errs.length && !e.errs.length && a.tabs === 4 && a.blips >= 3 && a.rows === 3 && a.karne === 2 && a.kartlar === 3 && a.takip === 1 && a.sorYanit && a.menuEskiLink && a.anahtarUrlde && b.fallbackNote && e.kurulum;
+  const ok = h.tasindi && !h.errs.length && !g.errs.length && g.onay && g.helloAdli && !a.errs.length && !b.errs.length && !c.errs.length && !e.errs.length && a.tabs === 4 && a.blips >= 3 && a.rows === 3 && a.karne === 2 && a.kartlar === 3 && a.takip === 1 && a.sorYanit && a.menuEskiLink && a.anahtarUrlde && b.fallbackNote && e.kurulum;
   console.log(ok ? 'HEPSİ GEÇTİ' : 'HATA VAR'); process.exit(ok ? 0 : 1);
 })();
