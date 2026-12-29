@@ -1,6 +1,7 @@
 <script>
   import { S, setTab } from './store.svelte.js';
   import { base, LS, kurLink } from './api.js';
+  const sahip = !!LS.get('ownTok', '');   // ana cihaz: eski Pusula'daki sahip kodu bu cihazda kayıtlı
   const host = (() => { try { return new URL(base()).host; } catch (e) { return ''; } })();
   let hazir = $state(false);
   const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
@@ -19,6 +20,9 @@
         <span class="sub">Hazır. Şimdi Safari'nin alt çubuğundaki Paylaş düğmesine bas, "Ana Ekrana Ekle"yi seç ve "Ekle" de. Eski Pusula ikonunu istersen sonra silebilirsin.</span>
       {/if}
     </div>
+  {/if}
+  {#if sahip}
+    <a class="row glass" href="../?eski=1&tab=set">Ayarlar<span class="sub">Yalnız ana cihazda görünür: bağlı cihazlar ve onay, sunucu, Telegram, sinyal ayarları</span></a>
   {/if}
   <button class="row glass" type="button" onclick={() => setTab('karne')}>Karne<span class="sub">Her sinyal kaynağının işlem başı sonucu: kalanlar ve çıkanlar</span></button>
   <a class="row glass" href="../?eski=1">Eski Pusula'yı aç<span class="sub">Grafik, Alarm, İşlemlerim, Haberler, Ayarlar ve tüm eski ekranlar orada</span></a>

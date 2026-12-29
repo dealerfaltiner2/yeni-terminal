@@ -9428,6 +9428,8 @@ async function sorAsk(q,o){o=o||{};if(SOR.busy||!sorOk())return;const b=srvBase(
  SOR.busy=0;LS.set('sorh',SOR.h.filter(o=>o.a));sorDraw(1)}
 (function(){const _g=goBack,_c=canBack;goBack=window.goBack=function(){if(ovOpen('sorsheet')){psClose('sorsheet');return 'sor'}return _g.apply(this,arguments)};canBack=window.canBack=function(){return ovOpen('sorsheet')||_c.apply(this,arguments)};
  const _l=kokLow;kokLow=window.kokLow=function(o){const e=document.getElementById('kpsor'),v=sorOk()?'1':'0';if(e&&e.dataset.v!==v){e.dataset.v=v;e.innerHTML=v==='1'?sorKart():''}return _l.apply(this,arguments)}})();   // v15.33: kart ayrı kutuda, bir kez çizilir (kokLow sık yeniden yazılır → animasyon baştan başlardı)
+// v16.4 (29.12, Fatih: 'ayarlar bölümü yeni Pusula'da görünmüyor'): yeni Pusula Menü > Ayarlar → ../?eski=1&tab=set doğrudan Ayarlar sekmesini açar (misafir kuralı showTab'da aynen geçerli)
+if(/[?&]tab=set(&|$)/.test(location.search))setTimeout(()=>{try{showTab('set')}catch(e){}},400);
 </script>
 </body>
 </html>

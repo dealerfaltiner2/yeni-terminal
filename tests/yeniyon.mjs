@@ -19,6 +19,7 @@ ok(run('', '', undefined, {}, { TelegramWebviewProxy: {} }).to === null, 'Telegr
 ok(run('', '', undefined, {}, { TelegramWebview: {} }).to === null, 'Telegram Android görünümü eski arayüzde');
 const t = run('', '#tgWebAppData=x'); ok(t.store.eskiPusula === '1', 'Telegram içinde yeniden yükleme de eski arayüzde kalır');
 const e = run('?eski=1', ''); ok(e.to === null && e.store.eskiPusula === '1', '?eski=1 eski arayüzü açar ve oturumda hatırlar');
+ok(run('?eski=1&tab=set', '').to === null, 'yeni Pusula Ayarlar bağlantısı eski arayüzde açılır');
 ok(run('', '', undefined, { eskiPusula: '1' }).to === null, 'aynı oturumda yeniden yükleme eski arayüzde kalır');
 ok(run('?app=1&x=1', '').to === null, 'başka sorgu eski arayüzde');
 ok(run('', '', undefined, {}, {}, 'file:').to === null, 'dosyadan açılış (arayüz testleri) eski arayüzde');
