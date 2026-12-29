@@ -44,10 +44,18 @@ export async function hello() {
   // eski Pusula'dan gelen cihazın (devId zaten kayıtlı) sunucudaki adı korunur: boş ad gönderilir
   const eski = /^[a-z0-9]{12,32}$/.test(LS.get('devId', ''));
   const name = LS.get('devName', '') || (eski ? '' : 'Yeni Pusula');
-  const j = await call('/hello?name=' + encodeURIComponent(name) + '&v=16.4&app=' + app);
-  return { wait: !!(j && j.wait), blocked: !!(j && j.blocked) };
+  const j = await call('/hello?name=' + encodeURIComponent(name) + '&v=16.10&app=' + app);
+  return { wait: !!(j && j.wait), blocked: !!(j && j.blocked), bot: !!(j && j.bot) };
 }
 
+
+// Ana cihaz yönetimi (yalnız sahip kodu olan cihazda; sunucu da kodu ister)
+export const devices = () => call('/devices');
+export const devOk = (id, b) => call('/dev-ok?id=' + encodeURIComponent(id) + '&b=' + (b ? 1 : 0));
+export const devBlock = (id, b) => call('/dev-block?id=' + encodeURIComponent(id) + '&b=' + (b ? 1 : 0));
+export const srvStatus = () => call('/status');
+export const benimId = () => LS.get('devId', '');
+export async function adKaydet(ad) { LS.set('devName', String(ad || '').trim().slice(0, 24)); return hello(); }
 
 // Ana cihaz kodu (eski Pusula Ayarlar > 'Ana cihaz kodunu kopyala'): sunucuya sorulur, doğruysa bu cihazda saklanır
 export async function sahipKodGir(kod) {

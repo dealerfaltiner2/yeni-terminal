@@ -1,11 +1,13 @@
 <script>
   import { onMount } from 'svelte';
   import { S, setTab, start } from './store.svelte.js';
+  import { LS } from './api.js';
   import Pusula from './Pusula.svelte';
   import Sinyaller from './Sinyaller.svelte';
   import Sor from './Sor.svelte';
   import Menu from './Menu.svelte';
   import Karne from './Karne.svelte';
+  import Ayarlar from './Ayarlar.svelte';
   import Kurulum from './Kurulum.svelte';
   import Onay from './Onay.svelte';
 
@@ -40,6 +42,7 @@
       {:else if S.tab === 'sig'}<Sinyaller />
       {:else if S.tab === 'ask'}<Sor />
       {:else if S.tab === 'karne'}<Karne />
+      {:else if S.tab === 'ayarlar' && (S.sahip || LS.get('ownTok', ''))}<Ayarlar />
       {:else}<Menu />{/if}
     </main>
     <nav class="tabbar" aria-label="Sekmeler">

@@ -80,7 +80,7 @@ export async function start() {
   stop();
   if (!hasBase()) { S.ready = false; return; }
   S.ready = true; S.gate = 'check';
-  try { const h = await hello(); S.gate = h.blocked ? 'blocked' : h.wait ? 'wait' : ''; }
+  try { const h = await hello(); S.gate = h.blocked ? 'blocked' : h.wait ? 'wait' : ''; S.bot = h.bot; }
   catch (e) { S.gate = ''; S.err = e.message; }
   if (S.gate) return;
   loadFeed().then(loadQuotes); loadStats();

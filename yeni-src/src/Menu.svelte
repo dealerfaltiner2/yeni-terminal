@@ -26,7 +26,7 @@
     </div>
   {/if}
   {#if sahip}
-    <a class="row glass" href={ayarHref()}>Ayarlar<span class="sub">Yalnız ana cihazda görünür: bağlı cihazlar ve onay, sunucu, Telegram, sinyal ayarları</span></a>
+    <button class="row glass" type="button" onclick={() => setTab('ayarlar')}>Ayarlar<span class="sub">Yalnız ana cihazda görünür: ana sunucu, bağlı cihazlar ve onay, cihaz adı</span></button>
   {:else}
     <div class="row glass">
       <button class="kodbtn" type="button" onclick={() => kodAcik = !kodAcik}>Ana cihaz kodunu gir<span class="sub">Ana cihaz sahibi için: kodu girince Ayarlar burada açılır</span></button>
