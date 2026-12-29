@@ -1,0 +1,308 @@
+{
+ "at": "2026-12-29",
+ "olcu": "İşlem başı ortalama sonuç: +%3 hedef, −%1 stop, ikisi de olmazsa gün sonu. Masraf düşülmeden.",
+ "donem": [
+  "29 Eyl – 11 Kas",
+  "12 Kas – 25 Ara"
+ ],
+ "kaynak": [
+  {
+   "k": "oglen",
+   "ad": "Öğlen Trend",
+   "p1": {
+    "n": 9,
+    "ort": 0.53
+   },
+   "p2": {
+    "n": 24,
+    "ort": 0.43
+   },
+   "karar": "Kalır",
+   "neden": "iki dönemde de artıda"
+  },
+  {
+   "k": "tavan",
+   "ad": "Tavan takibi",
+   "p1": {
+    "n": 446,
+    "ort": 0.23
+   },
+   "p2": null,
+   "karar": "İzlenir",
+   "neden": "11 Kasım'dan beri sinyal üretmiyor"
+  },
+  {
+   "k": "tavan6",
+   "ad": "Tavan sakin açılış",
+   "p1": {
+    "n": 138,
+    "ort": 0.19
+   },
+   "p2": null,
+   "karar": "İzlenir",
+   "neden": "11 Kasım'dan beri sinyal üretmiyor"
+  },
+  {
+   "k": "momentum",
+   "ad": "Momentum",
+   "p1": {
+    "n": 74,
+    "ort": -0.05
+   },
+   "p2": {
+    "n": 104,
+    "ort": 0.09
+   },
+   "karar": "İzlenir",
+   "neden": "yalnız bir dönemde artıda, kanıt yetersiz"
+  },
+  {
+   "k": "kt5",
+   "ad": "EMA Katman 5 dk",
+   "p1": null,
+   "p2": {
+    "n": 366,
+    "ort": 0.04
+   },
+   "karar": "İzlenir",
+   "neden": "yalnız bir dönemde artıda, kanıt yetersiz"
+  },
+  {
+   "k": "gece",
+   "ad": "Gece Kuşu",
+   "p1": {
+    "n": 72,
+    "ort": -0.19
+   },
+   "p2": {
+    "n": 208,
+    "ort": 0.0
+   },
+   "karar": "Çıkar",
+   "neden": "hiçbir dönemde artıda değil"
+  },
+  {
+   "k": "sessiz",
+   "ad": "Sessiz hazırlık",
+   "p1": {
+    "n": 15,
+    "ort": 0.0
+   },
+   "p2": {
+    "n": 18,
+    "ort": -0.04
+   },
+   "karar": "Çıkar",
+   "neden": "hiçbir dönemde artıda değil"
+  },
+  {
+   "k": "aisec",
+   "ad": "AI Seçtikleri",
+   "p1": {
+    "n": 128,
+    "ort": -0.22
+   },
+   "p2": {
+    "n": 361,
+    "ort": -0.07
+   },
+   "karar": "Çıkar",
+   "neden": "hiçbir dönemde artıda değil"
+  },
+  {
+   "k": "yildiz",
+   "ad": "Yıldızlı Algı",
+   "p1": {
+    "n": 44,
+    "ort": -0.2
+   },
+   "p2": {
+    "n": 328,
+    "ort": -0.12
+   },
+   "karar": "Çıkar",
+   "neden": "hiçbir dönemde artıda değil"
+  },
+  {
+   "k": "radar",
+   "ad": "Radar",
+   "p1": {
+    "n": 171,
+    "ort": -0.26
+   },
+   "p2": {
+    "n": 130,
+    "ort": -0.13
+   },
+   "karar": "Çıkar",
+   "neden": "hiçbir dönemde artıda değil"
+  },
+  {
+   "k": "algi",
+   "ad": "Algı",
+   "p1": {
+    "n": 2185,
+    "ort": -0.03
+   },
+   "p2": {
+    "n": 2308,
+    "ort": -0.14
+   },
+   "karar": "Çıkar",
+   "neden": "hiçbir dönemde artıda değil"
+  },
+  {
+   "k": "vdpm",
+   "ad": "Delta destek dönüşü",
+   "p1": {
+    "n": 161,
+    "ort": 0.12
+   },
+   "p2": {
+    "n": 648,
+    "ort": -0.15
+   },
+   "karar": "Çıkar",
+   "neden": "son dönemde ekside"
+  },
+  {
+   "k": "kt1",
+   "ad": "EMA Katman 1 dk",
+   "p1": null,
+   "p2": {
+    "n": 374,
+    "ort": -0.17
+   },
+   "karar": "Çıkar",
+   "neden": "hiçbir dönemde artıda değil"
+  },
+  {
+   "k": "firsat-B",
+   "ad": "Fırsat B",
+   "p1": {
+    "n": 523,
+    "ort": -0.16
+   },
+   "p2": {
+    "n": 776,
+    "ort": -0.19
+   },
+   "karar": "Çıkar",
+   "neden": "hiçbir dönemde artıda değil"
+  },
+  {
+   "k": "firsat-A",
+   "ad": "Fırsat A",
+   "p1": {
+    "n": 40,
+    "ort": -0.03
+   },
+   "p2": {
+    "n": 39,
+    "ort": -0.21
+   },
+   "karar": "Çıkar",
+   "neden": "hiçbir dönemde artıda değil"
+  },
+  {
+   "k": "katman",
+   "ad": "EMA Katman (ilk sürüm)",
+   "p1": {
+    "n": 144,
+    "ort": 0.32
+   },
+   "p2": {
+    "n": 404,
+    "ort": -0.22
+   },
+   "karar": "Çıkar",
+   "neden": "son dönemde ekside"
+  },
+  {
+   "k": "derinlik",
+   "ad": "Derinlik",
+   "p1": null,
+   "p2": {
+    "n": 185,
+    "ort": -0.24
+   },
+   "karar": "Çıkar",
+   "neden": "hiçbir dönemde artıda değil"
+  },
+  {
+   "k": "mikro",
+   "ad": "Derinlik (saniyelik)",
+   "p1": null,
+   "p2": {
+    "n": 51,
+    "ort": -0.24
+   },
+   "karar": "Çıkar",
+   "neden": "hiçbir dönemde artıda değil"
+  },
+  {
+   "k": "kat3",
+   "ad": "EMA Katman",
+   "p1": null,
+   "p2": {
+    "n": 93,
+    "ort": -0.31
+   },
+   "karar": "Çıkar",
+   "neden": "hiçbir dönemde artıda değil"
+  },
+  {
+   "k": "dunguclu",
+   "ad": "Dün güçlü kapanış",
+   "p1": {
+    "n": 23,
+    "ort": -0.64
+   },
+   "p2": {
+    "n": 19,
+    "ort": -0.65
+   },
+   "karar": "Çıkar",
+   "neden": "hiçbir dönemde artıda değil"
+  },
+  {
+   "k": "rsi2",
+   "ad": "RSI2 Dönüş",
+   "p1": null,
+   "p2": {
+    "n": 7,
+    "ort": -1.3
+   },
+   "karar": "Çıkar",
+   "neden": "hiçbir dönemde artıda değil"
+  }
+ ],
+ "grup": [
+  {
+   "k": "algi",
+   "ad": "Algı",
+   "n": 118,
+   "ort": -0.27
+  },
+  {
+   "k": "yildiz",
+   "ad": "Yıldızlı Algı",
+   "n": 154,
+   "ort": -0.25
+  },
+  {
+   "k": "firsat-A",
+   "ad": "Fırsat A",
+   "n": 39,
+   "ort": -0.21
+  },
+  {
+   "k": "kat3",
+   "ad": "EMA Katman",
+   "n": 75,
+   "ort": -0.38,
+   "not": "23–25 Aralık"
+  }
+ ],
+ "grupDonem": "12 Kas – 25 Ara"
+}

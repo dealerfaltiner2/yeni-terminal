@@ -41,8 +41,10 @@ async function call(path, opt = {}, ms = 15000) {
 // Cihazı sunucuya tanıt (eski Pusula'daki gibi). Yeni cihaz, ana cihaz onaylayana kadar veri alamaz.
 export async function hello() {
   const app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone ? 1 : 0;
-  const name = LS.get('devName', '') || 'Yeni Pusula';
-  const j = await call('/hello?name=' + encodeURIComponent(name) + '&v=16.2&app=' + app);
+  // eski Pusula'dan gelen cihazın (devId zaten kayıtlı) sunucudaki adı korunur: boş ad gönderilir
+  const eski = /^[a-z0-9]{12,32}$/.test(LS.get('devId', ''));
+  const name = LS.get('devName', '') || (eski ? '' : 'Yeni Pusula');
+  const j = await call('/hello?name=' + encodeURIComponent(name) + '&v=16.4&app=' + app);
   return { wait: !!(j && j.wait), blocked: !!(j && j.blocked) };
 }
 

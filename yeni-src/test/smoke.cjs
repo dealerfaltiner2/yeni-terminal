@@ -10,8 +10,9 @@ function mkFetch(mode) {
   const f = async (url, opt = {}) => {
     calls.push(url);
     if (mode === 'fail') throw new Error('ağ yok');
-    const u = new URL(url); const p = u.pathname.split('/').pop();
+    const u = new URL(url, 'https://dealerfaltiner2.github.io/yeni-terminal/yeni/'); const p = u.pathname.split('/').pop();
     const J = o => ({ ok: true, status: 200, json: async () => o });
+    if (p === 'karne.json') return { ok: true, status: 200, json: async () => JSON.parse(fs.readFileSync(path.join(dist, 'karne.json'), 'utf8')) };
     if (p === 'hello') return J({ ok: true, wait: mode === 'wait', blocked: false });
     if (mode === 'wait') return { ok: false, status: 403, json: async () => ({ ok: false, error: 'bu cihaz ana cihazın onayını bekliyor', wait: true }) };
     if (p === 'sigtoday') {
@@ -28,7 +29,7 @@ function mkFetch(mode) {
   };
   f.calls = calls; return f;
 }
-async function run(name, mode, proxy, hash = '') {
+async function run(name, mode, proxy, hash = '', devId = '') {
   const errs = [];
   const dom = new JSDOM('<!DOCTYPE html><body><div id="app"></div></body>', { url: 'https://dealerfaltiner2.github.io/yeni-terminal/yeni/' + hash, runScripts: 'outside-only', pretendToBeVisual: true });
   const w = dom.window;
@@ -38,6 +39,7 @@ async function run(name, mode, proxy, hash = '') {
   w.ResizeObserver = class { constructor() {} observe() {} disconnect() {} };
   w.HTMLCanvasElement.prototype.getContext = () => null;
   w.fetch = mkFetch(mode);
+  if (devId) w.localStorage.setItem('devId', JSON.stringify(devId));
   if (proxy) w.localStorage.setItem('tvproxy', JSON.stringify('wss://bist-tv.example.workers.dev/ANAHTAR'));
   try { w.eval(js); } catch (e) { errs.push('çalıştırma: ' + e.message); }
   const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -46,19 +48,20 @@ async function run(name, mode, proxy, hash = '') {
   const res = { name, errs };
   if (hash) { res.tasindi = JSON.parse(w.localStorage.getItem('tvproxy') || '""').startsWith('wss://') && w.localStorage.getItem('devId') === JSON.stringify('abcdefabcdef12') && !w.location.hash && d.querySelectorAll('.tabbar button').length === 4; }
   else if (!proxy) { res.kurulum = !!d.querySelector('.setup'); }
-  else if (mode === 'wait') { res.onay = /Onay bekleniyor/.test(txt()); res.helloAdli = w.fetch.calls.some(u => /\/hello\?.*name=Yeni/.test(u)); }
+  else if (mode === 'wait') { res.onay = /Onay bekleniyor/.test(txt()); res.helloAdli = w.fetch.calls.some(u => /\/hello\?.*name=Yeni/.test(u)); res.helloAdsiz = w.fetch.calls.some(u => /\/hello\?name=&/.test(u)); }
   else {
     res.tabs = d.querySelectorAll('.tabbar button').length;
     res.blips = d.querySelectorAll('.blip').length;
     res.rows = d.querySelectorAll('.pos').length;
     res.karne = d.querySelectorAll('.bars div').length;
     res.fallbackNote = /son işlem gününün|sinyalleri gösteriliyor/.test(txt());
-    res.anahtarUrlde = w.fetch.calls.every(u => u.startsWith('https://bist-tv.example.workers.dev/ANAHTAR/'));
+    res.anahtarUrlde = w.fetch.calls.filter(u => !/karne\.json$/.test(u)).every(u => u.startsWith('https://bist-tv.example.workers.dev/ANAHTAR/'));
     const first = d.querySelector('.pos'); if (first) { first.click(); await wait(400); res.kartlar = d.querySelectorAll('.card').length; }
     const yes = d.querySelector('.act .yes'); if (yes) { yes.click(); await wait(100); res.takip = JSON.parse(w.localStorage.getItem('yeniTakip') || '[]').length; }
     const askTab = [...d.querySelectorAll('.tabbar button')].find(b => /Sor/.test(b.textContent)); askTab && askTab.click(); await wait(200);
     const inp = d.querySelector('#soru'); if (inp) { inp.value = 'ASELS ne durumda?'; inp.dispatchEvent(new w.Event('input')); d.querySelector('form.ask').dispatchEvent(new w.Event('submit', { cancelable: true })); await wait(1500); res.sorYanit = /örnek bir yanıttır/.test(txt()); }
-    const menuTab = [...d.querySelectorAll('.tabbar button')].find(b => /Menü/.test(b.textContent)); menuTab && menuTab.click(); await wait(200); res.menuEskiLink = !!d.querySelector('a[href="../"]');
+    const menuTab = [...d.querySelectorAll('.tabbar button')].find(b => /Menü/.test(b.textContent)); menuTab && menuTab.click(); await wait(200); res.menuEskiLink = !!d.querySelector('a[href="../?eski=1"]');
+    const kb = [...d.querySelectorAll('.menu .row')].find(b => /^Karne/.test(b.textContent)); kb && kb.click(); await wait(400); res.karneSatir = d.querySelectorAll('.karne .kr').length; res.karneKalir = [...d.querySelectorAll('.karne .kk')].some(x => x.textContent === 'Kalır'); res.karneGrup = d.querySelectorAll('.karne .kl').length;;
   }
   console.log(JSON.stringify(res));
   w.close();
@@ -67,7 +70,7 @@ async function run(name, mode, proxy, hash = '') {
 (async () => {
   const kur = '#kur=' + Buffer.from(JSON.stringify({ p: 'wss://bist-tv.example.workers.dev/ANAHTAR', d: 'abcdefabcdef12', o: '', n: '' })).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const h = await run('ana ekran ayar taşıma', 'ok', false, kur);
-  const g = await run('onay bekliyor', 'wait', true), a = await run('normal', 'ok', true), b = await run('bugün boş', 'empty', true), c = await run('sunucu yok', 'fail', true), e = await run('adres yok', 'ok', false);
-  const ok = h.tasindi && !h.errs.length && !g.errs.length && g.onay && g.helloAdli && !a.errs.length && !b.errs.length && !c.errs.length && !e.errs.length && a.tabs === 4 && a.blips >= 3 && a.rows === 3 && a.karne === 2 && a.kartlar === 3 && a.takip === 1 && a.sorYanit && a.menuEskiLink && a.anahtarUrlde && b.fallbackNote && e.kurulum;
+  const g = await run('onay bekliyor', 'wait', true), g2 = await run('eski Pusula cihazı', 'wait', true, '', 'b3ff40b19e284e6e96e4022d'), a = await run('normal', 'ok', true), b = await run('bugün boş', 'empty', true), c = await run('sunucu yok', 'fail', true), e = await run('adres yok', 'ok', false);
+  const ok = h.tasindi && !h.errs.length && !g.errs.length && g.onay && g.helloAdli && !g2.errs.length && g2.helloAdsiz && !g2.helloAdli && a.karneSatir >= 15 && a.karneKalir && a.karneGrup === 4 && !a.errs.length && !b.errs.length && !c.errs.length && !e.errs.length && a.tabs === 4 && a.blips >= 3 && a.rows === 3 && a.karne === 2 && a.kartlar === 3 && a.takip === 1 && a.sorYanit && a.menuEskiLink && a.anahtarUrlde && b.fallbackNote && e.kurulum;
   console.log(ok ? 'HEPSİ GEÇTİ' : 'HATA VAR'); process.exit(ok ? 0 : 1);
 })();

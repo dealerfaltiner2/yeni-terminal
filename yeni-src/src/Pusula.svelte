@@ -3,6 +3,7 @@
   import { S, live, openSignal } from './store.svelte.js';
   import { sonar, SWEEP } from './sonar.js';
   import { karne, srcName, sgn, tr, trClock, trDay } from './api.js';
+  import { setTab } from './store.svelte.js';
 
   const idx = $derived(S.q.XU100 ? S.q.XU100.ch : null);
   const x30 = $derived(S.q.XU030 ? S.q.XU030.ch : null);
@@ -136,8 +137,9 @@
             <div><span>{k.ad}</span><i style="width:{Math.abs(k.avg) / krMax * 50}%;background:{k.avg >= 0 ? '#3ee6b4' : '#ff8a94'}"></i><em class={k.avg >= 0 ? 'up' : 'dn'}>{sgn(k.avg)}</em></div>
           {/each}
         </div>
-        <p class="sub">Masraf düşülmeden. Yeni ölçü (masraf sonrası) sinyal motoru yenilenince gelecek.</p>
+        <p class="sub">Masraf düşülmeden.</p>
       {:else}<p class="sub">Karne yükleniyor…</p>{/if}
+      <button class="more" type="button" onclick={() => setTab('karne')}>Karnenin tamamı: kalan ve çıkan sinyaller</button>
     </div>
   </div>
 </div>

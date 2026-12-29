@@ -5,6 +5,7 @@
   import Sinyaller from './Sinyaller.svelte';
   import Sor from './Sor.svelte';
   import Menu from './Menu.svelte';
+  import Karne from './Karne.svelte';
   import Kurulum from './Kurulum.svelte';
   import Onay from './Onay.svelte';
 
@@ -38,6 +39,7 @@
       {#if S.tab === 'home'}<Pusula />
       {:else if S.tab === 'sig'}<Sinyaller />
       {:else if S.tab === 'ask'}<Sor />
+      {:else if S.tab === 'karne'}<Karne />
       {:else}<Menu />{/if}
     </main>
     <nav class="tabbar" aria-label="Sekmeler">

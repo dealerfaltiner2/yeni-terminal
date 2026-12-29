@@ -1,5 +1,5 @@
 <script>
-  import { S } from './store.svelte.js';
+  import { S, setTab } from './store.svelte.js';
   import { base, LS, kurLink } from './api.js';
   const host = (() => { try { return new URL(base()).host; } catch (e) { return ''; } })();
   let hazir = $state(false);
@@ -8,7 +8,7 @@
   function clearChat() { LS.set('yeniSorH', []); location.reload(); }
 </script>
 
-<header class="hd"><b>Menü</b><span class="sub">yeni Pusula önizlemesi</span></header>
+<header class="hd"><b>Menü</b><span class="sub">yeni Pusula</span></header>
 <div class="scroll menu">
   {#if !standalone}
     <div class="row glass">Ana ekrana ekle
@@ -20,9 +20,10 @@
       {/if}
     </div>
   {/if}
-  <a class="row glass" href="../">Eski Pusula'yı aç<span class="sub">Grafik, Alarm, İşlemlerim, Haberler, Ayarlar ve tüm eski ekranlar orada</span></a>
+  <button class="row glass" type="button" onclick={() => setTab('karne')}>Karne<span class="sub">Her sinyal kaynağının işlem başı sonucu: kalanlar ve çıkanlar</span></button>
+  <a class="row glass" href="../?eski=1">Eski Pusula'yı aç<span class="sub">Grafik, Alarm, İşlemlerim, Haberler, Ayarlar ve tüm eski ekranlar orada</span></a>
   <div class="row glass">Sunucu<span class="sub">{host || 'ayarlı değil'} · eski Pusula ile aynı</span></div>
   <div class="row glass">Takipteki sinyaller<span class="sub">{S.takip.length} sinyal, bu cihazda saklı</span></div>
   <button class="row glass" type="button" onclick={clearChat}>Sohbet geçmişini temizle<span class="sub">yalnız bu cihazdaki Sor geçmişi silinir</span></button>
-  <p class="note">Bu, yeni Pusula'nın ilk sürümü. Sinyaller, fiyatlar ve karne eski Pusula ile aynı sunucudan gelir; sinyal kuralları değişmedi.</p>
+  <p class="note">Pusula'nın ana adresi artık bu yeni sürümü açar. Sinyaller, fiyatlar ve karne eski Pusula ile aynı sunucudan gelir. Telegram grubu ve sinyal motoru eski Pusula ile çalışmaya devam eder.</p>
 </div>
