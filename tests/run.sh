@@ -42,7 +42,7 @@ echo "== Katmanlı EMA v7"; node kat7.mjs || fail=1
 echo "== Derinlik → Algı notu"; node derin.mjs || fail=1
 echo "== Pusula'ya Sor (Gemini)"; node sor.mjs || fail=1
 echo "== Ana adres yönlendirmesi"; node yeniyon.mjs | tail -1 | grep -q "HEPSİ GEÇTİ" && echo "✓ ana adres → yeni Pusula, motor/Telegram eski arayüzde" || { echo "✗ ana adres yönlendirmesi"; fail=1; }
-echo "== Yeni Pusula (/yeni/)"; ( cd ../yeni-src && { [ -d node_modules/jsdom ] || npm install --silent --no-audit --no-fund >/dev/null 2>&1; } && node test/smoke.cjs ../yeni 2>/dev/null | tail -1 | grep -q "HEPSİ GEÇTİ" && echo "✓ yeni arayüz duman testi" ) || { echo "✗ yeni arayüz duman testi"; fail=1; }
+echo "== Yeni Pusula (/yeni/)"; ( cd ../yeni-src && { [ -d node_modules/jsdom ] || npm install --silent --no-audit --no-fund >/dev/null 2>&1; } && node test/smoke.cjs ../yeni 2>/dev/null | tail -1 | grep -q "HEPSİ GEÇTİ" && node test/guncel.cjs src/guncel.js | grep -q "HEPSİ GEÇTİ" && echo "✓ yeni arayüz duman testi" ) || { echo "✗ yeni arayüz duman testi"; fail=1; }
 echo "== Arayüz"; timeout 300 node ui.js || fail=1
 echo "== Sunucu (yerel)"; timeout 300 bash worker.sh > out_worker.txt 2>/dev/null; wr=$?; grep -v agent-proxy out_worker.txt; rm -f out_worker.txt; [ $wr = 0 ] || fail=1
 echo; [ $fail = 0 ] && echo "SONUÇ: HEPSİ GEÇTİ" || echo "SONUÇ: HATA VAR"

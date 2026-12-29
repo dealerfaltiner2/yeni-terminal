@@ -12,6 +12,7 @@ function mkFetch(mode) {
     if (mode === 'fail') throw new Error('ağ yok');
     const u = new URL(url, 'https://dealerfaltiner2.github.io/yeni-terminal/yeni/'); const p = u.pathname.split('/').pop();
     const J = o => ({ ok: true, status: 200, json: async () => o });
+    if (p === 'index.html') return { ok: true, status: 200, text: async () => fs.readFileSync(path.join(dist, 'index.html'), 'utf8') };
     if (p === 'karne.json') return { ok: true, status: 200, json: async () => JSON.parse(fs.readFileSync(path.join(dist, 'karne.json'), 'utf8')) };
     if (p === 'hello') return J({ ok: true, wait: mode === 'wait', blocked: false });
     if (mode === 'wait') return { ok: false, status: 403, json: async () => ({ ok: false, error: 'bu cihaz ana cihazın onayını bekliyor', wait: true }) };
