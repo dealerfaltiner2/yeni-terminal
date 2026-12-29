@@ -56,6 +56,7 @@ export const devBlock = (id, b) => call('/dev-block?id=' + encodeURIComponent(id
 export const srvStatus = () => call('/status');
 export const tgGeri = () => call('/cfg-restore');
 export const tgTest = () => call('/cron-test?force=1&tg=1', {}, 30000);
+export const devDel = id => call('/dev-del?id=' + encodeURIComponent(id) + '&dev=' + encodeURIComponent(LS.get('devId', '')));
 export const benimId = () => LS.get('devId', '');
 export async function adKaydet(ad) { LS.set('devName', String(ad || '').trim().slice(0, 24)); return hello(); }
 

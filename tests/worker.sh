@@ -18,6 +18,13 @@ chk "eski cihaz onaylı" "$(curl -s -m 10 "$B/sigstats?dev=eskicihaz0001")" '"ok
 chk "sahip yolu kodsuz reddedilir" "$(curl -s -m 10 "$B/devices")" "yalnız ana cihaz"
 chk "cihaz onaylama" "$(curl -s -m 10 "$B/dev-ok?id=yenicihaz0001&own=$OWN")" '"ok": ?true'
 chk "onaydan sonra veri gelir" "$(curl -s -m 10 "$B/sigstats?dev=yenicihaz0001")" '"ok": ?true'
+chk "cihaz silme sahipsiz yapılamaz" "$(curl -s -m 10 "$B/dev-del?id=yenicihaz0001")" "yalnız ana cihaz"
+chk "motor silinemez" "$(curl -s -m 10 "$B/dev-del?id=motor0000000001&own=$OWN")" "silinemez"
+chk "kendi cihazın silinemez" "$(curl -s -m 10 "$B/dev-del?id=eskicihaz0001&dev=eskicihaz0001&own=$OWN")" "silinemez"
+curl -s -m 10 "$B/hello?dev=silinecek00001" >/dev/null
+chk "eski cihaz silinir" "$(curl -s -m 10 "$B/dev-del?id=silinecek00001&dev=eskicihaz0001&own=$OWN")" '"silindi": ?1'
+chk "silinen cihaz listede yok" "$(curl -s -m 10 "$B/devices?own=$OWN" | grep -c silinecek00001)" "^0$"
+chk "silinen cihaz dönerse onay bekler" "$(curl -s -m 10 "$B/hello?dev=silinecek00001")" '"wait": ?true'
 chk "KAP listesi onaysız cihaza kapalı" "$(curl -s -m 10 "$B/kap?f=onemli&dev=yabanci000001")" "onayını bekliyor"
 chk "kâğıt bot sonuçları (onaylı cihaz)" "$(curl -s -m 10 "$B/paper?dev=eskicihaz0001")" '"tot"'
 chk "kâğıt bot ayarı sahipsiz değişmez" "$(curl -s -m 10 -X POST -d '{"amt":5000}' "$B/paper-set?dev=eskicihaz0001")" "ana cihaz"

@@ -770,7 +770,7 @@ async function btStep(env) {
 }
 /* ---------- v5.6: ana cihaz (sahip) kilidi + bağlı cihazlar (D1: meta 'owner', tablo dev) ---------- */
 // Sahip kodu D1'de durur → gerekirse Claude D1'den sıfırlayabilir. Kod yokken (ilk kurulum) eski davranış sürer.
-const OWN_ROUTES = new Set(['cfg-restore', 'sor-key', 'lab-karar', 'sigexit', 'yildiz-set', 'aisec-set', 'algirows-set', 'uyeler', 'sync', 'prefs', 'cron-test', 'pine-sync', 'pine-test', 'devices', 'dev-block', 'dev-ok', 'siglog', 'sig-eval', 'pair-create', 'push-sub', 'push-off', 'push-send', 'pos', 'paper-set', 'flow', 'derin', 'derin-list', 'kat7-set', 'mikro-set']);
+const OWN_ROUTES = new Set(['dev-del', 'cfg-restore', 'sor-key', 'lab-karar', 'sigexit', 'yildiz-set', 'aisec-set', 'algirows-set', 'uyeler', 'sync', 'prefs', 'cron-test', 'pine-sync', 'pine-test', 'devices', 'dev-block', 'dev-ok', 'siglog', 'sig-eval', 'pair-create', 'push-sub', 'push-off', 'push-send', 'pos', 'paper-set', 'flow', 'derin', 'derin-list', 'kat7-set', 'mikro-set']);
 // v6.8 YENİ CİHAZ ONAYI: ana cihaz belirlenmişse, onaylanmamış (ok=0) cihaz canlı veri / tarama / mum alamaz.
 // Özellik eklendiğinde kayıtlı tüm cihazlar onaylı sayıldı. Ana cihaz kodu (own) gelen cihaz kendiliğinden onaylanır.
 // Eski sürümler veri yollarında cihaz kimliği göndermiyor → DEV_GRACE tarihine kadar kimliksiz isteğe izin (güncelleme süresi).
@@ -899,6 +899,18 @@ async function devBlock(env, url) {
   await env.BT.prepare('UPDATE dev SET blocked = ? WHERE id = ?').bind(url.searchParams.get('b') === '1' ? 1 : 0, id).run();
   devCache.delete(id);
   return json({ ok: true });
+}
+// v16.14 (29.12, Fatih: 'eski bağlı cihazları silme olmuyor'): cihaz kaydını siler (yalnız ana cihaz). Motor ve isteği yapan cihazın kendisi silinmez.
+// Silinen cihaz yeniden açılırsa yeni cihaz gibi onay bekler.
+async function devDel(env, url) {
+  await devEnsure(env);
+  const id = String(url.searchParams.get('id') || '').toLowerCase();
+  if (!/^[a-z0-9]{7,32}$/.test(id)) return json({ ok: false, error: 'geçersiz cihaz' }, 400);
+  if (id.startsWith('motor')) return json({ ok: false, error: 'ana sunucu (motor) silinemez' }, 400);
+  if (id === String(url.searchParams.get('dev') || '').toLowerCase()) return json({ ok: false, error: 'kullandığın cihaz silinemez' }, 400);
+  const r = await env.BT.prepare('DELETE FROM dev WHERE id = ?').bind(id).run();
+  devCache.delete(id);
+  return json({ ok: true, silindi: (r.meta && r.meta.changes) || 0 });
 }
 async function devOk(env, url) {
   await devEnsure(env);
@@ -1038,6 +1050,7 @@ export default {
       case 'uyeler': return uyeList(env);
       case 'dev-block': return devBlock(env, url);
       case 'dev-ok': return devOk(env, url);
+      case 'dev-del': return devDel(env, url);
       case 'pair-create': if (request.method === 'POST') return pairCreate(request, env, json); break;
       case 'siglog': if (request.method === 'POST') return sigLog(request, env, url, json); break;
       case 'algirows-set': if (request.method === 'POST') return algiRowsSet(request, env, json); break;   // v14.10

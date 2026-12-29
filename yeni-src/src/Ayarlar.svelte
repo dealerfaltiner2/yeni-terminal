@@ -1,6 +1,6 @@
 <script>
   import { S, setTab } from './store.svelte.js';
-  import { devices, devOk, devBlock, srvStatus, tgTest, tgGeri, benimId, adKaydet, LS, base } from './api.js';
+  import { devices, devOk, devBlock, devDel, srvStatus, tgTest, tgGeri, benimId, adKaydet, LS, base } from './api.js';
   let L = $state(null), now = $state(Date.now()), err = $state(''), st = $state(null), busy = $state('');
   let ad = $state(LS.get('devName', '')), adMsg = $state('');
   const me = benimId();
@@ -22,6 +22,12 @@
   async function islem(f, id, b, soru) {
     if (soru && !confirm(soru)) return;
     busy = id; try { await f(id, b); } catch (e) { err = e.message; } busy = ''; yukle();
+  }
+  function sil(x) {
+    const ad = x.name || 'Bu cihaz', yeni = now - x.last < 7 * 864e5;
+    if (!confirm(ad + ' listeden silinsin mi? Tekrar açılırsa yeni cihaz gibi onay bekler.')) return;
+    if (yeni && !confirm('Dikkat: ' + ad + ' son 7 günde kullanılmış (' + once(x.last) + '). Yine de silinsin mi?')) return;
+    islem(devDel, x.id);
   }
   let tgMsg = $state(''), tgBusy = $state(false);
   async function tgDene() { tgBusy = true; tgMsg = ''; try { const j = await tgTest(); tgMsg = j && j.telegramTest && j.telegramTest.ok ? 'Test mesajı Telegram\'a gitti.' : 'Gitmedi: ' + ((j && j.telegramTest && j.telegramTest.error) || (j && (j.why || j.err)) || 'bilinmeyen hata'); } catch (e) { tgMsg = 'Gitmedi: ' + e.message; } tgBusy = false; yukle(); }
@@ -72,6 +78,7 @@
                 {:else}<button type="button" disabled={busy === x.id} onclick={() => islem(devOk, x.id, false, (x.name || 'Bu cihaz') + ' için onay kaldırılsın mı? Cihaz tekrar onay bekler.')}>Onayı kaldır</button>{/if}
                 <button class="dng" type="button" disabled={busy === x.id} onclick={() => islem(devBlock, x.id, true, (x.name || 'Bu cihaz') + ' engellensin mi? Canlı veri kesilir, istediğin zaman kaldırabilirsin.')}>Engelle</button>
               {/if}
+              <button class="dng" type="button" disabled={busy === x.id} onclick={() => sil(x)}>Sil</button>
             </div>
           {/if}
         </div>
