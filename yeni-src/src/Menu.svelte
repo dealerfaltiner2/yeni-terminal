@@ -3,8 +3,6 @@
   import { base, LS, kurLink, sahipKodGir } from './api.js';
   let sahip = $state(!!LS.get('ownTok', ''));   // ana cihaz: eski Pusula'daki sahip kodu bu cihazda kayıtlı
   let kodAcik = $state(false), kod = $state(''), kodHata = $state(''), kodBusy = $state(false);
-  // eski Pusula iPhone'da ayrı depolu pencerede açılır: ana cihaz kodu çapayla (#, sunucuya gitmez) taşınır, orada hemen silinir
-  const ayarHref = () => { const t = LS.get('ownTok', ''); return '../?eski=1&tab=set' + (/^[0-9a-f]{40}$/.test(t) ? '#sahip=' + t : ''); };
   async function kodKaydet(e) { e.preventDefault(); kodBusy = true; kodHata = await sahipKodGir(kod); kodBusy = false; if (!kodHata) { sahip = true; kod = ''; kodAcik = false; } }
   const host = (() => { try { return new URL(base()).host; } catch (e) { return ''; } })();
   let hazir = $state(false);
