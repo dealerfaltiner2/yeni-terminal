@@ -24,7 +24,9 @@ function mkFetch(mode) {
       if (mode === 'empty' && d) return J({ ok: true, d, list: [sig('THYAO', 'algi', 300, 300, 1, 1, null)] });
       return J({ ok: true, list: [sig('ASELS', 'kat3', 50, 160), sig('THYAO', 'algi', 30, 310), sig('THYAO', 'algi', 20, 311), sig('KCHOL', 'firsat-A', 90, 200, 1, 2, null)] });
     }
+    if (p === 'scan' && JSON.parse(opt.body).columns.includes('description')) return J({ data: [['THYAO', 'TURK HAVA YOLLARI'], ['ASELS', 'ASELSAN ELEKTRONIK'], ['GARAN', 'T. GARANTI BANKASI'], ['EREGL', 'EREGLI DEMIR CELIK'], ['ASELSX', 'OTHER'], ...Array.from({ length: 120 }, (_, i) => ['ZZ' + String.fromCharCode(65 + i % 26) + String.fromCharCode(65 + Math.floor(i / 26)), 'DOLGU ' + i])].map(([s, d]) => ({ s: 'BIST:' + s, d: [s, d] })) });
     if (p === 'scan') { const b = JSON.parse(opt.body); return J({ data: b.symbols.tickers.map((t, i) => ({ s: t, d: [t.includes('XU') ? 10500 : 100 + i * 50 + 5, 0.8 - i * 0.3, 1000] })) }); }
+    if (p === 'bars' && u.searchParams.get('s') === 'YOKKOD') return J({ ok: true, data: { 'BIST:YOKKOD': { bars: [], err: 'series_error: ["$prices","s1","resolve error","lon1-charts-pro"]' } } });
     if (p === 'bars' && u.searchParams.get('tf') === 'D') return J({ ok: true, data: { ['BIST:' + u.searchParams.get('s')]: { bars: Array.from({ length: 10 }, (_, i) => [Math.floor((now - (9 - i) * 864e5) / 1000), 1, 1, 1, 100 + i, 1]) } } });
     if (p === 'bars') return J({ ok: true, data: { ['BIST:' + u.searchParams.get('s')]: { bars: Array.from({ length: 80 }, (_, i) => [now / 1000 - (80 - i) * 300, 1, 1, 1, 160 + Math.sin(i / 6), 1]) } } });
     if (p === 'sigstats') return J({ ok: true, src: { algi: { n: 40, h: 8, s: 20, r0: 3.2 }, kat3: { n: 12, h: 4, s: 6, r0: 1 }, 'kap-geri': { n: 30, h: 5, s: 5, r0: 0 } } });
@@ -78,12 +80,19 @@ async function run(name, mode, proxy, hash = '', devId = '', own = '') {
         res.grafikCizildi = !!d.querySelector('.cv table, .cv canvas') && !/Grafik açılamadı|veri gelmedi/.test(txt());
         const btn = re => [...d.querySelectorAll('.gr button')].find(b => re.test(b.textContent));
         btn(/^15 dk$/).click(); await wait(500); res.grafikTf = w.fetch.calls.some(u => new RegExp('/bars\\?s=' + cs + '&tf=15&n=400').test(u));
-        btn(/^RSI$/).click(); btn(/^MACD$/).click(); await wait(400);
+        btn(/^Göstergeler/).click(); await wait(100); for (const ad of ['RSI', 'MACD', 'Stokastik RSI', 'ATR', 'OBV', 'Bollinger', 'Supertrend', 'Ichimoku', 'EMA şeridi', 'Pivot seviyeleri', 'Hacim profili', 'EMA 200']) { const b = [...d.querySelectorAll('.panel button')].find(x => x.textContent.trim() === ad); if (b) { b.click(); await wait(60); } else res.eksikGst = ad; } await wait(300);
+        res.grafikTumGst = !/Grafik açılamadı/.test(txt()) && !res.eksikGst; btn(/^Tamam$/).click(); await wait(100);
+        res.cizimArac = ['Trend', 'Yatay', 'Kutu', 'Fibonacci', 'Ölç'].every(a => btn(new RegExp('^' + a + '$'))); btn(/^Trend$/).click(); await wait(100); res.cizimIpucu = /Çizmek için sürükle/.test(txt()); btn(/^Trend$/).click();
+        res.tvLink = !!d.querySelector('a.tvb[href*="tradingview.com/chart/?symbol=BIST%3A"]');
         res.grafikGst = (JSON.parse(w.localStorage.getItem('grafikGst') || '{}').rsi === 1) && !/Grafik açılamadı/.test(txt());
         res.grafikPane = d.querySelectorAll('.cv table tr').length;
         btn(/^Günlük$/).click(); await wait(500); res.grafikGun = w.fetch.calls.some(u => new RegExp('/bars\\?s=' + cs + '&tf=D&n=400').test(u)) && !/Grafik açılamadı/.test(txt());
-        const inp = d.getElementById('gsym'); inp.value = cs === 'THYAO' ? 'eregl' : 'thyao'; const hs = cs === 'THYAO' ? 'EREGL' : 'THYAO'; inp.dispatchEvent(new w.Event('input', { bubbles: true })); d.querySelector('.ara').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); await wait(500);
-        res.grafikHisse = w.fetch.calls.some(u => new RegExp('/bars\\?s=' + hs + '&tf=D').test(u)) && !/sinyali · giriş/.test(txt()) && !/Grafik açılamadı/.test(txt());
+        const ara = async q => { const inp = d.getElementById('gsym'); inp.value = q; inp.dispatchEvent(new w.Event('input', { bubbles: true })); const n1 = w.fetch.calls.length; d.querySelector('.ara').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); await wait(500); return w.fetch.calls.slice(n1).filter(u => /\/bars\?/.test(u)); };
+        const hs = 'THYAO'; let c1 = await ara('aselsan'); res.adlaArama = c1.some(u => /s=ASELS&/.test(u));
+        c1 = await ara('THYAHO'); res.yazimOneri = !c1.length && /diye bir hisse kodu yok/.test(txt()) && [...d.querySelectorAll('.gr .cips button')].some(b => /^THYAO/.test(b.textContent.trim()));
+        c1 = await ara('YOKKOD'); res.hamHataYok = !/series_error|resolve error/.test(txt());
+        c1 = await ara('thy'); res.grafikHisse = (d.querySelector('.bas b') || {}).textContent === 'THYAO' && !/Grafik açılamadı/.test(txt());
+        
         const sigTab = [...d.querySelectorAll('.tabbar button')].find(b => /Sinyaller/.test(b.textContent)); sigTab && sigTab.click(); await wait(200); } }
     const askTab = [...d.querySelectorAll('.tabbar button')].find(b => /Sor/.test(b.textContent)); askTab && askTab.click(); await wait(200);
     const inp = d.querySelector('#soru'); if (inp) { inp.value = 'ASELS ne durumda?'; inp.dispatchEvent(new w.Event('input')); d.querySelector('form.ask').dispatchEvent(new w.Event('submit', { cancelable: true })); await wait(1500); res.sorYanit = /örnek bir yanıttır/.test(txt()); }
@@ -100,6 +109,6 @@ async function run(name, mode, proxy, hash = '', devId = '', own = '') {
   const kur = '#kur=' + Buffer.from(JSON.stringify({ p: 'wss://bist-tv.example.workers.dev/ANAHTAR', d: 'abcdefabcdef12', o: '', n: '' })).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const h = await run('ana ekran ayar taşıma', 'ok', false, kur), h2 = await run('ana ekran ayar taşıma (sorgu)', 'ok', false, kur.replace('#', '?'));
   const g = await run('onay bekliyor', 'wait', true), g2 = await run('eski Pusula cihazı', 'wait', true, '', 'b3ff40b19e284e6e96e4022d'), a = await run('normal', 'ok', true), a2 = await run('ana cihaz', 'ok', true, '', '', 'SAHIPKOD'), a4 = await run('Telegram silinmiş', 'tgyok', true, '', '', 'SAHIPKOD'), b = await run('bugün boş', 'empty', true), c = await run('sunucu yok', 'fail', true), e = await run('adres yok', 'ok', false);
-  const ok = h.tasindi && h2.tasindi && !h2.errs.length && !h.errs.length && !g.errs.length && g.onay && g.helloAdli && !g2.errs.length && g2.helloAdsiz && !g2.helloAdli && a.karneSatir >= 15 && a.karneKalir && a.karneGrup === 4 && !a.ayar && a.kodGir && a.kodKayit && a2.ayar && !a2.kodGir && !a2.errs.length && !a.errs.length && !b.errs.length && !c.errs.length && !e.errs.length && a.tabs === 5 && a.kartGrafikBtn && a.grafikSinyal && a.grafikCizildi && a.grafikTf && a.grafikGst && a.grafikGun && a.grafikHisse && a.blips >= 3 && a.rows === 3 && a.karne === 2 && a.kartlar === 3 && a.takip === 1 && a.sorYanit && a.menuEskiLink && a.anahtarUrlde && b.fallbackNote && e.kurulum;
+  const ok = h.tasindi && h2.tasindi && !h2.errs.length && !h.errs.length && !g.errs.length && g.onay && g.helloAdli && !g2.errs.length && g2.helloAdsiz && !g2.helloAdli && a.karneSatir >= 15 && a.karneKalir && a.karneGrup === 4 && !a.ayar && a.kodGir && a.kodKayit && a2.ayar && !a2.kodGir && !a2.errs.length && !a.errs.length && !b.errs.length && !c.errs.length && !e.errs.length && a.tabs === 5 && a.kartGrafikBtn && a.grafikSinyal && a.grafikCizildi && a.grafikTf && a.grafikGst && a.grafikGun && a.grafikHisse && a.grafikTumGst && a.cizimArac && a.cizimIpucu && a.tvLink && a.adlaArama && a.yazimOneri && a.hamHataYok && a.blips >= 3 && a.rows === 3 && a.karne === 2 && a.kartlar === 3 && a.takip === 1 && a.sorYanit && a.menuEskiLink && a.anahtarUrlde && b.fallbackNote && e.kurulum;
   console.log(ok ? 'HEPSİ GEÇTİ' : 'HATA VAR'); process.exit(ok ? 0 : 1);
 })();

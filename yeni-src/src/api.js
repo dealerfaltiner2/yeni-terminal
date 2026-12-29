@@ -44,7 +44,7 @@ export async function hello() {
   // eski Pusula'dan gelen cihazın (devId zaten kayıtlı) sunucudaki adı korunur: boş ad gönderilir
   const eski = /^[a-z0-9]{12,32}$/.test(LS.get('devId', ''));
   const name = LS.get('devName', '') || (eski ? '' : 'Yeni Pusula');
-  const j = await call('/hello?name=' + encodeURIComponent(name) + '&v=16.17&app=' + app);
+  const j = await call('/hello?name=' + encodeURIComponent(name) + '&v=16.18&app=' + app);
   return { wait: !!(j && j.wait), blocked: !!(j && j.blocked), bot: !!(j && j.bot) };
 }
 
@@ -124,6 +124,37 @@ export async function feed() {
 export const stats = () => call('/sigstats');
 
 // Canlı fiyat: TradingView tarayıcısı sunucu üzerinden (gerçek zamanlı)
+// v16.18: BIST hisse listesi (kod + şirket adı), günde bir yenilenir; Grafik aramasında kullanılır
+const ENDEKS = [['XU100', 'BIST 100 endeksi'], ['XU030', 'BIST 30 endeksi'], ['XU050', 'BIST 50 endeksi'], ['XBANK', 'BIST Banka endeksi'], ['XUSIN', 'BIST Sınai endeksi'], ['XUTEK', 'BIST Teknoloji endeksi'], ['XHOLD', 'BIST Holding endeksi'], ['XGIDA', 'BIST Gıda endeksi']];
+export async function hisseListe() {
+  const c = LS.get('hisseListe', null);
+  if (c && c.at > Date.now() - 864e5 && c.l && c.l.length > 100) return c.l;
+  const body = JSON.stringify({ filter: [{ left: 'type', operation: 'in_range', right: ['stock', 'dr', 'fund'] }], markets: ['turkey'], symbols: { query: { types: [] }, tickers: [] }, columns: ['name', 'description'], sort: { sortBy: 'volume', sortOrder: 'desc' }, range: [0, 1200] });
+  try {
+    const j = await call('/scan?market=turkey', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body });
+    const l = [...ENDEKS, ...((j && j.data) || []).map(r => [String((r.d && r.d[0]) || r.s || '').replace(/^BIST:/, ''), String((r.d && r.d[1]) || '')]).filter(x => /^[A-Z0-9]{2,12}$/.test(x[0]))];
+    if (l.length > 100) LS.set('hisseListe', { at: Date.now(), l });
+    return l.length > ENDEKS.length ? l : (c && c.l) || l;
+  } catch (e) { return (c && c.l) || ENDEKS; }
+}
+// arama: Türkçe harfleri sadeleştirip kod başı, kod içi ve şirket adında arar
+const sade = s => String(s || '').toLocaleUpperCase('tr-TR').replace(/İ/g, 'I').replace(/Ş/g, 'S').replace(/Ğ/g, 'G').replace(/Ü/g, 'U').replace(/Ö/g, 'O').replace(/Ç/g, 'C').replace(/[^A-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+function mesafe(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+export function hisseAra(liste, q, n = 6) {
+  const Q = sade(q).replace(/ /g, ''), Qs = sade(q); if (!Q) return [];
+  const puan = ([k, ad]) => { const A = sade(ad);
+    if (k === Q) return 0; if (k.startsWith(Q)) return 1; if (A.startsWith(Qs)) return 2; if (A.split(' ').some(w => w.startsWith(Qs))) return 3; if (k.includes(Q)) return 4; if (A.includes(Qs)) return 5; return 9; };
+  const r = liste.map(x => [x, puan(x)]).filter(x => x[1] < 9).sort((a, b) => a[1] - b[1]).slice(0, n).map(x => x[0]);
+  if (r.length) return r;
+  // yazım hatası: koda en yakın olanlar (ör. THYAHO → THYAO)
+  return liste.map(x => [x, mesafe(Q, x[0])]).filter(x => x[1] <= 2).sort((a, b) => a[1] - b[1]).slice(0, 3).map(x => x[0]);
+}
+
 export async function quotes(syms) {
   const tickers = [...new Set(syms)].filter(s => /^[A-Z0-9]{2,12}$/.test(s)).map(s => 'BIST:' + s);
   if (!tickers.length) return {};
@@ -142,7 +173,7 @@ export async function bars(sym, tf = '5', n = 80) {
   // v16.17: sunucu yanıtı 'BIST:THYAO' anahtarıyla döner (normSym); düz kodu da kabul et
   const d = j && j.data ? (j.data['BIST:' + sym] || j.data[sym] || Object.values(j.data)[0]) : null;
   const v = (d && d.bars) || [];
-  if (!v.length && d && d.err) throw new Error(d.err);
+  if (!v.length && d && d.err) throw new Error(/resolve error|symbol_error|invalid symbol/i.test(d.err) ? 'bulunamadı' : 'veri şu an alınamadı');
   barMemo.set(k, { t: Date.now(), v });
   return v;
 }
