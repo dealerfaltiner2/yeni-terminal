@@ -74,6 +74,7 @@ p{margin:0}
 .px small{font-size:15px;margin-left:8px}
 canvas.ch{width:100%;height:96px;display:block}
 .chw{position:relative}
+.gerr{position:absolute;left:8px;top:8px}
 .gbtn{position:absolute;right:6px;top:4px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(4,22,26,.8);font-size:13px;font-weight:600}
 .lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:13px;color:var(--mut)}
 .lv div{background:rgba(0,0,0,.22);border-radius:12px;padding:8px}

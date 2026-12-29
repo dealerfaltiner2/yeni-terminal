@@ -1,7 +1,7 @@
 <script>
   import { onMount } from 'svelte';
   import { S } from './store.svelte.js';
-  import { bars, LS, tr, sgn, trClock, srcName, inSession, hisseListe, hisseAra } from './api.js';
+  import { bars, LS, tr, sgn, trClock, srcName, inSession, hisseListe, hisseAra, mumSayisi } from './api.js';
   import { ema, vwap, rsi, macd, boll, stochRsi, atr, supertrend, ichimoku, obv, pivot, vprofile } from './ind.js';
   import { isabet, uzat, tirmik, GRUPLAR, ADI, TEK, FIB, FIBU } from './cizim.js';
 
@@ -42,7 +42,8 @@
   async function yukle(sessiz = false) {
     if (!sessiz) { busy = true; msg = ''; oner = []; }
     try {
-      const b = await bars(sym, tf, N);
+      const n = sig && sig.sym === sym && sig.t ? Math.max(N, mumSayisi(sig.t, tf)) : N;
+      const b = await bars(sym, tf, n);
       if (!b.length) { if (!sessiz) msg = sym + ' için veri gelmedi.'; }
       else { B = b; son = b[b.length - 1]; }
     } catch (e) {
@@ -68,6 +69,7 @@
     if (!B.length) { try { chart && chart.remove(); } catch (e) {} chart = null; ser = {}; ciz(); return; }
     try {
       L = L || await import('lightweight-charts');
+      let eski = null; try { if (chart && odak0 === sym + tf) eski = chart.timeScale().getVisibleLogicalRange(); } catch (e) {}
       try { chart && chart.remove(); } catch (e) {}
       chart = L.createChart(el, OPT()); ser = {};
       const line = (k, renk, pane = 0, w = 2, extra = {}) => { ser[k] = chart.addSeries(L.LineSeries, { color: renk, lineWidth: w, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, ...extra }, pane); };
@@ -93,14 +95,19 @@
       pivotLines = [];
       doldur();
       try { const ps = chart.panes(); for (let i = 1; i < ps.length; i++) ps[i].setHeight(80); } catch (e) {}
-      chart.timeScale().scrollToRealTime();
+      // sinyalden gelindiyse sinyal anını ortala (geçmiş günlerde de)
+      const si = sig && sig.sym === sym && sig.t ? times.findLastIndex(t => t - 10800 <= sig.t / 1000) : -1;
+      if (eski) chart.timeScale().setVisibleLogicalRange(eski);
+      else if (si >= 0) chart.timeScale().setVisibleLogicalRange({ from: si - 70, to: si + 40 });
+      else chart.timeScale().scrollToRealTime();
+      odak0 = sym + tf;
       chart.timeScale().subscribeVisibleLogicalRangeChange(() => ciz());
       chart.subscribeCrosshairMove(p => { leg = efsane(p && p.time != null ? times.indexOf(p.time) : -1); });
       leg = efsane(-1); requestAnimationFrame(ciz);
     } catch (e) { msg = 'Grafik açılamadı, sayfayı yenileyip tekrar dene.'; try { chart && chart.remove(); } catch (x) {} chart = null; }
   }
 
-  let pivotLines = [];
+  let pivotLines = [], odak0 = '';
   // verileri serilere yazar (canlı yenilemede yakınlaştırma bozulmaz)
   function doldur() {
     if (!chart || !B.length) return;

@@ -44,7 +44,7 @@ export async function hello() {
   // eski Pusula'dan gelen cihazın (devId zaten kayıtlı) sunucudaki adı korunur: boş ad gönderilir
   const eski = /^[a-z0-9]{12,32}$/.test(LS.get('devId', ''));
   const name = LS.get('devName', '') || (eski ? '' : 'Yeni Pusula');
-  const j = await call('/hello?name=' + encodeURIComponent(name) + '&v=16.20&app=' + app);
+  const j = await call('/hello?name=' + encodeURIComponent(name) + '&v=16.21&app=' + app);
   return { wait: !!(j && j.wait), blocked: !!(j && j.blocked), bot: !!(j && j.bot) };
 }
 
@@ -100,6 +100,13 @@ export function kurAl() {
 
 // Türkiye saati
 const TRMS = 3 * 3600e3;
+// v16.21: bir sinyalin gününü kapsayacak mum sayısı (geçmiş günlerin sinyalleri için)
+export function mumSayisi(t, tf) {
+  const gunluk = { '1': 500, '5': 100, '15': 34, '60': 9, 'D': 1 }[tf] || 100;
+  const gun = Math.max(0, Math.ceil((Date.now() - t) / 864e5));
+  const isGunu = Math.ceil(gun * 5 / 7) + 2;
+  return Math.min(5000, isGunu * gunluk + 20);
+}
 export const trDay = (t = Date.now()) => new Date(t + TRMS).toISOString().slice(0, 10);
 export function trClock(t = Date.now()) { return new Date(t + TRMS).toISOString().slice(11, 16); }
 export function inSession(t = Date.now()) {

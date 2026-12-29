@@ -1,7 +1,7 @@
 <script>
   import { onMount } from 'svelte';
   import { S, live, toggleTakip, key, openChart } from './store.svelte.js';
-  import { bars, sor, srcName, sgn, tr, trClock } from './api.js';
+  import { bars, sor, srcName, sgn, tr, trClock, mumSayisi } from './api.js';
 
   let { x, active = false, onfling } = $props();
   const l = $derived(live(x));
@@ -10,10 +10,20 @@
   const tgt = $derived(x.px > 0 ? x.px * 1.03 : null);
   const stp = $derived(x.px > 0 ? x.px * 0.99 : null);
 
-  let cv, pts = $state([]), loaded = false;
+  // v16.21: küçük grafik sinyalin GÜNÜNÜ gösterir (geçmiş günlerin sinyallerinde de); sinyal anı noktayla işaretli
+  let cv, pts = $state([]), loaded = false, sigI = $state(-1), bugunMu = true, gErr = $state('');
+  const gunu = ms => new Date(ms + 3 * 3600e3).toISOString().slice(0, 10);
   async function loadBars() {
-    if (loaded) return; loaded = true;
-    try { const b = await bars(x.sym, '5', 80); pts = b.map(r => r[4]).filter(v => v > 0); } catch (e) { loaded = false; }
+    if (loaded) return; loaded = true; gErr = '';
+    try {
+      const g = x.t ? gunu(x.t) : gunu(Date.now()); bugunMu = g === gunu(Date.now());
+      const b = await bars(x.sym, '5', bugunMu ? 120 : mumSayisi(x.t, '5'));
+      const gb = b.filter(r => gunu((r[0] > 1e12 ? r[0] : r[0] * 1000)) === g && r[4] > 0);
+      const kul = gb.length >= 3 ? gb : b.slice(-80);
+      pts = kul.map(r => r[4]);
+      const st = x.t ? x.t / 1000 : 0; sigI = -1; kul.forEach((r, i) => { if ((r[0] > 1e12 ? r[0] / 1000 : r[0]) <= st) sigI = i; });
+      if (!pts.length) { gErr = 'Grafik verisi gelmedi'; loaded = false; }
+    } catch (e) { loaded = false; gErr = 'Grafik yüklenemedi'; }
   }
   // v16.15: sinyal gelmeden önce hisse gün içinde ne kadar değişmişti (önceki gün kapanışına göre)
   let once = $state(null), dLoaded = false;
@@ -30,7 +40,7 @@
   $effect(() => { if (active) { loadBars(); loadDay(); } });
   $effect(() => {
     // canlı fiyatı grafiğin son noktasına ekle
-    const p = q && q.px; if (!p || !pts.length) return;
+    const p = q && q.px; if (!p || !pts.length || !bugunMu) return;
     if (pts[pts.length - 1] !== p) pts = [...pts.slice(-119), p];
   });
   function draw() {
@@ -45,6 +55,7 @@
     path(); c.lineTo(w - 6, h); c.lineTo(0, h); c.fillStyle = g; c.fill();
     path(); c.strokeStyle = `rgb(${col})`; c.lineWidth = 2.5; c.lineJoin = 'round'; c.stroke();
     c.beginPath(); c.arc(w - 6, Y(pts[pts.length - 1]), 4, 0, 7); c.fillStyle = `rgb(${col})`; c.fill();
+    if (sigI >= 0) { const sx = sigI / Math.max(1, pts.length - 1) * (w - 6); c.beginPath(); c.arc(sx, Y(pts[sigI]), 5, 0, 7); c.fillStyle = '#9fd3ff'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#04161a'; c.stroke(); }
   }
   $effect(() => { pts; active; draw(); });
   onMount(() => { const ro = new ResizeObserver(draw); ro.observe(cv); return () => ro.disconnect(); });
@@ -86,7 +97,7 @@
     <span class={["kind",{fav}]}>{fav ? 'Takipte' : l.lab}</span>
   </div>
   <div class="px">{q ? tr(q.px) : tr(x.px)}<small class={l.p == null ? '' : l.p >= 0 ? 'up' : 'dn'}>{l.p == null ? '' : sgn(l.p) + (l.closed ? ' sonuç' : ' girişten')}</small></div>
-  <div class="chw"><canvas class="ch" bind:this={cv} aria-label="{x.sym} 5 dakikalık grafik"></canvas><button class="gbtn" type="button" onclick={() => openChart(x)}>Grafikte aç</button></div>
+  <div class="chw"><canvas class="ch" bind:this={cv} aria-label="{x.sym} 5 dakikalık grafik"></canvas>{#if gErr && !pts.length}<span class="sub gerr">{gErr}</span>{/if}<button class="gbtn" type="button" onclick={() => openChart(x)}>Grafikte aç</button></div>
   <div class="lv">
     <div>Giriş<b>{tr(x.px)}</b></div>
     <div>Hedef +%3<b>{tr(tgt)}</b></div>
