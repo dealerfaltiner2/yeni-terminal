@@ -36,6 +36,12 @@ chk "motor nabzı sonrası hello: bot=true" "$(curl -s -m 10 "$B/hello?dev=eskic
 chk "emir akışı sahipsiz yazılamaz" "$(curl -s -m 10 -X POST -d '{"v":1}' "$B/flow?d=2026-10-12&m=600&n=1&dev=eskicihaz0001")" "ana cihaz"
 chk "emir akışı kaydı (sahip)" "$(curl -s -m 10 -X POST -d '{"v":1,"s":{"ZZT":[[600,1,2,0,3,10,9.9,10]]}}' "$B/flow?d=2026-10-12&m=600&n=1&dev=eskicihaz0001&own=$OWN")" '"ok": ?true'
 chk "emir akışı bozuk gün reddedilir" "$(curl -s -m 10 -X POST -d '{"v":1}' "$B/flow?d=x&m=600&dev=eskicihaz0001&own=$OWN")" 'eksik'
+BK="BISTT:$(printf '%s' '{"tgTok":"98765:ZYXWVUTSRQPONMLKJIHGFEDCBA","tgChat":"-100999","wl":["ASELS"]}' | base64 -w0)"
+chk "yedeksiz geri yükleme anlaşılır hata" "$(curl -s -m 10 "$B/cfg-restore?own=$OWN")" "yedek yok"
+curl -s -m 10 -X POST -H "Content-Type: text/plain" --data-binary "$BK" "$B/prefs?own=$OWN" >/dev/null
+chk "Telegram ayarı sahipsiz geri yüklenemez" "$(curl -s -m 10 "$B/cfg-restore")" "yalnız ana cihaz"
+chk "Telegram ayarı yedekten geri yüklenir, anahtar yanıtta yok" "$(curl -s -m 10 "$B/cfg-restore?own=$OWN" | grep -v 98765)" '"geri": ?1'
+chk "geri yüklemeden sonra Telegram bağlı" "$(curl -s -m 10 "$B/status?own=$OWN")" '"telegram": ?true'
 chk "sunucu ayarı yazılır (Telegram dolu)" "$(curl -s -m 10 -X POST -d '{"tgTok":"12345:ABCDEFGHIJKLMNOPQRSTUVWXYZ","chat":"-100123","alarms":[{"id":"a1","s":"THYAO","l":300,"dir":"up"}],"watch":["ASELS"]}' "$B/sync?own=$OWN")" '"telegram": ?true'
 chk "boş pencereden gelen ayar sunucuyu silmez" "$(curl -s -m 10 -X POST -d '{"tgTok":"","chat":"","alarms":[],"watch":[]}' "$B/sync?own=$OWN")" '"korundu": ?1'
 chk "Telegram'sız ayar gelince Telegram korunur" "$(curl -s -m 10 -X POST -d '{"tgTok":"","chat":"","alarms":[],"watch":["THYAO"]}' "$B/sync?own=$OWN")" '"telegram": ?true'

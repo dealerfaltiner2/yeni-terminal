@@ -626,6 +626,21 @@ async function prefs(request, env) {
   const at = +(await env.DB.get('prefs_at')) || null;
   return json({ ok: true, data: t, at });
 }
+// v16.13 (29.12): sunucu Telegram ayarı silindiyse sunucudaki yedekten (prefs, 'BISTT:' + base64 JSON) Telegram anahtarı ve sohbeti geri yazılır.
+// Yalnız ana cihaz (OWN_ROUTES). Anahtar sunucudan çıkmaz; yanıtta yalnız var/yok bilgisi döner. Telegram zaten kayıtlıysa dokunulmaz.
+async function cfgRestore(env) {
+  if (!env.DB) return json({ ok: false, error: 'KV bağlaması (DB) yok' }, 500);
+  const cfg = await kvGet(env, 'cfg', null);
+  if (cfg && cfg.tgTok && cfg.chat) return json({ ok: true, telegram: true, zaten: 1 });
+  const t = await env.DB.get('prefs');
+  if (!t || !/^BISTT:/.test(t)) return json({ ok: false, error: 'sunucuda yedek yok' });
+  let b; try { const bin = atob(t.slice(6)); b = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)))); } catch (e) { return json({ ok: false, error: 'yedek okunamadı' }); }
+  const tok = String(b.tgTok || ''), chat = String((b.algiCfg && b.algiCfg.chat) || b.tgChat || '');
+  if (!/^\d{5,}:[A-Za-z0-9_-]{20,}$/.test(tok) || !/^-?\d{3,20}$/.test(chat)) return json({ ok: false, error: 'yedekte Telegram bilgisi yok' });
+  const n = Object.assign({ alarms: [], watch: [], opt: Object.assign({}, DEF_OPT) }, cfg || {}, { tgTok: tok, chat, at: Date.now() });
+  await kvPut(env, 'cfg', n);
+  return json({ ok: true, telegram: true, geri: 1 });
+}
 /* ---------- v5.4: PINE — GitHub'daki pine/ klasoru → TradingView hesabindaki "Gostergelerim" ---------- */
 const PF = 'https://pine-facade.tradingview.com/pine-facade';
 const GH = 'https://api.github.com/repos/dealerfaltiner2/yeni-terminal/contents/pine';
@@ -755,7 +770,7 @@ async function btStep(env) {
 }
 /* ---------- v5.6: ana cihaz (sahip) kilidi + bağlı cihazlar (D1: meta 'owner', tablo dev) ---------- */
 // Sahip kodu D1'de durur → gerekirse Claude D1'den sıfırlayabilir. Kod yokken (ilk kurulum) eski davranış sürer.
-const OWN_ROUTES = new Set(['sor-key', 'lab-karar', 'sigexit', 'yildiz-set', 'aisec-set', 'algirows-set', 'uyeler', 'sync', 'prefs', 'cron-test', 'pine-sync', 'pine-test', 'devices', 'dev-block', 'dev-ok', 'siglog', 'sig-eval', 'pair-create', 'push-sub', 'push-off', 'push-send', 'pos', 'paper-set', 'flow', 'derin', 'derin-list', 'kat7-set', 'mikro-set']);
+const OWN_ROUTES = new Set(['cfg-restore', 'sor-key', 'lab-karar', 'sigexit', 'yildiz-set', 'aisec-set', 'algirows-set', 'uyeler', 'sync', 'prefs', 'cron-test', 'pine-sync', 'pine-test', 'devices', 'dev-block', 'dev-ok', 'siglog', 'sig-eval', 'pair-create', 'push-sub', 'push-off', 'push-send', 'pos', 'paper-set', 'flow', 'derin', 'derin-list', 'kat7-set', 'mikro-set']);
 // v6.8 YENİ CİHAZ ONAYI: ana cihaz belirlenmişse, onaylanmamış (ok=0) cihaz canlı veri / tarama / mum alamaz.
 // Özellik eklendiğinde kayıtlı tüm cihazlar onaylı sayıldı. Ana cihaz kodu (own) gelen cihaz kendiliğinden onaylanır.
 // Eski sürümler veri yollarında cihaz kimliği göndermiyor → DEV_GRACE tarihine kadar kimliksiz isteğe izin (güncelleme süresi).
@@ -1063,6 +1078,7 @@ export default {
         return tvToken(env);
       }
       case 'prefs': return prefs(request, env);
+      case 'cfg-restore': return cfgRestore(env);
       case 'pine-test': return pineTest(env);
       case 'pine-sync': return json(await pineSync(env, url.searchParams.get('force') === '1'));
       case 'tv-scan': return tvScan(request, env, anon);

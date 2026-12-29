@@ -54,6 +54,7 @@ export const devices = () => call('/devices');
 export const devOk = (id, b) => call('/dev-ok?id=' + encodeURIComponent(id) + '&b=' + (b ? 1 : 0));
 export const devBlock = (id, b) => call('/dev-block?id=' + encodeURIComponent(id) + '&b=' + (b ? 1 : 0));
 export const srvStatus = () => call('/status');
+export const tgGeri = () => call('/cfg-restore');
 export const tgTest = () => call('/cron-test?force=1&tg=1', {}, 30000);
 export const benimId = () => LS.get('devId', '');
 export async function adKaydet(ad) { LS.set('devName', String(ad || '').trim().slice(0, 24)); return hello(); }

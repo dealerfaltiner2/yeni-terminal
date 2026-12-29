@@ -1,6 +1,6 @@
 <script>
   import { S, setTab } from './store.svelte.js';
-  import { devices, devOk, devBlock, srvStatus, tgTest, benimId, adKaydet, LS, base } from './api.js';
+  import { devices, devOk, devBlock, srvStatus, tgTest, tgGeri, benimId, adKaydet, LS, base } from './api.js';
   let L = $state(null), now = $state(Date.now()), err = $state(''), st = $state(null), busy = $state('');
   let ad = $state(LS.get('devName', '')), adMsg = $state('');
   const me = benimId();
@@ -25,6 +25,7 @@
   }
   let tgMsg = $state(''), tgBusy = $state(false);
   async function tgDene() { tgBusy = true; tgMsg = ''; try { const j = await tgTest(); tgMsg = j && j.telegramTest && j.telegramTest.ok ? 'Test mesajı Telegram\'a gitti.' : 'Gitmedi: ' + ((j && j.telegramTest && j.telegramTest.error) || (j && (j.why || j.err)) || 'bilinmeyen hata'); } catch (e) { tgMsg = 'Gitmedi: ' + e.message; } tgBusy = false; yukle(); }
+  async function tgGeriYukle() { tgBusy = true; tgMsg = ''; try { const j = await tgGeri(); tgMsg = j && j.ok ? 'Telegram ayarı yedekten geri yüklendi.' : 'Geri yüklenemedi: ' + ((j && j.error) || 'bilinmeyen hata'); } catch (e) { tgMsg = 'Geri yüklenemedi: ' + e.message; } tgBusy = false; yukle(); }
   async function adSakla(e) { e.preventDefault(); try { await adKaydet(ad); adMsg = 'Kaydedildi.'; yukle(); } catch (x) { adMsg = x.message; } }
 </script>
 
@@ -45,7 +46,8 @@
       <span class="sub"><b class={st.telegram ? 'up' : 'dn'}>{st.telegram ? 'Telegram bağlı' : 'Telegram ayarı yok'}</b> · fiyat alarmı {st.alarms} · izleme: {(st.watch || []).join(', ') || '–'}</span>
       {#if st.today}<span class="sub">Bugün giden: {st.today.alarm || 0} alarm · {st.today.radar || 0} radar · {st.today.kap || 0} KAP</span>{/if}
       {#if st.health}<span class="sub {st.health.ok ? 'up' : 'dn'}">Veri bağlantısı {st.health.ok ? 'gerçek zamanlı' : 'sorunlu: ' + (st.health.why || '')}</span>{/if}
-      <div class="dva"><button type="button" disabled={tgBusy} onclick={tgDene}>{tgBusy ? 'Gönderiliyor…' : "Telegram'a test mesajı gönder"}</button></div>
+      {#if !st.telegram}<span class="sub">Sunucudaki yedekte Telegram bilgisi varsa tek dokunuşla geri gelir; anahtar ekranda görünmez.</span>{/if}
+      <div class="dva">{#if !st.telegram}<button class="pri" type="button" disabled={tgBusy} onclick={tgGeriYukle}>Telegram'ı yedekten geri yükle</button>{/if}<button type="button" disabled={tgBusy} onclick={tgDene}>{tgBusy ? 'Gönderiliyor…' : "Telegram'a test mesajı gönder"}</button></div>
       {#if tgMsg}<span class="sub">{tgMsg}</span>{/if}
     {:else}<span class="sub">Yükleniyor…</span>{/if}
   </div>
